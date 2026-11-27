@@ -1,6 +1,7 @@
 # File: config/settings.py
 
 import os
+from decimal import Decimal
 from pathlib import Path
 from django.utils.translation import gettext_lazy as _
 from dotenv import load_dotenv
@@ -147,7 +148,11 @@ LOGOUT_REDIRECT_URL = '/'
 LOGIN_REDIRECT_URL = '/'
 
 # --- НАСТРОЙКИ ПОЧТЫ ---
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+# В разработке письма печатаются в консоль, чтобы тесты не отправляли реальную почту
+EMAIL_BACKEND = (
+    'django.core.mail.backends.console.EmailBackend' if DEBUG
+    else 'django.core.mail.backends.smtp.EmailBackend'
+)
 EMAIL_HOST = 'smtp.gmail.com'
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
@@ -157,7 +162,7 @@ DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
 ADMIN_EMAIL = 'goldclean2026@gmail.com' # Куда приходят уведомления админу
 
 # --- БИЗНЕС-ЛОГИКА И НАСТРОЙКИ ПЕРЕВОДА ---
-VACUUM_CLEANER_PRICE = 28.00
+VACUUM_CLEANER_PRICE = Decimal('28.00')
 MODELTRANSLATION_REQUIRED_LANGUAGES = ('pl', 'en', 'ru', 'uk')
 
 # =======================================================
@@ -170,5 +175,9 @@ STRIPE_PUBLISHABLE_KEY = os.environ.get('STRIPE_PUBLISHABLE_KEY')
 STRIPE_SECRET_KEY = os.environ.get('STRIPE_SECRET_KEY')
 STRIPE_WEBHOOK_SECRET = os.environ.get('STRIPE_WEBHOOK_SECRET')
 # === TELEGRAM BOT ===
-TELEGRAM_BOT_TOKEN = '8709946739:AAH9KeVxctvIJQk2cWNB_N7696uwuuFkHUQ'
-TELEGRAM_CHAT_IDS = [8132370799]  # Заполним после получения chat_id от Анны
+# Токен только из .env: старое значение утекло в историю git и подлежит отзыву в BotFather
+TELEGRAM_BOT_TOKEN = os.environ.get('TELEGRAM_BOT_TOKEN', '')
+TELEGRAM_CHAT_IDS = [
+    int(chat_id) for chat_id in os.environ.get('TELEGRAM_CHAT_IDS', '').split(',')
+    if chat_id.strip()
+]

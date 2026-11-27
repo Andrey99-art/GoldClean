@@ -11,3 +11,6 @@ Disallow: /order/
 
 # Sitemap
 Sitemap: https://goldclean2026.pl/sitemap.xml
+
+# LLMs.txt for AI systems
+Llms-Txt: https://goldclean2026.pl/llms.txt

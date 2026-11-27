@@ -94,7 +94,8 @@ def custom_admin_index(request, extra_context=None):
         extra_context['week_end'] = (week_start + timedelta(days=6)).isoformat()
         extra_context['current_month'] = today.month
         extra_context['current_year'] = today.year
-    except Exception as e:
+    except Exception:
+        logger.exception('Admin dashboard stats failed')
         # Если что-то пошло не так, показываем нули
         extra_context['stats'] = {
             'orders_today': 0,
@@ -119,9 +120,13 @@ def custom_admin_index(request, extra_context=None):
 admin.site.index = custom_admin_index
 
 
+import logging
+
 from django.http import JsonResponse
 from django.contrib.admin.views.decorators import staff_member_required
 from django.template.response import TemplateResponse
+
+logger = logging.getLogger(__name__)
 
 @staff_member_required
 def calendar_view(request):
@@ -174,6 +179,8 @@ urlpatterns = [
     path('favicon.ico', RedirectView.as_view(url=settings.STATIC_URL + 'images/favicon.ico', permanent=True)),
     path('admin/', admin.site.urls),
     path('robots.txt', TemplateView.as_view(template_name="robots.txt", content_type="text/plain")),
+    path('llms.txt', TemplateView.as_view(template_name='llms.txt', content_type='text/plain'), name='llms_txt'),
+    path('llms-full.txt', TemplateView.as_view(template_name='llms-full.txt', content_type='text/plain'), name='llms_full_txt'),
     path('sitemap.xml', sitemap, {'sitemaps': sitemaps}, name='django.contrib.sitemaps.views.sitemap'),
     path('i18n/', include('django.conf.urls.i18n')),
     # Stripe Webhook (без языкового префикса для Stripe)
