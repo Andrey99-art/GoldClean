@@ -38,3 +38,6 @@ QWEN.local.md
 .qwen/settings.local.json
 .qwen/.env
 .qwen/ak/
+
+# customer PII dump - never track
+data_dump.json
