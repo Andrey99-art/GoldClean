@@ -38,6 +38,7 @@ Current phase: deployed and actively adding features.
 - Secrets live in `.env` (denied to tools) — never hardcode, never read aloud.
 - Never make live Stripe calls or send real email (Gmail/SMTP); test mode/console only, with approval.
 - Never touch the production server (217.154.149.215 / goldclean2026.pl) or its DB; deploys are done by the owner from prepared commands.
+- The owner also edits code directly on the server (`/root/goldclean`, pushes via PAT to GoldClean.git): before trusting local state, ask whether the server has newer changes; sync = server commit+push, then local stash → pull → pop.
 - Git: work directly on `main`, commit accepted steps, **never push automatically**.
 - Visual/UI changes are verified by the owner in a real browser before committing — always name the URLs to check.
 

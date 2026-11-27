@@ -2,9 +2,9 @@
  "_readme": "ak phase routing. Copy to <project>/.qwen/model-routing.json and edit freely - this file is the manual switch. Model ids must exist in ~/.qwen/settings.json modelProviders; 'authType' must be the provider key they live under ('openai' for the opencode.ai/openrouter gateways) or headless -m reports them 'no longer available'. 'budget' caps dispatches per model (counted in .qwen/ak/usage-ledger.json, reset with route.py reset when the quota renews); one dispatch is one agentic run and may use several gateway requests. 'fallback' maps to qwen --fallback-model (auto on 429/503; same authType only). Per-phase 'approvalMode' overrides the default auto-edit.",
  "phases": {
   "architect": {
-   "model": "gemini-4-argon",
+   "model": "deepseek-v4.1-flash",
    "authType": "openai",
-   "why": "whole-repo analysis, dependency maps, refactor plans; huge context"
+   "why": "whole-repo analysis, dependency maps, refactor plans; huge context. gemini-4-argon returns 404 Unknown model on the opencode.ai gateway (2026-11-27), switched to deepseek per owner"
   },
   "build": {
    "model": "glm-5.3",
