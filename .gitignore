@@ -30,3 +30,11 @@ Thumbs.db
 credentials.json
 *.bak
 *.backup
+
+# andrey-kit: secrets and machine-local Qwen files
+.env.*
+!.env.example
+QWEN.local.md
+.qwen/settings.local.json
+.qwen/.env
+.qwen/ak/

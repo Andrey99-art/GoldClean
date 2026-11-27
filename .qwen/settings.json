@@ -1,0 +1,37 @@
+{
+  "tools": {
+    "approvalMode": "auto-edit"
+  },
+  "permissions": {
+    "allow": [
+      "Bash(python manage.py check)",
+      "Bash(python manage.py makemigrations --check --dry-run)",
+      "Bash(docker compose exec web python manage.py check)",
+      "Bash(docker compose exec web python manage.py makemigrations --check --dry-run)",
+      "Bash(docker compose exec web python manage.py test)",
+      "Bash(docker compose config)",
+      "Bash(docker compose ps)"
+    ],
+    "ask": [
+      "Bash(rm *)",
+      "Bash(rmdir *)",
+      "Bash(mv *)",
+      "Bash(cp *)",
+      "Bash(sed *)",
+      "Bash(git push *)",
+      "Bash(espflash *)",
+      "Bash(cargo espflash *)"
+    ],
+    "deny": [
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(**/*.pem)",
+      "Read(**/*.key)",
+      "Read(**/*.jks)",
+      "Read(**/*.keystore)",
+      "Read(**/keystore.properties)",
+      "Read(**/local.properties)"
+    ]
+  },
+  "$version": 4
+}

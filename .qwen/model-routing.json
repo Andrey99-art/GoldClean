@@ -1,0 +1,34 @@
+{
+ "_readme": "ak phase routing. Copy to <project>/.qwen/model-routing.json and edit freely - this file is the manual switch. Model ids must exist in ~/.qwen/settings.json modelProviders; 'authType' must be the provider key they live under ('openai' for the opencode.ai/openrouter gateways) or headless -m reports them 'no longer available'. 'budget' caps dispatches per model (counted in .qwen/ak/usage-ledger.json, reset with route.py reset when the quota renews); one dispatch is one agentic run and may use several gateway requests. 'fallback' maps to qwen --fallback-model (auto on 429/503; same authType only). Per-phase 'approvalMode' overrides the default auto-edit.",
+ "phases": {
+  "architect": {
+   "model": "gemini-4-argon",
+   "authType": "openai",
+   "why": "whole-repo analysis, dependency maps, refactor plans; huge context"
+  },
+  "build": {
+   "model": "glm-5.3",
+   "authType": "openai",
+   "fallback": "deepseek-v4.1-flash",
+   "why": "heavy coding: implement planned steps, refactors, agentic loops"
+  },
+  "intern": {
+   "model": "beam-free",
+   "authType": "openai",
+   "fallback": "hy4-flash-free",
+   "why": "boilerplate, regexes, dummy data, formatting; free models only"
+  },
+  "audit": {
+   "model": "claude-haiku-5-5",
+   "authType": "openai",
+   "budget": 15,
+   "why": "strict diff review, security, conventions; scarce - only pre-commit or on request"
+  },
+  "rescue": {
+   "model": "gpt-6-luna",
+   "authType": "openai",
+   "budget": 15,
+   "why": "only after build failed twice on the same step; at the cap the orchestrator (subscription model) takes over instead"
+  }
+ }
+}
