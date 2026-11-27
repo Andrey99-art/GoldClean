@@ -51,9 +51,7 @@ class Migration(migrations.Migration):
                 'ordering': ['-priority', '-created_at'],
             },
         ),
-        migrations.AddField(
-            model_name='siteconfiguration',
-            name='whatsapp_link',
-            field=models.URLField(blank=True, help_text='Full URL to WhatsApp, e.g., https://wa.me/48781628269', max_length=255, null=True, verbose_name='WhatsApp Link'),
-        ),
+        # AddField whatsapp_link убран: то же поле добавляет
+        # 0006_siteconfiguration_whatsapp_link — дубликат ломал миграции
+        # на чистой БД (на проде оба 0006 уже отмечены применёнными).
     ]
