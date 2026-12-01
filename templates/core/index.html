@@ -132,7 +132,7 @@
                         <label class="d-flex align-items-center w-100 cursor-pointer" for="is-private-house">
                             <input class="form-check-input me-3" type="checkbox" id="is-private-house" name="is_private_house" style="width: 1.5em; height: 1.5em;">
                             <div class="d-flex align-items-center flex-grow-1">
-                                <img src="{% static 'images/house_icon.png' %}" alt="{% trans 'House icon' %}" width="70" height="70" class="me-3">
+                                <img src="{% static 'images/house_icon.webp' %}" alt="{% trans 'House icon' %}" width="70" height="70" class="me-3" decoding="async">
                                 <div>
                                     <strong class="d-block mb-1">{% trans "Private house" %}</strong>
                                     <small>{% trans "Coefficient applies for larger area" %}</small>
@@ -182,7 +182,7 @@
                         <label class="d-flex align-items-center w-100 cursor-pointer" for="bring-vacuum">
                             <input class="form-check-input me-3" type="checkbox" id="bring-vacuum" name="bring_vacuum" style="width: 1.5em; height: 1.5em;">
                             <div class="d-flex align-items-center flex-grow-1">
-                                <img src="{% static 'images/vacuum_cleaner.png' %}" alt="{% trans 'Vacuum cleaner icon' %}" width="55" height="55" class="me-3">
+                                <img src="{% static 'images/vacuum_cleaner.webp' %}" alt="{% trans 'Vacuum cleaner icon' %}" width="55" height="55" class="me-3" decoding="async">
                                 <div>
                                     <strong class="d-block mb-1">{% trans "You need a vacuum cleaner on the order" %}</strong>
                                     <small>{% trans "We will bring a small vacuum cleaner" %}</small>
@@ -469,7 +469,7 @@
         {% for area in cleaning_areas %}
         <div class="col-md-6 text-center">
             <div class="cleaning-area-card shadow">
-                <img src="{{ area.image.url }}" alt="{{ area.title }}" class="img-fluid">
+                <img src="{{ area.image.url }}" alt="{{ area.title }}" class="img-fluid" loading="lazy" decoding="async">
             </div>
             <h3 class="mt-4">{{ area.title }}</h3>
             <ul class="feature-point-list list-unstyled mt-3">
@@ -500,7 +500,7 @@
                     <div class="col-md-6">
                         <div class="carousel-image-wrapper">
                             <a href="{{ image.before_image.url }}" class="glightbox" data-gallery="gallery{{ forloop.counter }}" data-title="{{ image.title }} - {% trans 'Before' %}">
-                                <img src="{{ image.before_image.url }}" class="d-block w-100 carousel-img-fit" alt="{{ image.title }} - {% trans 'Before' %}">
+                                <img src="{{ image.before_image.url }}" class="d-block w-100 carousel-img-fit" alt="{{ image.title }} - {% trans 'Before' %}"{% if not forloop.first %} loading="lazy"{% endif %} decoding="async">
                             </a>
                             <div class="carousel-caption-custom bg-danger">{% trans "Before" %}</div>
                         </div>
@@ -508,7 +508,7 @@
                     <div class="col-md-6">
                         <div class="carousel-image-wrapper">
                             <a href="{{ image.after_image.url }}" class="glightbox" data-gallery="gallery{{ forloop.counter }}" data-title="{{ image.title }} - {% trans 'After' %}">
-                                <img src="{{ image.after_image.url }}" class="d-block w-100 carousel-img-fit" alt="{{ image.title }} - {% trans 'After' %}">
+                                <img src="{{ image.after_image.url }}" class="d-block w-100 carousel-img-fit" alt="{{ image.title }} - {% trans 'After' %}"{% if not forloop.first %} loading="lazy"{% endif %} decoding="async">
                             </a>
                             <div class="carousel-caption-custom bg-success">{% trans "After" %}</div>
                         </div>

@@ -218,11 +218,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
  <!-- Лого -->
                   {% if site_config.is_new_year_theme %}
                     <a href="{% url 'index' %}" class="header-logo-link">
-                        <img src="{% static 'images/logo-new-year.png' %}" alt="Gold Clean Logo" class="header-logo-desktop">
+                        <img src="{% static 'images/logo-new-year.webp' %}" alt="Gold Clean Logo" class="header-logo-desktop" width="160" height="240" fetchpriority="high">
                     </a>
                     {% else %}
                     <a href="{% url 'index' %}" class="header-logo-link">
-                        <img src="{% static 'images/logo.png' %}" alt="Gold Clean Logo" class="header-logo-desktop">
+                        <img src="{% static 'images/logo.webp' %}" alt="Gold Clean Logo" class="header-logo-desktop" width="170" height="240">
                     </a>
                     {% endif %}
                     
@@ -275,11 +275,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             <div class="d-flex flex-column">
               {% if site_config.is_new_year_theme %}
                 <a class="navbar-brand" href="{% url 'index' %}">
-                    <img src="{% static 'images/logo-new-year.png' %}" alt="Gold Clean Logo" class="header-logo-mobile">
+                    <img src="{% static 'images/logo-new-year.webp' %}" alt="Gold Clean Logo" class="header-logo-mobile">
                 </a>
               {% else %}
                 <a class="navbar-brand" href="{% url 'index' %}">
-                    <img src="{% static 'images/logo.png' %}" alt="Gold Clean Logo" class="header-logo-mobile">
+                    <img src="{% static 'images/logo.webp' %}" alt="Gold Clean Logo" class="header-logo-mobile">
                 </a>
               {% endif %}
                 <!-- Слоган под лого на мобильном -->
@@ -302,7 +302,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div class="offcanvas offcanvas-end" tabindex="-1" id="mobileMenu" aria-labelledby="mobileMenuLabel">
         <div class="offcanvas-header border-bottom">
             <h5 class="offcanvas-title" id="mobileMenuLabel">
-                <img src="{% static 'images/logo.png' %}" alt="Gold Clean" style="height: 60px;">
+                <img src="{% static 'images/logo.webp' %}" alt="Gold Clean" style="height: 60px;">
             </h5>
             <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
         </div>
@@ -476,7 +476,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             
             <!-- Header -->
             <div class="popup-header" id="popupHeader">
-                <img src="{% static 'images/logo.png' %}" alt="Gold Clean" class="popup-logo">
+                <img src="{% static 'images/logo.webp' %}" alt="Gold Clean" class="popup-logo">
                 <h2 class="popup-title">{% trans "Zostaw swoje dane" %}</h2>
                 <p class="popup-subtitle">{% trans "Skontaktujemy się z Tobą w ciągu 15 minut" %}</p>
             </div>

@@ -5,13 +5,22 @@ from django.utils.translation import gettext_lazy as _
 from django.utils import timezone
 from solo.models import SingletonModel
 
+from .image_pipeline import compress_image
+
 class CleaningArea(models.Model):
     title = models.CharField(_("Title"), max_length=100, help_text=_("e.g., 'Bathroom', 'Kitchen'"))
     image = models.ImageField(_("Image"), upload_to='cleaning_areas/')
     order = models.PositiveIntegerField(_("Display Order"), default=0, help_text=_("Lower numbers are displayed first."))
 
-    def __str__(self):
+    def __str__(self) -> str:
         return self.title
+
+    def save(self, *args, **kwargs) -> None:
+        is_new = self._state.adding
+        super().save(*args, **kwargs)
+        # Только при создании: повторное пережатие теряет качество (см. GalleryImage)
+        if is_new and self.image:
+            compress_image(self.image.path)
 
     class Meta:
         verbose_name = _("Cleaning Area")
