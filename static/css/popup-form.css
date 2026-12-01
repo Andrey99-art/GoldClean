@@ -5,7 +5,8 @@
 ==========================================================================
 */
 
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600;700&display=swap');
+/* Шрифты подключены одним <link> в base.html: @import создавал последовательную
+   блокирующую цепочку CSS -> Google Fonts CSS */
 
 /* ==========================================================================
    HERO SECTION
