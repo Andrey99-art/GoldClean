@@ -1,6 +1,7 @@
 # File: config/settings.py
 
 import os
+import sys
 from decimal import Decimal
 from pathlib import Path
 from django.utils.translation import gettext_lazy as _
@@ -13,27 +14,42 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.environ.get('SECRET_KEY')
 
 DEBUG = os.environ.get('DEBUG', 'False') == 'True'
+# Хосты и доверенные origin — из .env; туннели и IP добавляются только при DEBUG,
+# чтобы прод не доверял ngrok/loca.lt и сырому IP
 ALLOWED_HOSTS = [
-    '127.0.0.1',
-    'localhost',
-    '.ngrok-free.app',
-    '217.154.149.215',  # <--- Твой IP
-    'goldclean2026.pl',     # <--- Твой домен (на будущее)
-    'www.goldclean2026.pl'
+    host.strip() for host in os.environ.get('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
+    if host.strip()
 ]
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip() for origin in os.environ.get('CSRF_TRUSTED_ORIGINS', '').split(',')
+    if origin.strip()
+]
+
+if DEBUG:
+    ALLOWED_HOSTS += ['217.154.149.215', '.ngrok-free.app']
+    CSRF_TRUSTED_ORIGINS += [
+        'http://217.154.149.215',
+        'https://217.154.149.215',
+        'https://*.ngrok-free.app',
+        'https://*.loca.lt',
+        'http://*.loca.lt',
+    ]
 
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
-CSRF_TRUSTED_ORIGINS = [
-    'https://*.ngrok-free.app',
-    'http://217.154.149.215',  # <--- Добавь HTTP IP (для тестов)
-    'https://217.154.149.215', # <--- Добавь HTTPS IP
-    'https://goldclean2026.pl',    # <--- Домен
-    'https://www.goldclean2026.pl',
-    'https://*.loca.lt',
-    'http://*.loca.lt',
-    'https://some-plums-sin.loca.lt'
-]
+# Тестовый раннер выставляет DEBUG=False уже после импорта настроек,
+# поэтому HTTPS-редирект отключаем по argv, иначе тестовый клиент получает 301
+TESTING = 'test' in sys.argv
+
+if not DEBUG and not TESTING:
+    SECURE_SSL_REDIRECT = True
+    SECURE_HSTS_SECONDS = 31536000
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    # preload не включаем: отправка в hstspreload.org практически необратима
+    SECURE_HSTS_PRELOAD = False
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
 
 INSTALLED_APPS = [
     'modeltranslation',
