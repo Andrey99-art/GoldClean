@@ -1,0 +1,41 @@
+/* Доступность: контраст и размеры кликабельных зон (по отчёту Lighthouse).
+   Подключается после theme.css, чтобы перекрывать цвета темы. */
+
+/* Белый текст на золотой кнопке давал контраст ~2.1:1 — тёмный проходит с запасом */
+.btn-gold,
+.btn-gold:hover {
+    color: #1A1A1A;
+}
+
+/* Золотой слоган на тёмной шапке — светлее для читаемости мелкого текста */
+.header-slogan p,
+.header-slogan-mobile p {
+    color: #D4BC5E;
+}
+
+/* Слоган в светлом мобильном меню */
+.mobile-slogan p {
+    color: #495057;
+}
+
+/* Мелкие подписи в калькуляторе: #8A8A8A на белом не проходил 4.5:1 */
+.calculator-section .option-card small,
+.calculator-section .additional-services-list .text-muted,
+.calculator-section .additional-services-list small {
+    color: #5A5A5A !important;
+}
+
+/* Ссылки внутри золотого алерта — темнее для контраста */
+.calculator-section .alert-info a {
+    color: #6F5D1E;
+}
+
+/* Индикаторы карусели: видимая полоска 4px, но зона нажатия 24px */
+#beforeAfterCarousel .carousel-indicators [data-bs-target] {
+    width: 30px;
+    height: 24px;
+    padding: 10px 0;
+    background-clip: content-box;
+    border: 0;
+    margin: 0 6px;
+}

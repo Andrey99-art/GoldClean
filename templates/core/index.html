@@ -96,13 +96,13 @@
             <!--          LEFT PANEL - INPUTS                 -->
             <!-- ============================================ -->
             <div class="col-lg-8">
-                <h1 class="calculator-title mb-4">{% trans "Calculate cleaning cost" %}</h1>
+                <h2 class="calculator-title mb-4">{% trans "Calculate cleaning cost" %}</h2>
                 
                 <div id="calculator-form" data-calculate-url="{% url 'calculate_price' %}" data-select-service="{% trans 'Select cleaning type' %}">
                     {% csrf_token %}
 
                     <!-- ЧАСТОТА УБОРКИ -->
-                    <h4 class="form-section-title">{% trans "Cleaning Frequency" %}</h4>
+                    <h4 class="form-section-title" aria-level="3">{% trans "Cleaning Frequency" %}</h4>
                     <div class="glass-card mb-4">
                         <div class="row g-3">
                             <div class="col-sm-6 col-lg-3">
@@ -142,7 +142,7 @@
                     </div>
 
                     <!-- ТИП ОБЪЕКТА -->
-                    <h4 class="form-section-title">{% trans "Object Type" %}</h4>
+                    <h4 class="form-section-title" aria-level="3">{% trans "Object Type" %}</h4>
                     <div class="option-card mb-4">
                         <label class="d-flex align-items-center w-100 cursor-pointer" for="is-private-house">
                             <input class="form-check-input me-3" type="checkbox" id="is-private-house" name="is_private_house" style="width: 1.5em; height: 1.5em;">
@@ -158,7 +158,7 @@
                     </div>
 
                     <!-- ТИП УБОРКИ -->
-                    <h4 class="form-section-title">{% trans "Cleaning type" %}</h4>
+                    <h4 class="form-section-title" aria-level="3">{% trans "Cleaning type" %}</h4>
                     <div class="mb-4">
                         <select class="form-select form-select-lg" id="service" name="service" required title="Select a cleaning type">
                             <option value="">{% trans "Select..." %}</option>
@@ -171,7 +171,7 @@
                     </div>
 
                     <!-- ПАРАМЕТРЫ УБОРКИ -->
-                    <h4 class="form-section-title">{% trans "Cleaning Parameters" %}</h4>
+                    <h4 class="form-section-title" aria-level="3">{% trans "Cleaning Parameters" %}</h4>
                     <div class="glass-card mb-4">
                         <div id="rooms-bathrooms-container" class="row g-3">
                             <div class="col-sm-6">
@@ -192,7 +192,7 @@
                     </div>
                     
                     <!-- ОБОРУДОВАНИЕ -->
-                    <h4 class="form-section-title">{% trans "Equipment" %}</h4>
+                    <h4 class="form-section-title" aria-level="3">{% trans "Equipment" %}</h4>
                     <div class="option-card mb-4">
                         <label class="d-flex align-items-center w-100 cursor-pointer" for="bring-vacuum">
                             <input class="form-check-input me-3" type="checkbox" id="bring-vacuum" name="bring_vacuum" style="width: 1.5em; height: 1.5em;">
@@ -211,7 +211,7 @@
                     <div class="additional-services-banner-row">
                         <!-- Дополнительные услуги -->
                         <div class="additional-services-column">
-                            <h4 class="form-section-title">{% trans "Additional services" %}</h4>
+                            <h4 class="form-section-title" aria-level="3">{% trans "Additional services" %}</h4>
                             <div class="additional-services-list">
                                 {% for add_service in additional_services %}
                                 <div class="service-item">
@@ -230,7 +230,7 @@
                                                 <button type="button" class="btn btn-sm quantity-btn" data-service-id="{{ add_service.id }}" data-action="increase">+</button>
                                             </div>
                                             {% else %}
-                                                <input class="form-check-input service-checkbox" type="checkbox" id="add-service-{{ add_service.id }}" data-service-id="{{ add_service.id }}">
+                                                <input class="form-check-input service-checkbox" type="checkbox" id="add-service-{{ add_service.id }}" data-service-id="{{ add_service.id }}" aria-label="{{ add_service.name }}">
                                             {% endif %}
                                             <div class="service-price">
                                                 <span class="fw-bold">+ {{ add_service.price|floatformat:0 }} zl</span>
@@ -257,7 +257,7 @@
                                 {% endif %}
                                 {% if promo_banner.title or promo_banner.description %}
                                 <div class="promo-content">
-                                    {% if promo_banner.title %}<h4 class="promo-title">{{ promo_banner.title }}</h4>{% endif %}
+                                    {% if promo_banner.title %}<h4 class="promo-title" aria-level="3">{{ promo_banner.title }}</h4>{% endif %}
                                     {% if promo_banner.description %}<p class="promo-description">{{ promo_banner.description }}</p>{% endif %}
                                     {% if promo_banner.link and promo_banner.link_text %}<span class="promo-btn">{{ promo_banner.link_text }}</span>{% endif %}
                                 </div>
@@ -275,7 +275,7 @@
             <!-- ============================================ -->
             <div class="col-lg-4 order-summary-desktop">
                 <div class="order-summary">
-                    <h4 class="d-flex justify-content-between align-items-center">
+                    <h4 class="d-flex justify-content-between align-items-center" aria-level="3">
                         <span>{% trans "Cost" %}</span>
                         <span class="badge bg-primary rounded-pill price-rolling" id="total-price">0 zł</span>
                     </h4>
@@ -284,7 +284,7 @@
                         <!-- Base Service -->
                         <li class="list-group-item d-flex justify-content-between lh-sm">
                             <div>
-                                <h6 class="my-0">{% trans "Base cost" %}</h6>
+                                <h6 class="my-0" aria-level="4">{% trans "Base cost" %}</h6>
                                 <small id="base-service-name">{% trans "Select cleaning type" %}</small>
                             </div>
                             <span class="text-muted" id="base-price">0 zł</span>
@@ -293,7 +293,7 @@
                         <!-- Rooms & Bathrooms -->
                         <li class="list-group-item d-flex justify-content-between lh-sm">
                             <div>
-                                <h6 class="my-0" id="rooms-bathrooms-heading">{% trans "Rooms and bathrooms" %}</h6>
+                                <h6 class="my-0" aria-level="4" id="rooms-bathrooms-heading">{% trans "Rooms and bathrooms" %}</h6>
                                 <small id="rooms-bathrooms-summary">{% blocktrans %}1 room, 1 bathroom{% endblocktrans %}</small>
                             </div>
                             <span class="text-muted" id="rooms-bathrooms-price">0 zł</span>
@@ -302,7 +302,7 @@
                         <!-- Vacuum (Hidden by default) -->
                         <li class="list-group-item d-flex justify-content-between lh-sm summary-item" id="vacuum-summary" style="display: none;">
                             <div>
-                                <h6 class="my-0"><i class="bi bi-check-circle-fill text-success me-1"></i>{% trans "Equipment" %}</h6>
+                                <h6 class="my-0" aria-level="4"><i class="bi bi-check-circle-fill text-success me-1"></i>{% trans "Equipment" %}</h6>
                                 <small>{% trans "Bring a vacuum cleaner" %}</small>
                             </div>
                             <span class="text-muted" id="vacuum-price">0 zł</span>
@@ -311,7 +311,7 @@
                         <!-- Duration (Hidden by default) -->
                         <li class="list-group-item d-flex justify-content-between lh-sm summary-item" id="duration-summary-block" style="display: none;">
                             <div>
-                                <h6 class="my-0"><i class="bi bi-clock me-1"></i>{% trans "Approximate operating time" %}</h6>
+                                <h6 class="my-0" aria-level="4"><i class="bi bi-clock me-1"></i>{% trans "Approximate operating time" %}</h6>
                             </div>
                             <span class="text-muted" id="duration-summary"></span>
                         </li>
@@ -319,7 +319,7 @@
                         <!-- Private House (Hidden by default) -->
                         <li class="list-group-item d-flex justify-content-between lh-sm summary-item" id="house-summary" style="display: none;">
                            <div>
-                                <h6 class="my-0"><i class="bi bi-house-check me-1"></i>{% trans "Object Type" %}</h6>
+                                <h6 class="my-0" aria-level="4"><i class="bi bi-house-check me-1"></i>{% trans "Object Type" %}</h6>
                                 <small>{% trans "Private House" %}</small>
                            </div>
                            <span class="text-muted" id="house-multiplier-summary">×1.2</span>
@@ -328,7 +328,7 @@
                         <!-- Additional Services (Hidden by default) -->
                         <li class="list-group-item d-flex justify-content-between lh-sm summary-item" id="additional-services-summary" style="display: none;">
                             <div>
-                                <h6 class="my-0"><i class="bi bi-plus-circle me-1"></i>{% trans "Additional services" %}</h6>
+                                <h6 class="my-0" aria-level="4"><i class="bi bi-plus-circle me-1"></i>{% trans "Additional services" %}</h6>
                                 <small id="additional-services-list"></small>
                             </div>
                             <span class="text-muted" id="additional-services-price">0 zł</span>
@@ -337,7 +337,7 @@
                         {% if site_config.new_client_discount_enabled %}
                         <li class="list-group-item d-flex justify-content-between lh-sm summary-item" id="new-client-discount-summary" style="display: none; background: linear-gradient(135deg, #fff9e6 0%, #fff3cd 100%); border: 1px solid #B89E40;">
                             <div>
-                                <h6 class="my-0" style="color: #B89E40;"><i class="bi bi-star-fill me-1"></i>{% trans "New Client Discount" %} <span class="badge" style="background: #B89E40; color: #fff;">-25%</span></h6>
+                                <h6 class="my-0" aria-level="4" style="color: #B89E40;"><i class="bi bi-star-fill me-1"></i>{% trans "New Client Discount" %} <span class="badge" style="background: #B89E40; color: #fff;">-25%</span></h6>
                                 <small class="text-muted">{% trans "One-time discount for first order" %}</small>
                             </div>
                             <span style="color: #B89E40; font-weight: bold;" id="new-client-discount-amount">- 0 zl</span>
@@ -370,7 +370,7 @@
                             {% endif %}
                             {% if promo_banner.title or promo_banner.description %}
                             <div class="promo-content">
-                                {% if promo_banner.title %}<h4 class="promo-title">{{ promo_banner.title }}</h4>{% endif %}
+                                {% if promo_banner.title %}<h4 class="promo-title" aria-level="3">{{ promo_banner.title }}</h4>{% endif %}
                                 {% if promo_banner.description %}<p class="promo-description">{{ promo_banner.description }}</p>{% endif %}
                             </div>
                             {% endif %}
@@ -418,7 +418,7 @@
 <div class="calculator-bottom-sheet" id="calc-bottom-sheet">
     <div class="sheet-handle"></div>
     <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h5 class="sheet-title" style="margin-bottom:0;">{% trans "Order Details" %}</h5>
+        <h5 class="sheet-title" aria-level="4" style="margin-bottom:0;">{% trans "Order Details" %}</h5>
         <button type="button" id="close-sheet-btn" style="background:none;border:1px solid #B89E40;border-radius:50%;width:36px;height:36px;font-size:20px;color:#B89E40;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;transition:all 0.2s;" aria-label="{% trans 'Close' %}" onmouseover="this.style.background='#B89E40';this.style.color='white'" onmouseout="this.style.background='none';this.style.color='#B89E40'">&times;</button>
     </div>
     <div id="mobile-summary-content">
