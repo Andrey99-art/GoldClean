@@ -196,3 +196,10 @@ class SeoHeadTest(TestCase):
     def test_payment_pages_render(self) -> None:
         self.assertEqual(self.client.get('/pl/order/payment-success/').status_code, 200)
         self.assertEqual(self.client.get('/pl/order/payment-cancel/').status_code, 200)
+
+
+class ConsentGateTest(TestCase):
+    def test_gtm_not_loaded_before_consent(self) -> None:
+        html = self.client.get('/pl/').content.decode()
+        self.assertNotIn('googletagmanager.com/gtm.js', html)
+        self.assertIn('js/gtm-consent.js', html)
