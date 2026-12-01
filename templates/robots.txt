@@ -1,13 +1,16 @@
 User-agent: *
 Allow: /
 
-# Запрещаем индексацию служебных страниц
+# Служебные страницы в языковых префиксах (/pl/order/ и т.п.),
+# поэтому шаблоны с ведущим /*/, а не /order/
 Disallow: /admin/
-Disallow: /accounts/
-Disallow: /submit-lead/
-Disallow: /calculate-price/
-Disallow: /api/
-Disallow: /order/
+Disallow: /*/accounts/
+Disallow: /*/order/
+Disallow: /*/reviews/leave/
+Disallow: /*/reviews/success/
+Disallow: /*/submit-lead/
+Disallow: /*/calculate/
+Disallow: /*/calculate-windows/
 
 # Sitemap
 Sitemap: https://goldclean2026.pl/sitemap.xml

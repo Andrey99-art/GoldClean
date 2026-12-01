@@ -26,11 +26,13 @@
     
     <!-- Описание для Google (переопределяется в шаблонах) -->
     <meta name="description" content="{% block meta_description %}{% trans 'Professional cleaning of apartments, houses and offices in Warsaw. Order online in 1 minute.' %}{% endblock %}">
+    <!-- noindex для служебных страниц (переопределяется в шаблонах) -->
+    {% block meta_robots %}{% endblock %}
     
     <!-- Open Graph (Для красивых ссылок в соцсетях) -->
     <meta property="og:title" content="{% block og_title %}Gold Clean{% endblock %}">
     <meta property="og:description" content="{% block og_description %}{% trans 'Professional cleaning services. Click to calculate price.' %}{% endblock %}">
-    <meta property="og:image" content="{% block og_image %}https://goldclean2026.pl{% static 'images/favicon.png' %}{% endblock %}">
+    <meta property="og:image" content="{% block og_image %}https://goldclean2026.pl{% static 'images/logo.webp' %}{% endblock %}">
     <meta property="og:url" content="{{ request.build_absolute_uri }}">
     <meta property="og:type" content="website">
     
@@ -39,6 +41,8 @@
     {% for lang_code, lang_name in LANGUAGES %}
     <link rel="alternate" hreflang="{{ lang_code }}" href="https://goldclean2026.pl/{{ lang_code }}{{ request.path|slice:'3:' }}" />
     {% endfor %}
+    <!-- x-default: для языкового выбора Google -->
+    <link rel="alternate" hreflang="x-default" href="https://goldclean2026.pl/pl{{ request.path|slice:'3:' }}" />
     <!-- Canonical URL -->
     <link rel="canonical" href="https://goldclean2026.pl{{ request.path }}" />
 

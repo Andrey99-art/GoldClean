@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Payment successful" %} - Gold Clean{% endblock %}
+{% block meta_robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block content %}
+<div class="container text-center py-5">
+    <h1 class="display-4 text-success">{% trans "Payment successful" %}</h1>
+    <p class="lead">{% trans "Thank you! Your payment has been received." %}</p>
+    <p>{% trans "Our manager will contact you shortly to confirm the details." %}</p>
+    <a href="{% url 'index' %}" class="btn btn-primary my-2">{% trans "Back to main page" %}</a>
+</div>
+{% endblock %}

@@ -172,3 +172,27 @@ class StructuredDataTest(TestCase):
         )
         html = self.client.get('/pl/').content.decode()
         self.assertNotIn('</script><b>x', html)
+
+
+class SeoHeadTest(TestCase):
+    def test_xdefault_hreflang(self) -> None:
+        html = self.client.get('/pl/').content.decode()
+        self.assertIn('hreflang="x-default"', html)
+
+    def test_services_title_branding(self) -> None:
+        html = self.client.get('/pl/services/').content.decode()
+        self.assertIn('Gold Clean', html)
+        self.assertNotIn('O.L.A.', html)
+
+    def test_robots_matches_language_prefixes(self) -> None:
+        body = self.client.get('/robots.txt').content.decode()
+        self.assertIn('/*/order/', body)
+        self.assertIn('Llms-Txt:', body)
+
+    def test_utility_pages_noindex(self) -> None:
+        html = self.client.get('/pl/accounts/login/').content.decode()
+        self.assertIn('content="noindex, nofollow"', html)
+
+    def test_payment_pages_render(self) -> None:
+        self.assertEqual(self.client.get('/pl/order/payment-success/').status_code, 200)
+        self.assertEqual(self.client.get('/pl/order/payment-cancel/').status_code, 200)
