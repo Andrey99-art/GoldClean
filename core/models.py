@@ -367,6 +367,10 @@ class Lead(models.Model):
         verbose_name = _('Lead')
         verbose_name_plural = _('Leads')
         ordering = ['-created_at']
+        # Синхронизация и админка фильтруют лиды по статусу и дате
+        indexes = [
+            models.Index(fields=['status', '-created_at'], name='lead_status_created_idx'),
+        ]
     
     def __str__(self):
         return f"{self.name} - {self.phone} ({self.get_status_display()})"

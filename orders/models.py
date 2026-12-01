@@ -124,6 +124,11 @@ class Order(models.Model):
         verbose_name = _("Order")
         verbose_name_plural = _("Orders")
         ordering = ['-created_at']
+        # Горячие фильтры: дашборд по дате/статусу и список заказов пользователя
+        indexes = [
+            models.Index(fields=['cleaning_date', 'status'], name='order_date_status_idx'),
+            models.Index(fields=['user', '-created_at'], name='order_user_created_idx'),
+        ]
 
 
 class ProcessedStripeEvent(models.Model):
