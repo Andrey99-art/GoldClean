@@ -1,12 +1,17 @@
 # ПУТЬ: cleaning_service/orders/tests/test_integration.py
 # КОНТЕКСТ: Проверка сквозного флоу "Калькулятор -> Сессия -> Заказ"
 
+from datetime import date, time
 from decimal import Decimal
-from django.test import TestCase, Client
+from types import SimpleNamespace
+from unittest.mock import patch
+
+from django.core import mail
+from django.test import TestCase, Client, override_settings
 from django.urls import reverse
 from django.contrib.auth.models import User
 from products.models import Service, AdditionalService
-from orders.models import Order, City
+from orders.models import Order, City, ProcessedStripeEvent
 
 class OrderFlowIntegrationTest(TestCase):
     """
@@ -112,3 +117,76 @@ class OrderFlowIntegrationTest(TestCase):
         self.assertNotIn('order_summary', self.client.session)
 
         print(f"\n✅ TEST PASSED: Order created for {created_order.customer_name} with total {created_order.total_price} PLN")
+
+
+def _make_order(**overrides) -> Order:
+    """Заказ с минимальным набором полей для тестов доступа и webhook."""
+    service = overrides.pop('service', None) or Service.objects.create(
+        name='Std', slug='std-hook', base_price=Decimal('100.00'),
+        price_per_room=Decimal('10.00'), price_per_bathroom=Decimal('10.00'),
+        base_duration_minutes=60, is_active=True,
+    )
+    defaults = dict(
+        service=service,
+        customer_name='Jan', customer_phone='+48123123123',
+        customer_email='client@example.com',
+        street='Test', postal_code='00-001', building_number='1',
+        cleaning_date=date(2025, 12, 1), cleaning_time=time(10, 0),
+        total_price=Decimal('100.00'), payment_method='card',
+        payment_status='pending', stripe_session_id='cs_test_1',
+    )
+    defaults.update(overrides)
+    return Order.objects.create(**defaults)
+
+
+@override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend')
+class WebhookIdempotencyTest(TestCase):
+    def test_duplicate_event_updates_order_and_sends_mail_once(self) -> None:
+        order = _make_order()
+        event = {
+            'id': 'evt_1',
+            'type': 'checkout.session.completed',
+            'data': {'object': {'id': 'cs_test_1'}},
+        }
+        with patch('orders.views.stripe.Webhook.construct_event', return_value=event):
+            first = self.client.post('/order/webhook/', data=b'{}', content_type='application/json')
+            second = self.client.post('/order/webhook/', data=b'{}', content_type='application/json')
+
+        self.assertEqual(first.status_code, 200)
+        self.assertEqual(second.status_code, 200)
+        order.refresh_from_db()
+        self.assertEqual(order.payment_status, 'paid')
+        self.assertEqual(ProcessedStripeEvent.objects.count(), 1)
+        # Клиенту + администратору, но только один раз
+        self.assertEqual(len(mail.outbox), 2)
+
+
+class OrderAccessTest(TestCase):
+    def setUp(self) -> None:
+        self.order = _make_order()
+
+    def test_success_page_hides_foreign_order(self) -> None:
+        response = self.client.get(reverse('orders:order_success'))
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn(f"'{self.order.pk}'", response.content.decode())
+
+    def test_success_page_shows_own_order(self) -> None:
+        session = self.client.session
+        session['last_order_id'] = self.order.id
+        session.save()
+        response = self.client.get(reverse('orders:order_success'))
+        self.assertIn(f"'{self.order.pk}'", response.content.decode())
+
+    def test_checkout_rejects_foreign_order(self) -> None:
+        url = reverse('orders:create_checkout_session', args=[self.order.id])
+        self.assertEqual(self.client.get(url).status_code, 404)
+
+    def test_checkout_allows_session_order(self) -> None:
+        session = self.client.session
+        session['last_order_id'] = self.order.id
+        session.save()
+        fake_session = SimpleNamespace(id='cs_new', url='https://stripe.test/x')
+        with patch('orders.views.stripe.checkout.Session.create', return_value=fake_session):
+            url = reverse('orders:create_checkout_session', args=[self.order.id])
+            response = self.client.get(url)
+        self.assertEqual(response.status_code, 302)

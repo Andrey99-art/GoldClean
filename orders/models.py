@@ -124,3 +124,18 @@ class Order(models.Model):
         verbose_name = _("Order")
         verbose_name_plural = _("Orders")
         ordering = ['-created_at']
+
+
+class ProcessedStripeEvent(models.Model):
+    """Дедупликация webhook-событий Stripe: повторная доставка не должна
+    менять заказ или повторно слать письма."""
+
+    event_id = models.CharField(max_length=255, unique=True)
+    processed_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self) -> str:
+        return self.event_id
+
+    class Meta:
+        verbose_name = _("Processed Stripe Event")
+        verbose_name_plural = _("Processed Stripe Events")

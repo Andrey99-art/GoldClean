@@ -5,20 +5,21 @@ import stripe
 from decimal import Decimal
 from django.conf import settings
 from django.contrib import messages
+from django.db import transaction
 from django.db.models import Sum
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import TemplateView
 from django.views.decorators.csrf import csrf_exempt
-from django.http import HttpResponse
+from django.http import Http404, HttpRequest, HttpResponse
 from django_ratelimit.decorators import ratelimit
 from core.ratelimit_keys import client_ip
 from accounts.models import Profile
 from core.utils import format_duration, send_gmail_message
 from products.models import Service, AdditionalService
 from .forms import OrderCreateForm
-from .models import Order, City
+from .models import Order, City, ProcessedStripeEvent
 
 # --- НАСТРОЙКА STRIPE ---
 stripe.api_key = settings.STRIPE_SECRET_KEY
@@ -177,7 +178,7 @@ def _process_order_details_from_summary(order, summary):
 
 
 @ratelimit(key=client_ip, rate='10/m', method='POST', block=True)
-def order_create(request):
+def order_create(request: HttpRequest) -> HttpResponse:
     summary = request.session.get('order_summary')
     if not summary:
         messages.error(request, _("Your session has expired. Please calculate the cost again."))
@@ -216,6 +217,8 @@ def order_create(request):
             order.delivery_charge = delivery_charge
             _process_order_details_from_summary(order, summary)
             order.save()
+            # Метка в сессии: success-страница и оплата читают только свой заказ
+            request.session['last_order_id'] = order.id
             # Отключаем скидку нового клиента после первого заказа
             if request.user.is_authenticated:
                 try:
@@ -272,13 +275,9 @@ def order_create(request):
     context = {'form': form, 'summary': summary, 'cities': cities, 'penalty_balance': penalty_balance}
     return render(request, 'orders/create_order.html', context)
 
-def order_success(request):
-    # Передаём последний заказ пользователя для трекинга конверсии
-    order = None
-    if request.user.is_authenticated:
-        order = Order.objects.filter(user=request.user).order_by('-created_at').first()
-    else:
-        order = Order.objects.order_by('-created_at').first()
+def order_success(request: HttpRequest) -> HttpResponse:
+    # Заказ берём только из сессии этого посетителя: раньше анонимам показывался чужой последний заказ
+    order = Order.objects.filter(pk=request.session.get('last_order_id')).first()
     return render(request, 'orders/order_success.html', {'order': order})
 
 def start_kitchen_order(request):
@@ -321,8 +320,13 @@ def start_kitchen_order(request):
             return redirect('kitchen_cleaning')
     return redirect('kitchen_cleaning')
 
-def create_checkout_session(request, order_id):
+def create_checkout_session(request: HttpRequest, order_id: int) -> HttpResponse:
     order = get_object_or_404(Order, pk=order_id)
+    # Чужой заказ (или перебор id) оплачивать нельзя: разрешаем владельцу и своей сессии
+    is_owner = request.user.is_authenticated and order.user_id == request.user.id
+    is_session_order = request.session.get('last_order_id') == order.id
+    if not (is_owner or is_session_order):
+        raise Http404
     if order.payment_status == 'paid':
         messages.error(request, _("This order has already been paid for."))
         return redirect('index')
@@ -347,7 +351,7 @@ def create_checkout_session(request, order_id):
         )
         order.stripe_session_id = session.id
         order.save()
-        return redirect(session.url, code=303)
+        return redirect(session.url)
     except Exception as e:
         logger.error(f"Stripe session creation failed for order {order.id}: {e}", exc_info=True)
         return HttpResponse(_("An error occurred while creating the payment session. Please try again later."), status=500)
@@ -437,12 +441,12 @@ def initialize_order_from_list(request):
 
     return redirect('index')
 @csrf_exempt
-def stripe_webhook(request):
+def stripe_webhook(request: HttpRequest) -> HttpResponse:
     """Обработчик webhook от Stripe для подтверждения оплаты."""
     payload = request.body
     sig_header = request.META.get('HTTP_STRIPE_SIGNATURE')
     webhook_secret = settings.STRIPE_WEBHOOK_SECRET
-    
+
     try:
         event = stripe.Webhook.construct_event(
             payload, sig_header, webhook_secret
@@ -453,26 +457,31 @@ def stripe_webhook(request):
     except stripe.error.SignatureVerificationError as e:
         logger.error(f"Stripe webhook: Invalid signature - {e}")
         return HttpResponse(status=400)
-    
+
     # Обработка успешной оплаты
     if event['type'] == 'checkout.session.completed':
         session = event['data']['object']
         stripe_session_id = session.get('id')
-        
+
         try:
-            order = Order.objects.get(stripe_session_id=stripe_session_id)
-            order.payment_status = 'paid'
-            order.save()
-            
-            # Отправляем email уведомления
-            _send_order_confirmation_email(order)
-            
-            logger.info(f"Stripe webhook: Заказ {order.id} успешно оплачен, email отправлен.")
+            with transaction.atomic():
+                # Дедупликация: повторная доставка события не должна менять заказ
+                _, created = ProcessedStripeEvent.objects.get_or_create(event_id=event['id'])
+                if not created:
+                    logger.info(f"Stripe webhook: событие {event['id']} уже обработано")
+                    return HttpResponse(status=200)
+                order = Order.objects.get(stripe_session_id=stripe_session_id)
+                order.payment_status = 'paid'
+                order.save()
         except Order.DoesNotExist:
             logger.error(f"Stripe webhook: Заказ с session_id {stripe_session_id} не найден.")
             return HttpResponse(status=404)
         except Exception as e:
             logger.error(f"Stripe webhook: Ошибка обработки заказа - {e}", exc_info=True)
             return HttpResponse(status=500)
-    
+
+        # Письма — после фиксации транзакции: откат не оставит отправленных писем
+        _send_order_confirmation_email(order)
+        logger.info(f"Stripe webhook: Заказ {order.id} успешно оплачен, email отправлен.")
+
     return HttpResponse(status=200)
