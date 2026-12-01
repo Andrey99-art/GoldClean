@@ -1,7 +1,12 @@
 # File: products/models.py
 
+from pathlib import Path
+
+from django.conf import settings
 from django.db import models
 from django.utils.translation import gettext_lazy as _
+
+from core.image_pipeline import to_webp
 
 class Service(models.Model):    
     # ... (эта модель остается без изменений)
@@ -49,7 +54,18 @@ class AdditionalService(models.Model):
     is_active = models.BooleanField(default=True, verbose_name=_("Is Active"))
     duration_minutes = models.PositiveIntegerField(_("Duration (minutes)"), default=0, help_text=_("How many minutes does this service add to the total cleaning time?"))
     icon = models.ImageField(upload_to='service_icons/', blank=True, null=True, verbose_name=_("Icon"))
+
     def __str__(self): return self.name
+
+    def save(self, *args, **kwargs) -> None:
+        is_new = self._state.adding
+        super().save(*args, **kwargs)
+        # Иконка показывается 48px: 96px WebP достаточно и весит килобайты вместо сотен КБ
+        if is_new and self.icon:
+            new_path = to_webp(self.icon.path, max_size=96)
+            if new_path != self.icon.path:
+                self.icon = Path(new_path).relative_to(settings.MEDIA_ROOT).as_posix()
+                super().save(update_fields=['icon'])
     class Meta:
         verbose_name = _("Дополнительная услуга")
         verbose_name_plural = _("Дополнительные услуги")
