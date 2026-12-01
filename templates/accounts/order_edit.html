@@ -2,6 +2,24 @@
 {% load i18n %}
 
 {% block title %}{% trans "Edit Order" %} #{{ order.id }}{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css"
+      integrity="sha384-RkASv+6KfBMW9eknReJIJ6b3UnjKOKC5bOUaNgIY778NFbQ8MtWq9Lr/khUgqtTt" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"
+        integrity="sha384-5JqMv4L/Xa0hfvtF06qboNdhvuYXUku9ZrhZh3bSk8VXF0A/RuSLHpLsSV9Zqhl6" crossorigin="anonymous"></script>
+{% get_current_language as LANGUAGE_CODE %}
+{% if LANGUAGE_CODE == 'pl' %}
+<script defer src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/l10n/pl.js"
+        integrity="sha384-W0DNcxEk6/n5JfjgytuutdTkGD5dFcAQOqDuhxNIi3obt6P07XYspdjhAFJAA5f9" crossorigin="anonymous"></script>
+{% elif LANGUAGE_CODE == 'ru' %}
+<script defer src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/l10n/ru.js"
+        integrity="sha384-hiYbFn9RFta0VOSz0tWehgGvRCg4pOVM1gcoKY0Lv4d4c/4GAFPeWtxmIeRxEZ7C" crossorigin="anonymous"></script>
+{% elif LANGUAGE_CODE == 'uk' %}
+<script defer src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/l10n/uk.js"
+        integrity="sha384-HG+M/dqt+UQSFlJ+nBWGfRQV14nMLazc9UDtv6FbGVgyS4K1DwWWXAv3qWyzPSWw" crossorigin="anonymous"></script>
+{% endif %}
+{% endblock %}
 {% block meta_robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
 
 {% block content %}

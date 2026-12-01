@@ -7,6 +7,16 @@
 
 {% block extra_head %}
 <link rel="preload" as="image" href="{% static 'images/hero-banner.webp' %}" fetchpriority="high">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox@3.3.0/dist/css/glightbox.min.css"
+      integrity="sha384-GPAzSuZc0kFvdIev6wm9zg8gnafE8tLso7rsAYQfc9hAdWCpOcpcNI5W9lWkYcsd" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@9.4.1/swiper-bundle.min.css"
+      integrity="sha384-tOPXDsn4moKzmRcYpDt8mOcJWxzy89N8dK0oEkxTx90DZYjDdznDQ4IEiH1pcZH5" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/glightbox@3.3.0/dist/js/glightbox.min.js"
+        integrity="sha384-/+Fc1LD6ksHYZ+2MChiSfjEXBcl4q2axUWhs6/CdnfqY5aLmrPwtysVzyeP0s60b" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/swiper@9.4.1/swiper-bundle.min.js"
+        integrity="sha384-hPkhOzAEx2ZcJuDkANAhjXmtEnqjkADleTxUbwTTJLmwmhV2F4/u6BOcnVL3xxqs" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/tsparticles@3.1.0/tsparticles.bundle.min.js"
+        integrity="sha384-O0MSGzXcx2OjzCPL5JCbZmD7ZuyxDDwsyl0gXjjFXtR+s1QasnfUiponCeqCVig4" crossorigin="anonymous"></script>
 {% endblock %}
 
 {% block content %}
@@ -1044,20 +1054,43 @@ document.addEventListener('DOMContentLoaded', function() {
 // =====================================================
 //          GALLERY & SLIDER SCRIPTS
 // =====================================================
-const lightbox = GLightbox({ selector: '.glightbox' });
-const swiper = new Swiper('.swiper', {
-    loop: true,
-    slidesPerView: 1,
-    spaceBetween: 30,
-    autoHeight: true,
-    navigation: {
-        nextEl: '.swiper-button-next',
-        prevEl: '.swiper-button-prev',
-    },
-    breakpoints: {
-        768: { slidesPerView: 2 },
-        992: { slidesPerView: 3 }
+document.addEventListener('DOMContentLoaded', function () {
+    // Частицы только на десктопе: на мобильных это лишняя нагрузка на CPU
+    if (window.tsParticles && window.matchMedia('(min-width: 992px)').matches) {
+        tsParticles.load("tsparticles", {
+            background: { color: "transparent" },
+            particles: {
+                number: { value: 60, density: { enable: true, value_area: 800 } },
+                color: { value: "#B89E40" },
+                shape: { type: "circle" },
+                opacity: { value: 0.6, random: true, anim: { enable: true, speed: 1, opacity_min: 0.1, sync: false } },
+                size: { value: { min: 0.5, max: 2.5 }, random: true },
+                move: { enable: true, speed: 0.3, direction: "none", out_mode: "out", straight: false },
+                shadow: { enable: true, color: "#B89E40", blur: 15 }
+            },
+            interactivity: {
+                events: { onhover: { enable: true, mode: "bubble" }, onclick: { enable: false } },
+                modes: { bubble: { distance: 100, size: 5, duration: 2, opacity: 1 } }
+            },
+            detectRetina: true
+        });
     }
+
+    const lightbox = GLightbox({ selector: '.glightbox' });
+    const swiper = new Swiper('.swiper', {
+        loop: true,
+        slidesPerView: 1,
+        spaceBetween: 30,
+        autoHeight: true,
+        navigation: {
+            nextEl: '.swiper-button-next',
+            prevEl: '.swiper-button-prev',
+        },
+        breakpoints: {
+            768: { slidesPerView: 2 },
+            992: { slidesPerView: 3 }
+        }
+    });
 });
 </script>
 {% endblock %}
