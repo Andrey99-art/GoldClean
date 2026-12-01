@@ -151,6 +151,18 @@ STATICFILES_DIRS = [
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 STATICFILES_STORAGE = "whitenoise.storage.CompressedStaticFilesStorage"
 
+# Лимитер живёт в БД: LocMem у каждого gunicorn-воркера свой,
+# и лимит «5/мин» превращался бы в «15/мин» при трёх воркерах
+CACHES = {
+    'default': {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache'},
+    'ratelimit': {
+        'BACKEND': 'django.core.cache.backends.db.DatabaseCache',
+        'LOCATION': 'ratelimit_cache',
+        'TIMEOUT': 3600,
+    },
+}
+RATELIMIT_CACHE = 'ratelimit'
+
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 LOCALE_PATHS = [

@@ -1,6 +1,10 @@
 from django.shortcuts import render, redirect
+from django_ratelimit.decorators import ratelimit
+
+from core.ratelimit_keys import client_ip
 from .forms import ReviewForm
 
+@ratelimit(key=client_ip, rate='3/m', method='POST', block=True)
 def leave_review(request):
     if request.method == 'POST':
         form = ReviewForm(request.POST)

@@ -9,6 +9,9 @@ from django.http import JsonResponse
 from django.views.decorators.http import require_POST
 from django.views.decorators.csrf import csrf_protect
 from django.core.mail import send_mail
+from django_ratelimit.decorators import ratelimit
+
+from core.ratelimit_keys import client_ip
 from django.conf import settings
 from django.template.loader import render_to_string
 from django.utils.translation import gettext as _
@@ -41,11 +44,18 @@ PRIVATE_HOUSE_MULTIPLIER = Decimal('1.2')
 
 @require_POST
 @csrf_protect
+@ratelimit(key=client_ip, rate='3/m', method='POST', block=False)
 def submit_lead_form(request):
     """
     Обработка pop-up формы захвата лидов.
     Отправляет данные на email администратора.
     """
+    if getattr(request, 'limited', False):
+        return JsonResponse({
+            'success': False,
+            'error': _('Too many requests. Please try again in a minute.'),
+        }, status=429)
+
     try:
         data = json.loads(request.body)
         
@@ -256,7 +266,11 @@ def index(request):
     return render(request, 'core/index.html', context)
 
 
+@ratelimit(key=client_ip, rate='30/m', method='POST', block=False)
 def calculate_price(request):
+    if getattr(request, 'limited', False):
+        return JsonResponse({'error': _('Too many requests. Please try again in a minute.')}, status=429)
+
     if request.method == 'POST':
         try:
             data = json.loads(request.body)
@@ -407,7 +421,11 @@ def window_cleaning_view(request):
         return redirect('index')
 
 
+@ratelimit(key=client_ip, rate='30/m', method='POST', block=False)
 def calculate_window_price(request):
+    if getattr(request, 'limited', False):
+        return JsonResponse({'error': _('Too many requests. Please try again in a minute.')}, status=429)
+
     if request.method == 'POST':
         try:
             data = json.loads(request.body)

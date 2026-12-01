@@ -31,6 +31,10 @@ unset PGPASSWORD
 echo "=== Applying migrations ==="
 python manage.py migrate --noinput
 
+# Таблица для rate-limit (createcachetable идемпотентен)
+echo "=== Creating cache table ==="
+python manage.py createcachetable
+
 # === Собираем статику ===
 echo "=== Collecting static files ==="
 python manage.py collectstatic --noinput

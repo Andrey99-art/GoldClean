@@ -12,6 +12,8 @@ from django.utils.translation import gettext_lazy as _
 from django.views.generic import TemplateView
 from django.views.decorators.csrf import csrf_exempt
 from django.http import HttpResponse
+from django_ratelimit.decorators import ratelimit
+from core.ratelimit_keys import client_ip
 from accounts.models import Profile
 from core.utils import format_duration, send_gmail_message
 from products.models import Service, AdditionalService
@@ -174,6 +176,7 @@ def _process_order_details_from_summary(order, summary):
         order.estimated_duration_minutes = summary.get('estimated_duration_minutes', 0)
 
 
+@ratelimit(key=client_ip, rate='10/m', method='POST', block=True)
 def order_create(request):
     summary = request.session.get('order_summary')
     if not summary:
