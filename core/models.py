@@ -1,11 +1,14 @@
 # File: core/models.py
 
+from pathlib import Path
+
+from django.conf import settings
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from django.utils import timezone
 from solo.models import SingletonModel
 
-from .image_pipeline import compress_image
+from .image_pipeline import to_webp
 
 class CleaningArea(models.Model):
     title = models.CharField(_("Title"), max_length=100, help_text=_("e.g., 'Bathroom', 'Kitchen'"))
@@ -18,9 +21,12 @@ class CleaningArea(models.Model):
     def save(self, *args, **kwargs) -> None:
         is_new = self._state.adding
         super().save(*args, **kwargs)
-        # Только при создании: повторное пережатие теряет качество (см. GalleryImage)
+        # Только при создании: пережатие при каждом save теряет качество (см. GalleryImage)
         if is_new and self.image:
-            compress_image(self.image.path)
+            new_path = to_webp(self.image.path)
+            if new_path != self.image.path:
+                self.image = Path(new_path).relative_to(settings.MEDIA_ROOT).as_posix()
+                super().save(update_fields=['image'])
 
     class Meta:
         verbose_name = _("Cleaning Area")

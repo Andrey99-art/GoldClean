@@ -71,6 +71,7 @@
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     <link rel="stylesheet" href="{% static 'css/theme.css' %}">
     {% if site_config.is_new_year_theme %}<link rel="stylesheet" href="{% static 'css/new-year-theme.css' %}">{% endif %}
+    {% block extra_head %}{% endblock %}
 </head>
 <body>
 {% if site_config.is_new_year_theme %}

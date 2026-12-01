@@ -1,19 +1,26 @@
-"""Сжатие загружаемых изображений: оригиналы с телефона весят по 5-10 МБ."""
+"""Сжатие загружаемых изображений: телефоны присылают PNG/JPEG по 5-10 МБ."""
+
+from pathlib import Path
 
 from PIL import Image
 
 MAX_UPLOAD_SIZE = 1600
-JPEG_QUALITY = 85
+WEBP_QUALITY = 82
 
 
-def compress_image(path: str) -> None:
-    """Уменьшает картинку до 1600px по длинной стороне, не меняя формат."""
-    with Image.open(path) as img:
-        fmt = img.format
-        if fmt == 'GIF':
-            return  # анимацию не трогаем
+def to_webp(path: str, quality: int = WEBP_QUALITY) -> str:
+    """Уменьшает до 1600px и сохраняет рядом .webp; возвращает путь к результату.
+
+    GIF не трогаем — анимация потерялась бы. Вызывать только при создании/по команде,
+    повторное пережатие уже сжатого файла теряет качество.
+    """
+    source = Path(path)
+    with Image.open(source) as img:
+        if img.format == 'GIF':
+            return str(source)
+        if img.mode not in ('RGB', 'RGBA'):
+            img = img.convert('RGBA')
         img.thumbnail((MAX_UPLOAD_SIZE, MAX_UPLOAD_SIZE))
-        if fmt == 'JPEG':
-            img.save(path, format=fmt, quality=JPEG_QUALITY, optimize=True)
-        else:
-            img.save(path, format=fmt, optimize=True)
+        target = source.with_suffix('.webp')
+        img.save(target, 'WEBP', quality=quality, method=6)
+    return str(target)
