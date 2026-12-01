@@ -203,3 +203,11 @@ class ConsentGateTest(TestCase):
         html = self.client.get('/pl/').content.decode()
         self.assertNotIn('googletagmanager.com/gtm.js', html)
         self.assertIn('js/gtm-consent.js', html)
+
+
+class SitemapTest(TestCase):
+    def test_sitemap_uses_real_domain_and_all_languages(self) -> None:
+        body = self.client.get('/sitemap.xml').content.decode()
+        self.assertIn('goldclean2026.pl/pl/', body)
+        self.assertNotIn('example.com', body)
+        self.assertEqual(body.count('<loc>'), 24)

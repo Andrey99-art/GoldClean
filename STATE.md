@@ -1,37 +1,42 @@
 # STATE
 
-Updated: 2026-11-28 (after audit step 1)
+Updated: 2026-12-02 (after audit step 2)
 
 ## Goal
 Live multilingual Django site for Gold Clean (Warsaw cleaning service); audit-driven hardening in progress on main.
 
 ## Done (latest first, at most 8)
-- Audit step 1 committed: bd89544 (env-based Telegram creds, dev console email, Decimal price, llms.txt routes + robots dedup + dead sitemap removal, branded 404/500, admin exception logging). All verified: check ✓, makemigrations --check ✓, fresh-DB migrate ✓, full test suite OK.
-- Migration history fixed: 84bdbbe removed duplicate whatsapp_link AddField (two 0006 branches both added it; fresh DBs crashed; production unaffected). Owner approved the surgical edit.
-- AUDIT_PLAN.md committed (54c37b4): 31 findings security/SEO/performance with evidence + verification commands.
-- Git hygiene: 122 "modified" files were CRLF phantoms — resolved via core.autocrlf=input (no destructive checkout; guard blocked it, config-only fix is equivalent); data_dump.json untracked + ignored (7a62734).
-- ak setup: 4 role agents, 5 rule skills, settings.json, model-routing.json (architect rerouted gemini→deepseek: gateway 404s on gemini-4-argon).
-- Server→local sync: cabbfd3 pulled; 23 conflicts resolved server-side; local pre-sync versions in stash@{0}.
+- Audit step 2 (WP1–WP12) in commits 674325f..HEAD: rate limits (django-ratelimit, DB-backed cache), HTTPS/HSTS/secure cookies from env, lead/calculator validation + HTML/Telegram escaping, Stripe webhook idempotency + session-scoped order access, admin dashboard real statuses, manifest static + SRI + dead lottie removed, WebP images (~5.3 MB → ~200 KB) + upload compression, JSON-LD LocalBusiness, SEO head/robots/noindex, consent-gated GTM, gunicorn gthread + DB indexes. 33 tests, all green.
+- WP12: sitemap published `http://example.com` (Django sites default) — data migration `core.0015_set_site_domain` sets goldclean2026.pl; live sitemap now 24 URLs on the real domain. Missing payment_success/payment_cancel templates (post-Stripe 500) added.
+- Audit step 1 (bd89544): env-based Telegram creds, dev console email, Decimal price, llms.txt routes, robots dedup, branded 404/500.
+- Migration history fixed (84bdbbe): duplicate whatsapp_link AddField removed; fresh DBs linear.
+- Git hygiene: CRLF phantoms via core.autocrlf=input; data_dump.json untracked.
+- Local dev: `.env` now sets DEBUG=True (prod hardening and SMTP only on server); stack runs on 8001/5433 via `.qwen/tmp/compose.local-ports.yml` (Compose `!override`).
 
 ## Next
-1. OWNER: revoke leaked Telegram token in @BotFather, then add TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_IDS to the server's .env (commands prepared in chat, 2026-11-28) — do this BEFORE deploying bd89544 to production, or Telegram notifications on prod stop.
-2. OWNER browser gate: local stack (commands prepared) → check /pl/, /robots.txt, /llms.txt, a bogus URL (404 page), /sitemap.xml.
-3. Push 6 local commits to origin/main (owner's call), then server pull + restart.
-4. Audit step 2 (see AUDIT_PLAN.md §4): S2 rate limiting, S3/S4 transport+cookie hardening, S7 pinned third-party scripts, P3 manifest storage, P1 image conversion, E2 JSON-LD, E9 consent banner.
+1. OWNER deploy (exact block in chat, 2026-12-02): revoke Telegram token in @BotFather → server `.env` gets TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_IDS + ALLOWED_HOSTS/CSRF_TRUSTED_ORIGINS → verify nginx X-Forwarded-Proto/For → push → server pull → `docker compose up -d --build web` → live curl + browser gates.
+2. OWNER browser gates: `/pl/` (logo/hero/consent flow), calculator→order (cash + card test mode), `/admin/` dashboard, Rich Results, OG debugger, Lighthouse before/after.
+3. OWNER: generate `static/images/og-image.jpg` (1200×630) from the Qwen prompt in AUDIT_STEP2_EXECUTION_PLAN.md WP9.5b; then switch og:image default (currently logo.webp).
+4. After deploy (server one-off): `docker compose exec web python manage.py compress_media` to shrink existing gallery uploads.
+5. Translation pass (report: pl 79 / ru 39 / uk 74 untranslated strings) — content decision.
 
 ## Open (blockers, questions, known bugs)
-- Local dev DB volume (cleaning_service_pg_data) is from the diverged migration branch and must be dropped (owner-approved; guard blocks agent-run docker volume rm): `docker compose down -v` then start with the port-override compose (.qwen/tmp/compose.local-ports.yml; gym_app occupies 8000/5432).
-- ak headless dispatches (route.py) run WITHOUT shell tools — architect had to classify statically; git/diff work must stay in the main session until fixed (retro candidate).
-- `python manage.py test` without --noinput hangs on the leftover-test-DB prompt in non-TTY runs; always use --noinput in docker compose run.
-- Repo has only ONE real test (orders integration flow); other apps' tests.py are stubs.
-- stash@{0} "local changes before pull" still held; diff before dropping.
-- No linter/formatter configured (TODO(owner) in QWEN.md); venv/ is a Windows leftover.
+- Telegram token revocation + server `.env` lines are REQUIRED before deploy, else prod notifications die.
+- nginx must forward X-Forwarded-Proto (SECURE_SSL_REDIRECT loop) and X-Forwarded-For (rate-limit key).
+- Prod SECRET_KEY may be weak (W009) — rotate only deliberately (logs everyone out).
+- HSTS preload left off (W021) by decision.
+- data_dump.json history purge pending GitHub visibility check.
+- Decisions D1–D6 applied with recommended defaults; owner may override.
 
 ## Decisions (why, at most 8)
-- Take server side for sync conflicts: production is the deployed truth; local versions were older copies.
-- Surgical edit of applied migration 0006_promobanner (remove dup AddField): owner-approved exception to the never-edit-applied-migrations rule; prod never re-runs it, fresh DBs become linear.
-- CRLF phantoms resolved by autocrlf=input config, not bulk checkout: non-destructive equivalent after the guard blocked `git checkout -- .`.
-- data_dump.json (customer PII) untracked: PII must not live in git; history purge deferred pending GitHub repo visibility check.
-- GitHub pushes from the server use a PAT (classic, repo scope) + credential.helper store; repo URL renamed to GoldClean.git.
-- Commit directly to main, never auto-push; deploys are owner-run prepared commands.
+- Rate limiting on DB cache alias: LocMem is per-worker, 3 workers would triple every limit.
+- Stripe webhook dedupe by event id inside transaction; mail after commit so rollback can't leave sent mail.
+- Order success/checkout scoped to session marker (`last_order_id`) — closes cross-visitor leak.
+- Revenue month = completed only; pending tile = status 'new' (choices have no 'pending'/'confirmed').
+- Images WebP; upload compression on create only (re-encode degrades JPEG); `compress_media` for old files.
+- GTM loads only after cookie consent; noscript iframe removed (cannot be consent-gated).
+- Static manifest hashing prod-only (DEBUG uses plain compressed storage); CDN assets pinned + SRI.
+- Sitemap/canonical domain comes from django.contrib.sites, set by data migration.
+- Python functions touched get type annotations (owner rule).
+- Commit directly to main, never push; deploys are owner-run prepared commands.
 - Never automate: live Stripe calls, real Gmail/SMTP sends, anything on the production server/DB.

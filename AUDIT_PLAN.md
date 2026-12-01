@@ -6,6 +6,19 @@ check (server config or browser) before fixing. Execution order and model routin
 
 ---
 
+## Status 2026-12-02 — step 2 executed
+
+WP1–WP12 of `AUDIT_STEP2_EXECUTION_PLAN.md` implemented in commits `674325f..HEAD`;
+suite 33 tests green. Closed: 0.3–0.4, S1–S7, S11–S12, E1 (interim `logo.webp` until
+`og-image.jpg` arrives), E2–E7, E9, P1–P3, P5–P7. Deferred by decision: S9, P4, P9,
+HSTS preload (W021), mass translation. Also fixed en route: missing payment templates
+(post-Stripe 500), sitemap on `example.com` (sites data migration), ignored
+`redirect(code=303)`, dead lottie script, robots language prefixes, admin status mismatch.
+Open owner actions: Telegram token revoke + prod `.env`, nginx headers, push/deploy,
+`og-image.jpg`, `compress_media` on server.
+
+---
+
 ## 0. Hygiene & baseline (do first, unblocks everything)
 
 | # | Action | Evidence / reason |
