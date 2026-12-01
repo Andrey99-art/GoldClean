@@ -149,7 +149,12 @@ STATICFILES_DIRS = [
     os.path.join(BASE_DIR, 'static'),
 ]
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
-STATICFILES_STORAGE = "whitenoise.storage.CompressedStaticFilesStorage"
+# Манифест с хешами только в prod: в DEBUG whitenoise отдаёт файлы напрямую
+STATICFILES_STORAGE = (
+    "whitenoise.storage.CompressedStaticFilesStorage" if DEBUG
+    else "whitenoise.storage.CompressedManifestStaticFilesStorage"
+)
+WHITENOISE_AUTOREFRESH = DEBUG
 
 # Лимитер живёт в БД: LocMem у каждого gunicorn-воркера свой,
 # и лимит «5/мин» превращался бы в «15/мин» при трёх воркерах
