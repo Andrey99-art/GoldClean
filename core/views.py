@@ -9,6 +9,9 @@ from django.http import JsonResponse
 from django.views.decorators.http import require_POST
 from django.views.decorators.csrf import csrf_protect
 from django.core.mail import send_mail
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.core.validators import EmailValidator
+from django.utils.html import escape
 from django_ratelimit.decorators import ratelimit
 
 from core.ratelimit_keys import client_ip
@@ -24,6 +27,7 @@ from django.db.models import Sum
 from django.utils.translation import gettext_lazy as _
 
 from gallery.models import GalleryImage
+from accounts.models import Profile
 from orders.models import Order
 from products.models import AdditionalService, KitchenCleaningFeature, Service
 from reviews.models import Review
@@ -41,6 +45,14 @@ DISCOUNT_MONTHLY = Decimal('0.10')
 ADDITIONAL_ROOM_DURATION_MINUTES = 30
 ADDITIONAL_BATHROOM_DURATION_MINUTES = 60
 PRIVATE_HOUSE_MULTIPLIER = Decimal('1.2')
+
+# Верхние границы ввода: защита от отрицательных значений (давали отрицательную цену)
+# и от переполнения при парсинге произвольных чисел из JSON
+MAX_SQM = 10000
+MAX_ROOMS = 50
+MAX_BATHROOMS = 50
+MAX_WINDOWS = 500
+MAX_ADDITIONAL_QUANTITY = 20
 
 @require_POST
 @csrf_protect
@@ -64,12 +76,32 @@ def submit_lead_form(request):
         email = data.get('email', '').strip()
         message = data.get('message', '').strip()
         
-        # Валидация
+        # Валидация: лимиты совпадают с max_length полей модели Lead
         if not phone or not name or not email:
             return JsonResponse({
                 'success': False,
                 'error': _('Please fill in all required fields.')
             }, status=400)
+
+        if len(name) > 100 or len(phone) > 20 or len(email) > 254 or len(message) > 2000:
+            return JsonResponse({
+                'success': False,
+                'error': _('Invalid data.')
+            }, status=400)
+
+        try:
+            EmailValidator()(email)
+        except DjangoValidationError:
+            return JsonResponse({
+                'success': False,
+                'error': _('Please provide a valid email address.')
+            }, status=400)
+
+        # Экранированные копии только для HTML-письма, в БД и текст пишем как есть
+        safe_phone = escape(phone)
+        safe_name = escape(name)
+        safe_email = escape(email)
+        safe_message = escape(message) if message else '<em style="color: #999;">Не указано</em>'
         
         # Формируем email
         subject = f'🔔 Новая заявка с сайта Gold Clean - {name}'
@@ -104,7 +136,7 @@ def submit_lead_form(request):
                             <strong style="color: #666;">📞 Телефон:</strong>
                         </td>
                         <td style="padding: 12px 0; border-bottom: 1px solid #f0f0f0; text-align: right;">
-                            <a href="tel:{phone}" style="color: #B89E40; text-decoration: none; font-weight: bold;">{phone}</a>
+                            <a href="tel:{safe_phone}" style="color: #B89E40; text-decoration: none; font-weight: bold;">{safe_phone}</a>
                         </td>
                     </tr>
                     <tr>
@@ -112,7 +144,7 @@ def submit_lead_form(request):
                             <strong style="color: #666;">👤 Имя:</strong>
                         </td>
                         <td style="padding: 12px 0; border-bottom: 1px solid #f0f0f0; text-align: right;">
-                            {name}
+                            {safe_name}
                         </td>
                     </tr>
                     <tr>
@@ -120,15 +152,15 @@ def submit_lead_form(request):
                             <strong style="color: #666;">📧 Email:</strong>
                         </td>
                         <td style="padding: 12px 0; border-bottom: 1px solid #f0f0f0; text-align: right;">
-                            <a href="mailto:{email}" style="color: #B89E40; text-decoration: none;">{email}</a>
+                            <a href="mailto:{safe_email}" style="color: #B89E40; text-decoration: none;">{safe_email}</a>
                         </td>
                     </tr>
                 </table>
-                
+
                 <div style="margin-top: 20px; padding: 15px; background: #f8f8f8; border-radius: 8px;">
                     <strong style="color: #666;">💬 Сообщение:</strong>
                     <p style="margin: 10px 0 0; color: #333; line-height: 1.6;">
-                        {message if message else '<em style="color: #999;">Не указано</em>'}
+                        {safe_message}
                     </p>
                 </div>
                 
@@ -190,12 +222,15 @@ Gold Clean Team
                 message=message,
                 source='website',
                 status='new',
+                ip_address=client_ip(None, request) or None,
+                user_agent=request.META.get('HTTP_USER_AGENT', '')[:1000],
             )
             # Отправляем уведомление в Telegram
             from core.telegram import notify_website_lead
             notify_website_lead(name, phone, email, message)
         except Exception:
-            pass  # Не ломаем ответ клиенту
+            # Клиенту отвечаем успехом (письмо уже ушло), но ошибку видно в логах
+            logger.exception('Lead save/telegram failed')
 
         return JsonResponse({'success': True})
         
@@ -204,8 +239,8 @@ Gold Clean Team
             'success': False,
             'error': _('Invalid data format.')
         }, status=400)
-    except Exception as e:
-        print(f"Lead form error: {e}")
+    except Exception:
+        logger.exception('Lead form failed')
         return JsonResponse({
             'success': False,
             'error': _('An error occurred. Please try again.')
@@ -293,16 +328,20 @@ def calculate_price(request):
 
             if base_service.is_sqm_based:
                 sqm = int(data.get('sqm') or 0)
+                if not 0 <= sqm <= MAX_SQM:
+                    return JsonResponse({'error': 'Некорректные данные'}, status=400)
                 sqm_price = Decimal(sqm) * base_service.price_per_sqm
                 total_price += sqm_price
                 details.update({'sqm': sqm, 'sqm_price': float(sqm_price)})
                 if base_service.duration_per_sqm > 0:
                     total_duration += sqm * base_service.duration_per_sqm
-                    
+
                 details.update({'sqm': sqm, 'sqm_price': float(sqm_price)})
             else:
-                rooms_count = int(data.get('rooms') or 1)
-                bathrooms_count = int(data.get('bathrooms') or 1)
+                rooms_count = int(data.get('rooms', 1) or 0)
+                bathrooms_count = int(data.get('bathrooms', 1) or 0)
+                if not 1 <= rooms_count <= MAX_ROOMS or not 1 <= bathrooms_count <= MAX_BATHROOMS:
+                    return JsonResponse({'error': 'Некорректные данные'}, status=400)
                 rooms_price = max(0, rooms_count - 1) * base_service.price_per_room
                 bathrooms_price = max(0, bathrooms_count - 1) * base_service.price_per_bathroom
                 total_price += rooms_price + bathrooms_price
@@ -321,6 +360,8 @@ def calculate_price(request):
                     service_obj = services_map.get(str(item['id']))
                     if service_obj:
                         quantity = int(item.get('quantity', 1))
+                        if not 1 <= quantity <= MAX_ADDITIONAL_QUANTITY:
+                            return JsonResponse({'error': 'Некорректные данные'}, status=400)
                         item_price = service_obj.price * quantity
                         additional_services_price += item_price
                         
@@ -372,7 +413,8 @@ def calculate_price(request):
                     if profile.is_new_client:
                         is_new_client = True
                         new_client_discount = DISCOUNT_NEW_CLIENT
-                except:
+                except Profile.DoesNotExist:
+                    # Профиль создаётся при первом заказе/регистрации — это ожидаемый случай
                     pass
             
             # Комбинируем скидки (максимум 30%)
@@ -432,6 +474,8 @@ def calculate_window_price(request):
             service_id = data.get('service_id')
             window_count = int(data.get('window_count', 1))
             if window_count <= 0: window_count = 1
+            if window_count > MAX_WINDOWS:
+                return JsonResponse({'error': 'Некорректные данные'}, status=400)
 
             service = Service.objects.get(id=service_id)
             total_price = Decimal(window_count) * service.price_per_sqm

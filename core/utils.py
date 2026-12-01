@@ -22,23 +22,22 @@ def format_duration(total_minutes):
     return " ".join(parts)
 
 def send_gmail_message(subject, body, recipient_list):
-    print(f"--- [DEBUG] Вызвана функция отправки почты ---")
-    print(f"--- [DEBUG] Получатели: {recipient_list}")
-    
+    logger.info('send_gmail_message: recipients=%s', recipient_list)
+
     if not recipient_list:
-        print("--- [DEBUG] ОШИБКА: Нет получателей")
+        logger.error('send_gmail_message: no recipients')
         return False
-        
+
     try:
         send_mail(
             subject=subject,
             message=body,
             from_email=settings.DEFAULT_FROM_EMAIL,
             recipient_list=recipient_list,
-            fail_silently=False, 
+            fail_silently=False,
         )
-        print("--- [DEBUG] send_mail отработал УСПЕШНО")
+        logger.info('send_gmail_message: sent')
         return True
-    except Exception as e:
-        print(f"--- [DEBUG] КРИТИЧЕСКАЯ ОШИБКА send_mail: {e}")
+    except Exception:
+        logger.exception('send_gmail_message failed')
         return False

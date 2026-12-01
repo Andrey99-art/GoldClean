@@ -3,7 +3,9 @@
 # и не мешать другим тестам, и с чистыми счётчиками в setUp.
 
 import json
+from decimal import Decimal
 
+from django.core import mail
 from django.core.cache import caches
 from django.test import RequestFactory, TestCase, override_settings
 
@@ -65,3 +67,71 @@ class ClientIpKeyTest(TestCase):
     def test_remote_addr_used_without_proxy(self):
         request = RequestFactory().get('/', REMOTE_ADDR='198.51.100.9')
         self.assertEqual(client_ip(None, request), '198.51.100.9')
+
+
+@override_settings(**RATELIMIT_TEST_SETTINGS)
+class LeadValidationTest(TestCase):
+    def setUp(self):
+        caches['ratelimit'].clear()
+
+    def _post(self, **overrides):
+        payload = {
+            'name': 'Jan',
+            'phone': '+48123123123',
+            'email': 'jan@example.com',
+            'message': '',
+        }
+        payload.update(overrides)
+        return self.client.post(
+            '/pl/submit-lead/', json.dumps(payload), content_type='application/json'
+        )
+
+    def test_invalid_email_rejected(self):
+        self.assertEqual(self._post(email='not-an-email').status_code, 400)
+
+    def test_overlong_message_rejected(self):
+        self.assertEqual(self._post(message='x' * 2001).status_code, 400)
+
+    def test_html_escaped_in_admin_email(self):
+        response = self._post(name='<script>alert(1)</script>')
+        self.assertEqual(response.status_code, 200)
+        html_body = mail.outbox[0].alternatives[0][0]
+        self.assertNotIn('<script>', html_body)
+        self.assertIn('&lt;script&gt;', html_body)
+
+
+@override_settings(**RATELIMIT_TEST_SETTINGS)
+class CalculatorBoundsTest(TestCase):
+    def setUp(self):
+        caches['ratelimit'].clear()
+        self.sqm_service = Service.objects.create(
+            name='Sqm', slug='sqm', base_price=Decimal('50'), price_per_room=Decimal('0'),
+            price_per_bathroom=Decimal('0'), base_duration_minutes=60, is_active=True,
+            is_sqm_based=True, price_per_sqm=Decimal('2'),
+        )
+        self.room_service = Service.objects.create(
+            name='Rooms', slug='rooms', base_price=Decimal('100'), price_per_room=Decimal('10'),
+            price_per_bathroom=Decimal('10'), base_duration_minutes=60, is_active=True,
+        )
+
+    def _post(self, payload):
+        return self.client.post(
+            '/pl/calculate/', json.dumps(payload), content_type='application/json'
+        )
+
+    def test_negative_sqm_rejected(self):
+        response = self._post({'service_id': self.sqm_service.id, 'sqm': -5})
+        self.assertEqual(response.status_code, 400)
+
+    def test_huge_sqm_rejected(self):
+        response = self._post({'service_id': self.sqm_service.id, 'sqm': 10001})
+        self.assertEqual(response.status_code, 400)
+
+    def test_zero_rooms_rejected(self):
+        response = self._post({'service_id': self.room_service.id, 'rooms': 0, 'bathrooms': 1})
+        self.assertEqual(response.status_code, 400)
+
+    def test_valid_sqm_still_accepted(self):
+        response = self._post({'service_id': self.sqm_service.id, 'sqm': 50})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()['total_price'], 150.0)

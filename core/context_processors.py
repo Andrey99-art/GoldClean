@@ -1,6 +1,10 @@
-# File: core/context_processors.py 
+# File: core/context_processors.py
+
+import logging
 
 from .models import SiteConfiguration, PromoBanner
+
+logger = logging.getLogger(__name__)
 
 
 def site_settings(request):
@@ -29,5 +33,6 @@ def promo_banner(request):
                 return {'promo_banner': banner}
         
         return {'promo_banner': None}
-    except:
+    except Exception:
+        logger.exception('promo_banner context processor failed')
         return {'promo_banner': None}

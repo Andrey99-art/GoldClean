@@ -1,11 +1,18 @@
 """
 Утилита для отправки уведомлений в Telegram.
 """
+from html import escape
+
 import requests
 import logging
 from django.conf import settings
 
 logger = logging.getLogger(__name__)
+
+
+def _esc(value):
+    """Экранирование пользовательских данных: parse_mode='HTML' иначе позволяет инъекцию тегов."""
+    return escape(str(value or ''), quote=False)
 
 
 def send_telegram(message, parse_mode='HTML'):
@@ -35,10 +42,10 @@ def send_telegram(message, parse_mode='HTML'):
 def notify_new_lead(lead):
     """Уведомление о новом лиде из Instagram."""
     msg = '\U0001f195 <b>Новый лид!</b>\n\n'
-    msg += '\U0001f464 ' + (lead.name or '-') + '\n'
-    msg += '\U0001f4de ' + (lead.phone or '-') + '\n'
-    msg += '\U0001f4e7 ' + (lead.email or '-') + '\n'
-    msg += '\U0001f9f9 ' + (lead.service_name or '-') + '\n'
+    msg += '\U0001f464 ' + _esc(lead.name or '-') + '\n'
+    msg += '\U0001f4de ' + _esc(lead.phone or '-') + '\n'
+    msg += '\U0001f4e7 ' + _esc(lead.email or '-') + '\n'
+    msg += '\U0001f9f9 ' + _esc(lead.service_name or '-') + '\n'
     msg += '\U0001f4e2 ' + lead.get_source_display() + '\n'
     if lead.lead_received_at:
         msg += '\U0001f4c5 ' + lead.lead_received_at.strftime('%d.%m.%Y %H:%M') + '\n'
@@ -49,11 +56,11 @@ def notify_new_lead(lead):
 def notify_website_lead(name, phone, email, message=''):
     """Уведомление о заявке с pop-up формы сайта."""
     msg = '\U0001f4e9 <b>Заявка с сайта!</b>\n\n'
-    msg += '\U0001f464 <b>Имя:</b> ' + name + '\n'
-    msg += '\U0001f4de <b>Телефон:</b> ' + phone + '\n'
-    msg += '\U0001f4e7 <b>Email:</b> ' + email + '\n'
+    msg += '\U0001f464 <b>Имя:</b> ' + _esc(name) + '\n'
+    msg += '\U0001f4de <b>Телефон:</b> ' + _esc(phone) + '\n'
+    msg += '\U0001f4e7 <b>Email:</b> ' + _esc(email) + '\n'
     if message:
-        msg += '\U0001f4ac <b>Сообщение:</b>\n' + message + '\n'
+        msg += '\U0001f4ac <b>Сообщение:</b>\n' + _esc(message) + '\n'
     msg += '\n\U0001f310 <i>Источник: pop-up форма на сайте goldclean2026.pl</i>'
     send_telegram(msg)
 
@@ -78,9 +85,9 @@ def notify_new_order(order):
             pass
     
     msg = '\U0001f4e6 <b>Новый заказ!</b>\n\n'
-    msg += '\U0001f464 <b>Клиент:</b> ' + (order.customer_name or '-') + '\n'
-    msg += '\U0001f4de <b>Телефон:</b> ' + (order.customer_phone or '-') + '\n'
-    msg += '\U0001f4e7 <b>Email:</b> ' + (order.customer_email or '-') + '\n\n'
+    msg += '\U0001f464 <b>Клиент:</b> ' + _esc(order.customer_name or '-') + '\n'
+    msg += '\U0001f4de <b>Телефон:</b> ' + _esc(order.customer_phone or '-') + '\n'
+    msg += '\U0001f4e7 <b>Email:</b> ' + _esc(order.customer_email or '-') + '\n\n'
     
     msg += '\U0001f9f9 <b>Услуга:</b> ' + str(order.service or '-') + '\n'
     rooms = str(order.rooms_count) if order.rooms_count else '-'
@@ -108,16 +115,16 @@ def notify_new_order(order):
         msg += '\u23f1 <b>Длительность:</b> ' + str(hours) + 'ч ' + str(mins) + 'мин\n'
     msg += '\n'
     
-    addr = str(order.city or '') + ', ' + (order.street or '') + ' ' + (order.building_number or '')
+    addr = _esc(order.city or '') + ', ' + _esc(order.street) + ' ' + _esc(order.building_number)
     if order.apartment_number:
-        addr += ', кв. ' + order.apartment_number
+        addr += ', кв. ' + _esc(order.apartment_number)
     if order.floor:
-        addr += ', эт. ' + order.floor
+        addr += ', эт. ' + _esc(order.floor)
     msg += '\U0001f4cd <b>Адрес:</b> ' + addr + '\n'
     if order.intercom_code:
-        msg += '\U0001f511 <b>Домофон:</b> ' + order.intercom_code + '\n'
+        msg += '\U0001f511 <b>Домофон:</b> ' + _esc(order.intercom_code) + '\n'
     if order.comments:
-        msg += '\U0001f4ac <b>Комментарий:</b> ' + order.comments + '\n'
+        msg += '\U0001f4ac <b>Комментарий:</b> ' + _esc(order.comments) + '\n'
     msg += '\n'
     
     msg += '\U0001f4b0 <b>Сумма:</b> ' + '{:.0f}'.format(float(order.total_price or 0)) + ' zl\n'
@@ -136,7 +143,7 @@ def notify_order_status(order):
     }
     icon = status_icons.get(order.status, '\U0001f4cb')
     msg = icon + ' <b>Статус заказа #' + str(order.pk) + ' изменён</b>\n\n'
-    msg += '\U0001f464 ' + (order.customer_name or '-') + '\n'
+    msg += '\U0001f464 ' + _esc(order.customer_name or '-') + '\n'
     msg += '\U0001f4ca ' + order.get_status_display() + '\n'
     msg += '\U0001f9f9 ' + str(order.service or '-') + '\n'
     if order.cleaning_date:

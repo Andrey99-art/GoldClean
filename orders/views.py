@@ -222,8 +222,8 @@ def order_create(request):
                     profile = request.user.profile
                     if profile.is_new_client:
                         profile.use_new_client_discount()
-                except:
-                    pass
+                except Exception:
+                    logger.exception('New-client discount flag failed for order %s', order.id)
             
             # --- ЛОГИКА SNAPSHOT ---
             details = summary.get('additional_services_details')
@@ -240,7 +240,7 @@ def order_create(request):
                 from core.telegram import notify_new_order
                 notify_new_order(order)
             except Exception:
-                pass
+                logger.exception('Telegram order notify failed for order %s', order.id)
             
             if order.payment_method == 'cash':
                 _send_order_confirmation_email(order)
