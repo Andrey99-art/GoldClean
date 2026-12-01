@@ -1,48 +1,44 @@
 # Gold Clean — Professional Cleaning Services in Warsaw, Poland
 
-> Gold Clean is a professional cleaning company based in Warsaw (Warszawa), Poland, serving the Warsaw metropolitan area and nearby cities.
+> Gold Clean is a professional cleaning company based in Warsaw (Warszawa), Poland, serving the Warsaw metropolitan area and nearby cities. Site languages: Polish, English, Russian, Ukrainian.
 
-## About
+## Main pages
 
-Gold Clean provides high-quality residential and commercial cleaning services. The company specializes in thorough, detail-oriented cleaning with eco-friendly products. Available in Polish, English, Russian, and Ukrainian languages.
-
-- **Website**: https://goldclean2026.pl
-- **Phone**: +48 781 628 269
-- **Location**: Warsaw (Warszawa), Poland
-- **Service Area**: Warsaw and surrounding cities (Grodzisk Mazowiecki, Mysiadło, Pruszków, and more)
-- **Languages**: Polish, English, Russian, Ukrainian
+- [Home page (Polish)](https://goldclean2026.pl/pl/) — online price calculator and booking
+- [Services](https://goldclean2026.pl/pl/services/) — full list of cleaning services
+- [Prices](https://goldclean2026.pl/pl/pricing/) — transparent price list
+- [About us](https://goldclean2026.pl/pl/about-us/)
+- [Window cleaning](https://goldclean2026.pl/pl/window-cleaning/)
+- [Kitchen cleaning](https://goldclean2026.pl/pl/kitchen-cleaning/)
+- [Book a cleaning](https://goldclean2026.pl/pl/order/create/)
+- [Privacy policy](https://goldclean2026.pl/pl/privacy-policy/)
+- [Terms](https://goldclean2026.pl/pl/terms/)
 
 ## Services
 
-- **Standard Cleaning (Sprzątanie standardowe)**: Regular home cleaning from 219.99 zł — includes floor washing, dusting, kitchen and bathroom cleaning, bed making
-- **Deep Cleaning (Sprzątanie generalne)**: Thorough deep cleaning from 280 zł — comprehensive cleaning of all rooms, appliances, and hard-to-reach areas
-- **Kitchen Cleaning (Sprzątanie kuchni)**: Professional kitchen deep cleaning from 289 zł
-- **Post-Renovation Cleaning (Sprzątanie po remoncie)**: Cleaning after construction or renovation, priced per square meter
-- **Window Cleaning (Mycie okien)**: Professional window washing from 45 zł per window
-- **Space Organization (Organizacja przestrzeni)**: Decluttering and organizing from 120 zł
+- [Standard cleaning](https://goldclean2026.pl/pl/) — regular home cleaning from 219.99 zł
+- [Deep cleaning](https://goldclean2026.pl/pl/services/) — thorough cleaning from 280 zł
+- [Kitchen cleaning](https://goldclean2026.pl/pl/kitchen-cleaning/) — from 289 zł
+- [Post-renovation cleaning](https://goldclean2026.pl/pl/services/) — priced per square meter
+- [Window cleaning](https://goldclean2026.pl/pl/window-cleaning/) — from 45 zł per window
+- [Space organization](https://goldclean2026.pl/pl/services/) — from 120 zł
 
-## Additional Services
+## Additional services
 
-Closet cleaning, oven cleaning, refrigerator cleaning, dishwasher cleaning, microwave cleaning, kitchen cabinet cleaning, hood cleaning, balcony cleaning, glass railing cleaning, ironing, dish washing, litter box cleaning, shopping trips
+Closet cleaning, oven cleaning, refrigerator cleaning, dishwasher cleaning, microwave cleaning, kitchen cabinet cleaning, hood cleaning, balcony cleaning, glass railing cleaning, ironing, dish washing, litter box cleaning, shopping trips.
 
-## Key Features
+## Company facts
 
-- Online price calculator with instant quotes
-- Eco-friendly and safe cleaning products
-- Experienced and verified cleaning staff
-- Flexible scheduling (one-time, weekly, bi-weekly, monthly)
-- Equipment provided (vacuum cleaner available for additional fee)
-- Service for apartments and private houses
+- Website: https://goldclean2026.pl
+- Phone: +48 781 628 269
+- Location: Warsaw (Warszawa), Poland
+- Service area: Warsaw and surrounding cities (Grodzisk Mazowiecki, Mysiadło, Pruszków, and more)
+- Working languages: Polish, English, Russian, Ukrainian
 - Payment: cash or card (BLIK)
-- New client discounts available
-
-## Booking
-
-Clients can calculate the cost and book cleaning directly on the website at https://goldclean2026.pl. The online calculator allows selecting the type of cleaning, number of rooms and bathrooms, area size, additional services, preferred date and time.
+- Features: instant online calculator, eco-friendly products, verified staff, one-time and subscription cleaning
 
 ## Contact
 
+- [Instagram](https://www.instagram.com/goldclean_warszawa/)
 - Phone: +48 781 628 269
-- Website: https://goldclean2026.pl
-- Instagram: https://www.instagram.com/goldclean_warszawa/
-- Available via Telegram and WhatsApp
+- [Book online](https://goldclean2026.pl/pl/order/create/)

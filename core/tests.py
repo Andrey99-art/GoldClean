@@ -187,7 +187,9 @@ class SeoHeadTest(TestCase):
     def test_robots_matches_language_prefixes(self) -> None:
         body = self.client.get('/robots.txt').content.decode()
         self.assertIn('/*/order/', body)
-        self.assertIn('Llms-Txt:', body)
+        self.assertIn('Sitemap:', body)
+        # Google отвергает нестандартную директиву Llms-Txt как ошибку robots.txt
+        self.assertNotIn('Llms-Txt:', body)
 
     def test_utility_pages_noindex(self) -> None:
         html = self.client.get('/pl/accounts/login/').content.decode()

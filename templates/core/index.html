@@ -80,7 +80,7 @@
     </div>
     
     <!-- Scroll Indicator -->
-    <a href="#calculator-section" class="hero-scroll-indicator">
+    <a href="#calculator-section" class="hero-scroll-indicator" aria-label="{% trans 'Scroll to calculator' %}">
         <i class="bi bi-chevron-double-down"></i>
     </a>
 </section>
@@ -226,7 +226,7 @@
                                             {% if add_service.is_quantity_based %}
                                             <div class="quantity-widget">
                                                 <button type="button" class="btn btn-sm quantity-btn" data-service-id="{{ add_service.id }}" data-action="decrease">−</button>
-                                                <input type="number" class="form-control form-control-sm text-center quantity-input" value="0" min="0" max="1000" data-service-id="{{ add_service.id }}">
+                                                <input type="number" class="form-control form-control-sm text-center quantity-input" value="0" min="0" max="1000" data-service-id="{{ add_service.id }}" aria-label="{{ add_service.name }}">
                                                 <button type="button" class="btn btn-sm quantity-btn" data-service-id="{{ add_service.id }}" data-action="increase">+</button>
                                             </div>
                                             {% else %}
