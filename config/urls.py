@@ -1,17 +1,18 @@
 # ПУТЬ: config/urls.py
 from django.contrib import admin
-from django.urls import path, include 
+from django.urls import path, include
 from orders.views import stripe_webhook
 from django.conf.urls.i18n import i18n_patterns
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib.sitemaps.views import sitemap
-from core.sitemaps import StaticViewSitemap 
+from core.sitemaps import StaticViewSitemap
 from django.views.generic import TemplateView
 from django.views.generic.base import RedirectView
 from django.utils import timezone
 from datetime import timedelta
 from django.db.models import Sum
+from django.http import HttpRequest, HttpResponse
 
 sitemaps = {
     'static': StaticViewSitemap,
@@ -25,7 +26,7 @@ admin.site.index_title = 'Управление бизнесом'
 # Сохраняем оригинальный метод index
 _original_index = admin.site.index
 
-def custom_admin_index(request, extra_context=None):
+def custom_admin_index(request: HttpRequest, extra_context: dict | None = None) -> HttpResponse:
     """Кастомный дашборд со статистикой"""
     extra_context = extra_context or {}
     
@@ -44,12 +45,14 @@ def custom_admin_index(request, extra_context=None):
         orders_today = Order.objects.filter(cleaning_date=today).count()
         orders_tomorrow = Order.objects.filter(cleaning_date=tomorrow).count()
         orders_week = Order.objects.filter(cleaning_date__gte=week_start).count()
-        pending_orders = Order.objects.filter(status='pending').count()
+        # В Order.STATUS_CHOICES нет 'pending'/'confirmed' — считаем реальные статусы
+        pending_orders = Order.objects.filter(status='new').count()
         
         # Выручка за месяц
+        # Выручка месяца — только выполненные заказы (D2: 'confirmed' в модели нет)
         revenue_month = Order.objects.filter(
             created_at__gte=month_start,
-            status__in=['completed', 'confirmed']
+            status='completed'
         ).aggregate(total=Sum('total_price'))['total'] or 0
         
         # Лиды
