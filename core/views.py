@@ -7,7 +7,7 @@ from datetime import datetime, timedelta
 
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.views.decorators.http import require_POST
-from django.views.decorators.csrf import csrf_protect
+from django.views.decorators.csrf import csrf_exempt, csrf_protect
 from django.core.mail import send_mail
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.validators import EmailValidator
@@ -56,9 +56,23 @@ MAX_WINDOWS = 500
 MAX_ADDITIONAL_QUANTITY = 20
 
 @require_POST
+@csrf_exempt
+@ratelimit(key=client_ip, rate='30/m', method='POST', block=True)
+def csp_report(request: HttpRequest) -> HttpResponse:
+    """Приём CSP-отчётов: браузер шлёт их без CSRF-токена."""
+    try:
+        payload = json.loads(request.body or b'{}')
+        report = payload.get('csp-report', payload)
+        logger.warning('CSP violation: %s', json.dumps(report, ensure_ascii=False)[:2000])
+    except (json.JSONDecodeError, AttributeError):
+        logger.warning('CSP report: invalid payload')
+    return HttpResponse(status=204)
+
+
+@require_POST
 @csrf_protect
 @ratelimit(key=client_ip, rate='3/m', method='POST', block=False)
-def submit_lead_form(request):
+def submit_lead_form(request: HttpRequest) -> HttpResponse:
     """
     Обработка pop-up формы захвата лидов.
     Отправляет данные на email администратора.

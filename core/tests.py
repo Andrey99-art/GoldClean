@@ -211,3 +211,27 @@ class SitemapTest(TestCase):
         self.assertIn('goldclean2026.pl/pl/', body)
         self.assertNotIn('example.com', body)
         self.assertEqual(body.count('<loc>'), 24)
+
+
+class SecurityHeadersTest(TestCase):
+    def test_permissions_policy_and_csp_report_only(self) -> None:
+        response = self.client.get('/pl/')
+        self.assertEqual(
+            response.headers['Permissions-Policy'],
+            'camera=(), microphone=(), geolocation=(), payment=()',
+        )
+        self.assertIn("default-src 'self'", response.headers['Content-Security-Policy-Report-Only'])
+        self.assertNotIn('Content-Security-Policy', response.headers)
+
+    @override_settings(CSP_ENFORCE=True)
+    def test_csp_enforced_when_enabled(self) -> None:
+        response = self.client.get('/pl/')
+        self.assertIn("default-src 'self'", response.headers['Content-Security-Policy'])
+        self.assertNotIn('Content-Security-Policy-Report-Only', response.headers)
+
+    def test_csp_report_endpoint_accepts_report(self) -> None:
+        payload = json.dumps({
+            'csp-report': {'blocked-uri': 'https://evil.example/x', 'violated-directive': 'script-src'}
+        })
+        response = self.client.post('/csp-report/', payload, content_type='application/csp-report')
+        self.assertEqual(response.status_code, 204)

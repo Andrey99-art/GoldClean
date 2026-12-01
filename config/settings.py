@@ -37,6 +37,9 @@ if DEBUG:
 
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
+# CSP сначала в режиме отчётов; после чистых логов выставить CSP_ENFORCE=True
+CSP_ENFORCE = os.environ.get('CSP_ENFORCE', 'False') == 'True'
+
 # Тестовый раннер выставляет DEBUG=False уже после импорта настроек,
 # поэтому HTTPS-редирект отключаем по argv, иначе тестовый клиент получает 301
 TESTING = 'test' in sys.argv
@@ -77,6 +80,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'core.security_headers.SecurityHeadersMiddleware',
     "whitenoise.middleware.WhiteNoiseMiddleware",
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.locale.LocaleMiddleware',

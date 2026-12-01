@@ -2,6 +2,7 @@
 from django.contrib import admin
 from django.urls import path, include
 from orders.views import stripe_webhook
+from core.views import csp_report
 from django.conf.urls.i18n import i18n_patterns
 from django.conf import settings
 from django.conf.urls.static import static
@@ -182,6 +183,7 @@ urlpatterns = [
     path('favicon.ico', RedirectView.as_view(url=settings.STATIC_URL + 'images/favicon.ico', permanent=True)),
     path('admin/', admin.site.urls),
     path('robots.txt', TemplateView.as_view(template_name="robots.txt", content_type="text/plain")),
+    path('csp-report/', csp_report, name='csp_report'),
     path('llms.txt', TemplateView.as_view(template_name='llms.txt', content_type='text/plain'), name='llms_txt'),
     path('llms-full.txt', TemplateView.as_view(template_name='llms-full.txt', content_type='text/plain'), name='llms_full_txt'),
     path('sitemap.xml', sitemap, {'sitemaps': sitemaps}, name='django.contrib.sitemaps.views.sitemap'),
