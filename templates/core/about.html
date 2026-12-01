@@ -5,6 +5,7 @@
 {% block meta_description %}{% trans "Gold Clean is a team of professional cleaners in Warsaw. We use eco-friendly products and vetted staff to ensure the cleanliness of your home." %}{% endblock %}
 
 {% block content %}
+{% if jsonld %}<script type="application/ld+json">{{ jsonld|safe }}</script>{% endif %}
 <div class="container py-4">
     <div class="p-5 mb-4 bg-light rounded-3">
         <div class="container-fluid py-5">

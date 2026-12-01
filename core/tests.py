@@ -3,11 +3,13 @@
 # и не мешать другим тестам, и с чистыми счётчиками в setUp.
 
 import json
+import re
 from decimal import Decimal
 
 from django.core import mail
 from django.core.cache import caches
 from django.test import RequestFactory, TestCase, override_settings
+from django.utils import translation
 
 from core.ratelimit_keys import client_ip
 from products.models import Service
@@ -135,3 +137,38 @@ class CalculatorBoundsTest(TestCase):
         response = self._post({'service_id': self.sqm_service.id, 'sqm': 50})
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()['total_price'], 150.0)
+
+
+class StructuredDataTest(TestCase):
+    def setUp(self) -> None:
+        Service.objects.create(
+            name='Standard', slug='std-jsonld', base_price=Decimal('100.00'),
+            price_per_room=Decimal('10.00'), price_per_bathroom=Decimal('10.00'),
+            base_duration_minutes=60, is_active=True,
+        )
+
+    def _jsonld(self) -> dict:
+        html = self.client.get('/pl/').content.decode()
+        match = re.search(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)
+        self.assertIsNotNone(match)
+        return json.loads(match.group(1))
+
+    def test_localbusiness_with_offer_price(self) -> None:
+        data = self._jsonld()
+        self.assertEqual(data['@type'], 'LocalBusiness')
+        self.assertEqual(data['makesOffer'][0]['price'], 100.0)
+        self.assertEqual(data['makesOffer'][0]['priceCurrency'], 'PLN')
+
+    def test_price_stays_dot_decimal_under_ru_locale(self) -> None:
+        with translation.override('ru'):
+            data = self._jsonld()
+        self.assertEqual(data['makesOffer'][0]['price'], 100.0)
+
+    def test_closing_script_tag_escaped(self) -> None:
+        Service.objects.create(
+            name='</script><b>x', slug='evil-jsonld', base_price=Decimal('1.00'),
+            price_per_room=Decimal('0'), price_per_bathroom=Decimal('0'),
+            base_duration_minutes=60, is_active=True,
+        )
+        html = self.client.get('/pl/').content.decode()
+        self.assertNotIn('</script><b>x', html)

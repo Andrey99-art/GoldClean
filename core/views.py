@@ -5,7 +5,7 @@ import logging
 from decimal import Decimal
 from datetime import datetime, timedelta
 
-from django.http import JsonResponse
+from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.views.decorators.http import require_POST
 from django.views.decorators.csrf import csrf_protect
 from django.core.mail import send_mail
@@ -20,7 +20,7 @@ from django.template.loader import render_to_string
 from django.utils.translation import gettext as _
 from django.conf import settings
 from django.contrib import messages
-from django.http import JsonResponse
+from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 from django.db.models import Sum
@@ -33,6 +33,7 @@ from products.models import AdditionalService, KitchenCleaningFeature, Service
 from reviews.models import Review
 
 from .models import CleaningArea
+from .structured_data import localbusiness_jsonld
 from .utils import format_duration
 
 logger = logging.getLogger(__name__)
@@ -276,7 +277,7 @@ def _create_or_update_order_summary(request, **kwargs):
     request.session['order_summary'] = summary_data
 
 
-def index(request):
+def index(request: HttpRequest) -> HttpResponse:
     """
     Отображает главную страницу со всеми необходимыми данными.
     """
@@ -297,6 +298,7 @@ def index(request):
         'reviews': reviews,
         'vacuum_price': settings.VACUUM_CLEANER_PRICE,
         'cleaning_areas': cleaning_areas,
+        'jsonld': localbusiness_jsonld(main_services),
     }
     return render(request, 'core/index.html', context)
 
@@ -505,8 +507,9 @@ def pricing_view(request):
     return render(request, 'core/pricing.html', _get_base_context_data())
 
 
-def about_view(request):
-    return render(request, 'core/about.html')
+def about_view(request: HttpRequest) -> HttpResponse:
+    services = Service.objects.filter(is_active=True)
+    return render(request, 'core/about.html', {'jsonld': localbusiness_jsonld(services)})
 
 
 def kitchen_cleaning_view(request):
