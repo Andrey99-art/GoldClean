@@ -1,0 +1,311 @@
+# ПУТЬ: core/tests_telegram_bot.py
+# КОНТЕКСТ: логика бота лидов без живых вызовов Telegram: requests мокается
+# на весь класс, токен тестовый, уведомления в рабочий чат замоканы.
+
+import json
+from unittest import mock
+
+from django.core.cache import caches
+from django.test import TestCase, override_settings
+
+from core import telegram_bot
+from core.models import Lead, SiteConfiguration
+from products.models import Service
+
+
+def make_lead(**kwargs) -> Lead:
+    defaults = dict(name='Jan', phone='+48123123123', email='jan@example.com', language='pl')
+    defaults.update(kwargs)
+    return Lead.objects.create(**defaults)
+
+
+def ok_response(payload: dict | None = None) -> mock.Mock:
+    response = mock.Mock()
+    response.ok = True
+    response.status_code = 200
+    response.text = '{"ok": true}'
+    response.json.return_value = payload if payload is not None else {'ok': True, 'result': True}
+    return response
+
+
+def error_response(status: int, payload: dict) -> mock.Mock:
+    response = mock.Mock()
+    response.ok = False
+    response.status_code = status
+    response.text = json.dumps(payload)
+    response.json.return_value = payload
+    return response
+
+
+BOT_TEST_SETTINGS = dict(
+    # фейковый токен: даже вырвавшийся из мока вызов упадёт авторизацией
+    TELEGRAM_BOT_TOKEN='test-token',
+    CACHES={
+        'default': {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache'},
+        'ratelimit': {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache'},
+    },
+)
+
+
+@override_settings(**BOT_TEST_SETTINGS)
+class BotTestCase(TestCase):
+    """Заготовка: чистый ratelimit-кэш, замоканный requests.post и send_telegram."""
+
+    def setUp(self) -> None:
+        caches['ratelimit'].clear()
+        patcher = mock.patch.object(telegram_bot.requests, 'post')
+        self.bot_post = patcher.start()
+        self.bot_post.return_value = ok_response()
+        self.addCleanup(patcher.stop)
+        notify_patcher = mock.patch('core.telegram_bot.send_telegram')
+        self.company_notify = notify_patcher.start()
+        self.addCleanup(notify_patcher.stop)
+
+    def bot_calls(self) -> list:
+        """Только вызовы бота (json=); рассылка компании идёт с data=."""
+        return [c for c in self.bot_post.call_args_list if 'json' in c.kwargs]
+
+
+class TransportTest(BotTestCase):
+    def test_missing_token_returns_none(self) -> None:
+        with override_settings(TELEGRAM_BOT_TOKEN=''):
+            self.assertIsNone(telegram_bot._bot_api('sendMessage', {'chat_id': 1}))
+        self.bot_post.assert_not_called()
+
+    def test_network_failure_does_not_raise(self) -> None:
+        # webhook обязан ответить Telegram 200 даже при сетевом сбое
+        self.bot_post.side_effect = telegram_bot.requests.exceptions.Timeout('boom')
+        self.assertIsNone(telegram_bot._bot_api('sendMessage', {'chat_id': 1}))
+
+
+class TokenLookupTest(BotTestCase):
+    def test_token_roundtrip(self) -> None:
+        lead = make_lead()
+        self.assertEqual(telegram_bot.get_lead_by_token(lead.tg_token), lead)
+
+    def test_garbage_tokens_return_none(self) -> None:
+        for token in ('', 'x' * 33, 'no-such-token'):
+            self.assertIsNone(telegram_bot.get_lead_by_token(token))
+
+
+class StartHandlingTest(BotTestCase):
+    def test_start_binds_chat_and_greets_with_name(self) -> None:
+        lead = make_lead(name='Anna')
+        config = SiteConfiguration.get_solo()
+        config.tg_greeting_pl = 'Cześć {name}!'
+        config.save()
+        telegram_bot.handle_start(lead, chat_id=555)
+        lead.refresh_from_db()
+        self.assertEqual(lead.tg_chat_id, 555)
+        self.assertIsNotNone(lead.tg_opted_in_at)
+        payload = self.bot_calls()[0].kwargs['json']
+        self.assertEqual(payload['chat_id'], 555)
+        self.assertIn('Cześć Anna!', payload['text'])
+        self.assertIn('inline_keyboard', payload['reply_markup'])
+
+    def test_start_greets_in_lead_language(self) -> None:
+        lead = make_lead(language='ru')
+        config = SiteConfiguration.get_solo()
+        config.tg_greeting_ru = 'Привет, {name}!'
+        config.save()
+        telegram_bot.handle_start(lead, chat_id=556)
+        text = self.bot_calls()[0].kwargs['json']['text']
+        self.assertIn('Привет, Jan!', text)
+
+    def test_second_chat_does_not_rebind_or_leak_name(self) -> None:
+        lead = make_lead(name='Tajny')
+        telegram_bot.handle_start(lead, chat_id=555)
+        telegram_bot.handle_start(lead, chat_id=999)
+        lead.refresh_from_db()
+        # привязка не сменилась, персональные данные второму чату не ушли
+        self.assertEqual(lead.tg_chat_id, 555)
+        last = self.bot_calls()[-1].kwargs['json']['text']
+        self.assertIn('innego czatu', last)
+        self.assertNotIn('Tajny', last)
+
+
+class ServiceKeyboardTest(BotTestCase):
+    def setUp(self) -> None:
+        super().setUp()
+        self.first = Service.objects.create(
+            name='Okna', slug='okna', base_price=50, price_per_room=0,
+            price_per_bathroom=0, base_duration_minutes=30, is_active=True, order=1,
+        )
+        self.first.name_ru = 'Окна'
+        self.first.save()
+        Service.objects.create(
+            name='Standard', slug='std', base_price=100, price_per_room=10,
+            price_per_bathroom=10, base_duration_minutes=60, is_active=True, order=2,
+        )
+        Service.objects.create(
+            name='Old', slug='old', base_price=1, price_per_room=0,
+            price_per_bathroom=0, base_duration_minutes=30, is_active=False, order=0,
+        )
+
+    def test_active_only_ordered_and_translated(self) -> None:
+        lead = make_lead(language='ru')
+        keyboard = telegram_bot.service_keyboard(lead)
+        labels = [row[0]['text'] for row in keyboard['inline_keyboard']]
+        # только активные, по полю order, имя в языке лида
+        self.assertEqual(labels[0], 'Окна')
+        self.assertEqual(labels[1], 'Standard')
+        self.assertNotIn('Old', labels)
+        self.assertIn('Другая', labels[-1])
+
+
+class CallbackFlowTest(BotTestCase):
+    def setUp(self) -> None:
+        super().setUp()
+        self.lead = make_lead()
+        telegram_bot.handle_start(self.lead, chat_id=777)
+        self.lead.refresh_from_db()
+        self.service = Service.objects.create(
+            name='Mieszkanie', slug='mieszkanie', base_price=120, price_per_room=10,
+            price_per_bathroom=15, base_duration_minutes=90, is_active=True,
+        )
+
+    def test_full_chain_saves_choices_and_notifies_once(self) -> None:
+        telegram_bot.handle_callback(self.lead, f'svc:{self.service.pk}', message_id=10)
+        telegram_bot.handle_callback(self.lead, 'freq:weekly', message_id=10)
+        telegram_bot.handle_callback(self.lead, 'call:yes', message_id=10)
+        self.lead.refresh_from_db()
+        self.assertEqual(self.lead.tg_state, 'done')
+        self.assertEqual(self.lead.tg_choices['service'], 'Mieszkanie')
+        self.assertEqual(self.lead.tg_choices['service_id'], self.service.pk)
+        self.assertEqual(self.lead.tg_choices['frequency'], 'weekly')
+        self.assertEqual(self.lead.tg_choices['contact'], 'call')
+        self.assertEqual(self.company_notify.call_count, 1)
+
+    def test_repeated_finish_does_not_duplicate_notification(self) -> None:
+        telegram_bot.handle_callback(self.lead, f'svc:{self.service.pk}', message_id=10)
+        telegram_bot.handle_callback(self.lead, 'freq:skip', message_id=10)
+        telegram_bot.handle_callback(self.lead, 'call:yes', message_id=10)
+        telegram_bot.handle_callback(self.lead, 'call:yes', message_id=10)
+        self.assertEqual(self.company_notify.call_count, 1)
+
+    def test_repeated_start_greets_but_never_renotifies(self) -> None:
+        telegram_bot.handle_callback(self.lead, f'svc:{self.service.pk}', message_id=10)
+        telegram_bot.handle_callback(self.lead, 'call:yes', message_id=10)
+        self.assertEqual(self.company_notify.call_count, 1)
+        telegram_bot.handle_start(self.lead, chat_id=777)
+        self.assertEqual(self.company_notify.call_count, 1)
+
+    def test_invalid_service_callback_ignored(self) -> None:
+        telegram_bot.handle_callback(self.lead, 'svc:999999', message_id=10)
+        self.lead.refresh_from_db()
+        self.assertEqual(self.lead.tg_state, '')
+
+    def test_invalid_frequency_ignored(self) -> None:
+        telegram_bot.handle_callback(self.lead, 'freq:never', message_id=10)
+        self.lead.refresh_from_db()
+        self.assertNotEqual(self.lead.tg_state, 'contact')
+
+
+class TextHandlingTest(BotTestCase):
+    def setUp(self) -> None:
+        super().setUp()
+        self.lead = make_lead()
+        telegram_bot.handle_start(self.lead, chat_id=888)
+        self.lead.refresh_from_db()
+        Service.objects.create(
+            name='Std', slug='std-t', base_price=90, price_per_room=0,
+            price_per_bathroom=0, base_duration_minutes=60, is_active=True,
+        )
+
+    def _last_bot_payload(self) -> dict:
+        return self.bot_calls()[-1].kwargs['json']
+
+    def test_text_without_binding_is_ignored(self) -> None:
+        stranger = make_lead(name='Stranger')
+        calls_before = len(self.bot_calls())  # приветствие из setUp
+        telegram_bot.handle_text(stranger, 'hello')
+        self.assertEqual(len(self.bot_calls()), calls_before)
+
+    def test_price_keyword_shows_min_base_price_and_calculator(self) -> None:
+        telegram_bot.handle_text(self.lead, 'Jaka jest cena?')
+        payload = self._last_bot_payload()
+        self.assertIn('90', payload['text'])
+        button = payload['reply_markup']['inline_keyboard'][0][0]
+        self.assertTrue(button['url'].endswith('#calculator-section'))
+        # копия сообщения уходит менеджерам
+        self.company_notify.assert_called_once()
+
+    def test_date_and_hours_keywords(self) -> None:
+        telegram_bot.handle_text(self.lead, 'kiedy termin?')
+        self.assertIn('kalkulator', self._last_bot_payload()['text'].lower())
+        telegram_bot.handle_text(self.lead, 'w jakich godzinach pracujecie')
+        self.assertIn('+48 781 628 269', self._last_bot_payload()['text'])
+
+    def test_unknown_text_gets_default_autoreply(self) -> None:
+        config = SiteConfiguration.get_solo()
+        config.tg_autoreply_pl = 'Domyślna odpowiedź'
+        config.save()
+        telegram_bot.handle_text(self.lead, 'blablabla')
+        self.assertIn('Domyślna odpowiedź', self._last_bot_payload()['text'])
+
+    def test_user_text_is_escaped_in_forward(self) -> None:
+        telegram_bot.handle_text(self.lead, '<script>alert(1)</script>')
+        forwarded = self.company_notify.call_args[0][0]
+        self.assertNotIn('<script>', forwarded)
+        self.assertIn('&lt;script&gt;', forwarded)
+
+
+class ThrottleTest(BotTestCase):
+    def test_updates_above_limit_are_dropped(self) -> None:
+        lead = make_lead()
+        telegram_bot.handle_start(lead, chat_id=1000)
+        calls_after_start = len(self.bot_calls())
+        # handle_start уже съел одну ячейку лимита: обработается LIMIT-1 текстов
+        for _ in range(telegram_bot.THROTTLE_LIMIT_PER_MINUTE):
+            telegram_bot.handle_text(lead, 'jaka cena?')
+        self.assertEqual(
+            len(self.bot_calls()),
+            calls_after_start + telegram_bot.THROTTLE_LIMIT_PER_MINUTE - 1,
+        )
+
+
+class BlockedBotTest(BotTestCase):
+    def test_403_marks_lead_blocked_and_stops_sending(self) -> None:
+        lead = make_lead()
+        telegram_bot.handle_start(lead, chat_id=321)
+        self.bot_post.return_value = error_response(
+            403, {'ok': False, 'error_code': 403,
+                  'description': 'Forbidden: bot was blocked by the user'})
+        telegram_bot.handle_text(lead, 'hello')
+        lead.refresh_from_db()
+        self.assertEqual(lead.tg_state, 'blocked')
+        calls_before = len(self.bot_calls())
+        telegram_bot.handle_text(lead, 'hello again')
+        self.assertEqual(len(self.bot_calls()), calls_before)
+
+
+class EditFallbackTest(BotTestCase):
+    def setUp(self) -> None:
+        super().setUp()
+        self.lead = make_lead()
+        telegram_bot.handle_start(self.lead, chat_id=400)
+        self.service = Service.objects.create(
+            name='Std', slug='std-edit', base_price=90, price_per_room=0,
+            price_per_bathroom=0, base_duration_minutes=60, is_active=True,
+        )
+
+    def test_missing_message_falls_back_to_send(self) -> None:
+        self.bot_post.return_value = error_response(
+            400, {'ok': False, 'error_code': 400,
+                  'description': 'Bad Request: message to edit not found'})
+        calls_before = len(self.bot_calls())
+        telegram_bot.handle_callback(self.lead, f'svc:{self.service.pk}', message_id=99)
+        # провалившаяся правка + новое сообщение с кнопками частоты
+        self.assertEqual(len(self.bot_calls()), calls_before + 2)
+        payload = self.bot_calls()[-1].kwargs['json']
+        self.assertIn('Jak często', payload['text'])
+        self.assertIn('inline_keyboard', payload['reply_markup'])
+
+    def test_not_modified_error_sends_nothing_new(self) -> None:
+        self.bot_post.return_value = error_response(
+            400, {'ok': False, 'error_code': 400,
+                  'description': 'Bad Request: message is not modified'})
+        calls_before = len(self.bot_calls())
+        telegram_bot.handle_callback(self.lead, f'svc:{self.service.pk}', message_id=99)
+        # только сама правка, без дубля сообщения
+        self.assertEqual(len(self.bot_calls()), calls_before + 1)

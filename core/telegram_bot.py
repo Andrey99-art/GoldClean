@@ -1,0 +1,428 @@
+# ПУТЬ: core/telegram_bot.py
+# КОНТЕКСТ: Telegram-бот лидов (opt-in). Бот не может сам писать на телефон:
+# лид открывает бота по deep-link t.me/<bot>?start=<token> (TELEGRAM_LEAD_BOT_PLAN.md).
+# Живых вызовов Bot API в тестах нет — requests мокается.
+
+import logging
+
+import requests
+from django.conf import settings
+from django.core.cache import caches
+from django.db.models import Min
+from django.utils import timezone, translation
+
+from core.models import Lead, SiteConfiguration
+from core.telegram import _esc, send_telegram
+from products.models import Service
+
+logger = logging.getLogger(__name__)
+
+TG_TIMEOUT_SECONDS = 10
+MAX_MESSAGE_LEN = 4096  # лимит Telegram на одно сообщение
+MAX_BUTTON_TEXT = 60  # практический предел читаемости кнопки
+THROTTLE_LIMIT_PER_MINUTE = 30  # защита webhook от зацикленного клиента
+FREQUENCY_KEYS = ('one_time', 'weekly', 'bi_weekly', 'monthly')
+
+# Метки частоты для внутреннего уведомления (рабочий чат — русскоязычный)
+FREQUENCY_LABELS_RU = {
+    'one_time': 'Разовая',
+    'weekly': 'Еженедельно',
+    'bi_weekly': 'Раз в 2 недели',
+    'monthly': 'Ежемесячно',
+}
+
+# Намерения ловим подстрокой: намеренно грубо — точный NLP не окупается,
+# непокрытые случаи уводит дефолтный автоответ из SiteConfiguration.
+KEYWORD_INTENTS = {
+    'price': ('cena', 'koszt', 'price', 'cost', 'цена', 'стоимость', 'ціна', 'вартість'),
+    'date': ('termin', 'kiedy', 'date', 'when', 'дата', 'когда', 'коли'),
+    'hours': ('godzin', 'hours', 'open', 'czynne', 'часы', 'години'),
+}
+
+# UX-строки бота по языкам. Приветствие и автоответ редактируются
+# в SiteConfiguration, здесь только фиксированные элементы интерфейса.
+COPY = {
+    'pl': {
+        'service_question': 'Jaką usługę potrzebujesz?',
+        'other': 'Inna usługa / pytanie',
+        'frequency_question': 'Jak często sprzątać?',
+        'freq_one_time': 'Jednorazowo',
+        'freq_weekly': 'Co tydzień',
+        'freq_bi_weekly': 'Co 2 tygodnie',
+        'freq_monthly': 'Raz w miesiącu',
+        'freq_skip': 'Pomiń',
+        'contact_question': 'Jak się z Tobą skontaktować?',
+        'call_me': 'Proszę o telefon',
+        'calculator': 'Kalkulator ceny',
+        'write_text': 'Napiszę tutaj',
+        'await_text': 'Świetnie — napisz swoją wiadomość tutaj.',
+        'final': 'Dziękujemy! Skontaktujemy się wkrótce. Jeśli chcesz, od razu '
+                 'oblicz cenę w kalkulatorze.',
+        'invalid_token': 'Nie mogliśmy znaleźć Twojego zgłoszenia. Otwórz link '
+                         'z formularza lub strony goldclean2026.pl.',
+        'already_linked': 'Ten link jest już przypisany do innego czatu Telegram. '
+                          'Zadzwoń: +48 781 628 269.',
+        'price_reply': 'Dokładną cenę policzysz w naszym kalkulatorze — przycisk poniżej.',
+        'price_from': 'Ceny startują od {price} zł.\n',
+        'date_reply': 'Dostępne terminy wybierzesz w kalkulatorze — przycisk poniżej. '
+                      'Możesz też poprosić o telefon.',
+        'hours_reply': 'Zadzwoń do nas: +48 781 628 269.',
+    },
+    'en': {
+        'service_question': 'Which service do you need?',
+        'other': 'Other service / question',
+        'frequency_question': 'How often?',
+        'freq_one_time': 'One time',
+        'freq_weekly': 'Weekly',
+        'freq_bi_weekly': 'Every 2 weeks',
+        'freq_monthly': 'Monthly',
+        'freq_skip': 'Skip',
+        'contact_question': 'How should we contact you?',
+        'call_me': 'Please call me',
+        'calculator': 'Price calculator',
+        'write_text': 'I will type here',
+        'await_text': 'Great — type your message here.',
+        'final': 'Thank you! We will contact you shortly. You can also calculate '
+                 'the price right away.',
+        'invalid_token': 'We could not find your request. Please open the link from '
+                         'our website goldclean2026.pl.',
+        'already_linked': 'This link is already linked to another Telegram chat. '
+                          'Call us: +48 781 628 269.',
+        'price_reply': 'You can calculate the exact price in our calculator — button below.',
+        'price_from': 'Prices start from {price} zł.\n',
+        'date_reply': 'You can pick an available date in the calculator — button below. '
+                      'Or ask for a call.',
+        'hours_reply': 'Call us: +48 781 628 269.',
+    },
+    'ru': {
+        'service_question': 'Какая услуга вам нужна?',
+        'other': 'Другая услуга / вопрос',
+        'frequency_question': 'Как часто нужна уборка?',
+        'freq_one_time': 'Разовая',
+        'freq_weekly': 'Еженедельно',
+        'freq_bi_weekly': 'Раз в 2 недели',
+        'freq_monthly': 'Ежемесячно',
+        'freq_skip': 'Пропустить',
+        'contact_question': 'Как с вами связаться?',
+        'call_me': 'Просим перезвонить',
+        'calculator': 'Калькулятор цены',
+        'write_text': 'Напишу здесь',
+        'await_text': 'Отлично — напишите ваше сообщение здесь.',
+        'final': 'Спасибо! Мы свяжемся с вами в ближайшее время. Можете сразу '
+                 'рассчитать цену в калькуляторе.',
+        'invalid_token': 'Не удалось найти вашу заявку. Откройте ссылку с нашего '
+                         'сайта goldclean2026.pl.',
+        'already_linked': 'Эта ссылка уже привязана к другому чату Telegram. '
+                          'Позвоните: +48 781 628 269.',
+        'price_reply': 'Точную цену рассчитает наш калькулятор — кнопка ниже.',
+        'price_from': 'Цены начинаются от {price} zł.\n',
+        'date_reply': 'Свободные сроки выберете в калькуляторе — кнопка ниже. '
+                      'Или попросите перезвонить.',
+        'hours_reply': 'Позвоните нам: +48 781 628 269.',
+    },
+    'uk': {
+        'service_question': 'Яка послуга вам потрібна?',
+        'other': 'Інша послуга / питання',
+        'frequency_question': 'Як часто потрібне прибирання?',
+        'freq_one_time': 'Одноразово',
+        'freq_weekly': 'Щотижня',
+        'freq_bi_weekly': 'Раз на 2 тижні',
+        'freq_monthly': 'Раз на місяць',
+        'freq_skip': 'Пропустити',
+        'contact_question': 'Як з вами зв’язатися?',
+        'call_me': 'Просимо передзвонити',
+        'calculator': 'Калькулятор ціни',
+        'write_text': 'Напишу тут',
+        'await_text': 'Чудово — напишіть своє повідомлення тут.',
+        'final': 'Дякуємо! Ми зв’яжемося з вами найближчим часом. Можете одразу '
+                 'розрахувати ціну в калькуляторі.',
+        'invalid_token': 'Не вдалося знайти вашу заявку. Відкрийте посилання з нашого '
+                         'сайту goldclean2026.pl.',
+        'already_linked': 'Це посилання вже прив’язане до іншого чату Telegram. '
+                          'Зателефонуйте: +48 781 628 269.',
+        'price_reply': 'Точну ціну розрахує наш калькулятор — кнопка нижче.',
+        'price_from': 'Ціни починаються від {price} zł.\n',
+        'date_reply': 'Вільні терміни оберете в калькуляторі — кнопка нижче. '
+                      'Або попросіть передзвонити.',
+        'hours_reply': 'Зателефонуйте нам: +48 781 628 269.',
+    },
+}
+
+
+def _bot_api(method: str, payload: dict) -> dict | None:
+    """Вызов Bot API. Ошибки логируются, наружу не падают: сбой бота
+    не должен ломать webhook (Telegram повторяет не-200 до бесконечности).
+    Возвращает разобранный JSON (в т.ч. {'ok': False, ...}) или None."""
+    token = getattr(settings, 'TELEGRAM_BOT_TOKEN', '')
+    if not token:
+        logger.warning('Telegram not configured')
+        return None
+    try:
+        response = requests.post(
+            f'https://api.telegram.org/bot{token}/{method}',
+            json=payload, timeout=TG_TIMEOUT_SECONDS,
+        )
+    except Exception as e:
+        logger.error('Telegram bot api %s failed: %s', method, e)
+        return None
+    if not response.ok:
+        # 403 = лид заблокировал бота: вызывающий код помечает чат 'blocked'
+        logger.error('Telegram bot api %s error: %s %s',
+                     method, response.status_code, response.text[:300])
+    try:
+        return response.json()
+    except ValueError:
+        return None
+
+
+def send_message(chat_id: int, text: str, reply_markup: dict | None = None) -> dict | None:
+    """Сообщение в один чат. parse_mode=HTML: пользовательский текст обязан
+    проходить через core.telegram._esc()."""
+    payload: dict = {
+        'chat_id': chat_id,
+        'text': text[:MAX_MESSAGE_LEN],
+        'parse_mode': 'HTML',
+    }
+    if reply_markup:
+        payload['reply_markup'] = reply_markup
+    return _bot_api('sendMessage', payload)
+
+
+def edit_message_text(chat_id: int, message_id: int, text: str,
+                      reply_markup: dict | None = None) -> dict | None:
+    """Правка сообщения шага воронки. Если сообщение удалено/устарело —
+    шлём новое, чтобы лид не застрял без кнопок."""
+    payload: dict = {
+        'chat_id': chat_id,
+        'message_id': message_id,
+        'text': text[:MAX_MESSAGE_LEN],
+        'parse_mode': 'HTML',
+    }
+    if reply_markup:
+        payload['reply_markup'] = reply_markup
+    result = _bot_api('editMessageText', payload)
+    if (
+        result is not None
+        and not result.get('ok')
+        and 'message is not modified' not in str(result.get('description', ''))
+    ):
+        return send_message(chat_id, text, reply_markup)
+    return result
+
+
+def answer_callback(callback_query_id: str) -> None:
+    """Снимает «часики» на кнопке у лида; результат нам не важен."""
+    _bot_api('answerCallbackQuery', {'callback_query_id': callback_query_id})
+
+
+def _is_blocked(result: dict | None) -> bool:
+    """403 от Bot API = лид заблокировал бота."""
+    return bool(result and not result.get('ok') and result.get('error_code') == 403)
+
+
+def _copy(lead: Lead) -> dict:
+    """UX-копия на языке лида; неизвестный язык откатывается к польскому."""
+    return COPY.get(lead.language, COPY['pl'])
+
+
+def calculator_url(lead: Lead) -> str:
+    """Полный заказ (комнаты, м², цена, Stripe) живёт в калькуляторе сайта —
+    дублировать расчёт цены в чате не нужно."""
+    language = lead.language if lead.language in COPY else 'pl'
+    return f'https://goldclean2026.pl/{language}/#calculator-section'
+
+
+def get_lead_by_token(token: str) -> Lead | None:
+    """Лид по токену из start-параметра; мусорные значения отсекаем до запроса."""
+    if not token or len(token) > 32:
+        return None
+    try:
+        return Lead.objects.get(tg_token=token)
+    except Lead.DoesNotExist:
+        return None
+
+
+def _throttled(chat_id: int) -> bool:
+    """Лимит на один чат: secret-token уже отсекает чужих, это защита
+    от зацикленного клиента и лишней нагрузки."""
+    cache = caches['ratelimit']
+    key = f'tg-bot-throttle:{chat_id}'
+    try:
+        current = cache.incr(key)
+    except ValueError:
+        cache.add(key, 1, 60)
+        current = 1
+    return current > THROTTLE_LIMIT_PER_MINUTE
+
+
+def calculator_keyboard(lead: Lead) -> dict:
+    """Клавиатура из одной кнопки-ссылки на калькулятор."""
+    return {'inline_keyboard': [[
+        {'text': _copy(lead)['calculator'], 'url': calculator_url(lead)},
+    ]]}
+
+
+def service_keyboard(lead: Lead) -> dict:
+    """Кнопки активных услуг в языке лида; имена берёт modeltranslation."""
+    buttons = []
+    with translation.override(lead.language):
+        for service in Service.objects.filter(is_active=True).order_by('order'):
+            buttons.append([{
+                'text': _esc(str(service))[:MAX_BUTTON_TEXT],
+                'callback_data': f'svc:{service.pk}',
+            }])
+    buttons.append([{'text': _copy(lead)['other'], 'callback_data': 'other'}])
+    return {'inline_keyboard': buttons}
+
+
+def frequency_keyboard(lead: Lead) -> dict:
+    copy = _copy(lead)
+    rows = [
+        [{'text': copy[f'freq_{key}'], 'callback_data': f'freq:{key}'}]
+        for key in FREQUENCY_KEYS
+    ]
+    rows.append([{'text': copy['freq_skip'], 'callback_data': 'freq:skip'}])
+    return {'inline_keyboard': rows}
+
+
+def contact_keyboard(lead: Lead) -> dict:
+    copy = _copy(lead)
+    return {'inline_keyboard': [
+        [{'text': copy['call_me'], 'callback_data': 'call:yes'}],
+        [{'text': copy['calculator'], 'url': calculator_url(lead)}],
+        [{'text': copy['write_text'], 'callback_data': 'contact:text'}],
+    ]}
+
+
+def _send_or_mark(lead: Lead, text: str, reply_markup: dict | None = None) -> None:
+    """Отправка в чат лида: после блокировки бота не долбим API зря."""
+    if lead.tg_state == 'blocked' or not lead.tg_chat_id:
+        return
+    result = send_message(lead.tg_chat_id, text, reply_markup)
+    if _is_blocked(result) and lead.tg_state != 'blocked':
+        lead.tg_state = 'blocked'
+        lead.save(update_fields=['tg_state'])
+        logger.warning('Лид %s заблокировал бота', lead.pk)
+
+
+def handle_start(lead: Lead, chat_id: int) -> None:
+    """Deep-link Start: биндим чат лида и здороваемся с кнопками услуг."""
+    if _throttled(chat_id):
+        return
+    if lead.tg_chat_id and lead.tg_chat_id != chat_id:
+        # Токен привязан к другому чату: не пересвязываем и не показываем
+        # имя лида — ссылку могли переслать постороннему
+        send_message(chat_id, _copy(lead)['already_linked'])
+        return
+    lead.tg_chat_id = chat_id
+    if not lead.tg_opted_in_at:
+        lead.tg_opted_in_at = timezone.now()
+    lead.save(update_fields=['tg_chat_id', 'tg_opted_in_at'])
+    config = SiteConfiguration.get_solo()
+    greeting = getattr(config, f'tg_greeting_{lead.language}', '') or config.tg_greeting_pl
+    _send_or_mark(lead, greeting.replace('{name}', _esc(lead.name or '')),
+                  reply_markup=service_keyboard(lead))
+
+
+def handle_callback(lead: Lead, data: str, message_id: int) -> None:
+    """Шаги воронки: услуга → частота → предпочтение связи → итог."""
+    if not data or not lead.tg_chat_id or _throttled(lead.tg_chat_id):
+        return
+    copy = _copy(lead)
+    choices = dict(lead.tg_choices or {})
+
+    if data.startswith('svc:'):
+        try:
+            service = Service.objects.get(pk=int(data.split(':', 1)[1]), is_active=True)
+        except (ValueError, TypeError, Service.DoesNotExist):
+            return
+        with translation.override(lead.language):
+            choices['service'] = _esc(str(service))
+        choices['service_id'] = service.pk
+        lead.tg_choices = choices
+        lead.tg_state = 'frequency'
+        lead.save(update_fields=['tg_choices', 'tg_state'])
+        edit_message_text(lead.tg_chat_id, message_id, copy['frequency_question'],
+                          reply_markup=frequency_keyboard(lead))
+
+    elif data.startswith('freq:'):
+        value = data.split(':', 1)[1]
+        if value != 'skip' and value not in FREQUENCY_KEYS:
+            return
+        choices['frequency'] = '' if value == 'skip' else value
+        lead.tg_choices = choices
+        lead.tg_state = 'contact'
+        lead.save(update_fields=['tg_choices', 'tg_state'])
+        edit_message_text(lead.tg_chat_id, message_id, copy['contact_question'],
+                          reply_markup=contact_keyboard(lead))
+
+    elif data in ('call:yes', 'other'):
+        # Итог: уведомляем рабочий чат один раз за жизнь лида
+        already_done = lead.tg_state == 'done'
+        choices['contact'] = 'call' if data == 'call:yes' else 'other'
+        lead.tg_choices = choices
+        lead.tg_state = 'done'
+        lead.save(update_fields=['tg_choices', 'tg_state'])
+        _send_or_mark(lead, copy['final'], reply_markup=calculator_keyboard(lead))
+        if not already_done:
+            notify_company_funnel(lead)
+
+    elif data == 'contact:text':
+        _send_or_mark(lead, copy['await_text'])
+
+
+def handle_text(lead: Lead, text: str) -> None:
+    """Свободный текст: мгновенный автоответ (ключевые намерения или дефолт)
+    и пересылка менеджерам — лид не остаётся без ответа."""
+    if not lead.tg_chat_id or _throttled(lead.tg_chat_id):
+        return
+    copy = _copy(lead)
+    lowered = (text or '').lower()
+    intent = next(
+        (name for name, words in KEYWORD_INTENTS.items() if any(w in lowered for w in words)),
+        None,
+    )
+    if intent == 'price':
+        # Минимальная базовая цена — факт из БД; выдумывать цены нельзя
+        base_min = Service.objects.filter(is_active=True).aggregate(
+            min_price=Min('base_price'))['min_price']
+        note = copy['price_from'].format(price=int(base_min)) if base_min is not None else ''
+        _send_or_mark(lead, note + copy['price_reply'], reply_markup=calculator_keyboard(lead))
+    elif intent == 'date':
+        _send_or_mark(lead, copy['date_reply'], reply_markup=calculator_keyboard(lead))
+    elif intent == 'hours':
+        _send_or_mark(lead, copy['hours_reply'], reply_markup=calculator_keyboard(lead))
+    else:
+        config = SiteConfiguration.get_solo()
+        autoreply = getattr(config, f'tg_autoreply_{lead.language}', '') or config.tg_autoreply_pl
+        _send_or_mark(lead, autoreply, reply_markup=calculator_keyboard(lead))
+    forward_lead_text(lead, text)
+
+
+def forward_lead_text(lead: Lead, text: str) -> None:
+    """Копия каждого сообщения лида в рабочий чат — менеджер видит всё."""
+    crm = f'https://goldclean2026.pl/admin/core/lead/{lead.pk}/change/'
+    msg = (
+        '💬 <b>Лид #' + str(lead.pk) + ' пишет в боте</b>\n\n'
+        + _esc(lead.name or '-') + ' (' + _esc(lead.phone or '-') + ')\n\n'
+        + _esc(text) + '\n\n'
+        + '👉 <a href="' + crm + '">Открыть в CRM</a>'
+    )
+    send_telegram(msg)
+
+
+def notify_company_funnel(lead: Lead) -> None:
+    """Итог воронки в рабочий чат: что выбрал лид и как связаться."""
+    choices = lead.tg_choices or {}
+    crm = f'https://goldclean2026.pl/admin/core/lead/{lead.pk}/change/'
+    frequency = FREQUENCY_LABELS_RU.get(choices.get('frequency') or '', '')
+    msg = (
+        '🤖 <b>Лид прошёл воронку в боте</b>\n\n'
+        '👤 ' + _esc(lead.name or '-') + '\n'
+        '📞 ' + _esc(lead.phone or '-') + '\n'
+        '🧹 Услуга: ' + _esc(choices.get('service') or '-') + '\n'
+        '🔁 Частота: ' + _esc(frequency or '-') + '\n'
+        '📞 Просит связаться\n\n'
+        '👉 <a href="' + crm + '">Открыть в CRM</a>'
+    )
+    send_telegram(msg)
