@@ -552,6 +552,11 @@
     text-decoration: none;
 }
 
+/* Вторая кнопка (Telegram) переносится под первую — отступ между ними */
+.popup-telegram-btn {
+    margin-top: 0.75rem;
+}
+
 .popup-form.hidden,
 .popup-header.hidden {
     display: none;

@@ -556,6 +556,10 @@
                 <a href="#calculator-section" class="popup-success-btn" id="popupGoCalculator">
                     {% trans "Oblicz cenę teraz" %}
                 </a>
+                <a href="#" class="popup-success-btn popup-telegram-btn" id="popupTelegram"
+                   target="_blank" rel="noopener" hidden>
+                    {% trans "Otrzymaj odpowiedź na Telegramie" %}
+                </a>
             </div>
             
             <!-- Footer -->
@@ -710,7 +714,7 @@
                     form.classList.add('hidden');
                     header.classList.add('hidden');
                     successDiv.classList.add('show');
-                    
+
                     // Сохраняем данные лида в sessionStorage
                     sessionStorage.setItem('leadData', JSON.stringify({
                         name: data.name,
@@ -718,6 +722,13 @@
                         email: data.email,
                         lead_id: result.lead_id
                     }));
+
+                    // Кнопка Telegram видна только когда сервер собрал deep-link
+                    var tgBtn = document.getElementById('popupTelegram');
+                    if (tgBtn && result.telegram_url) {
+                        tgBtn.href = result.telegram_url;
+                        tgBtn.hidden = false;
+                    }
                 } else {
                     errorDiv.textContent = result.error || "{% trans 'Wystąpił błąd. Spróbuj ponownie.' %}";
                     errorDiv.classList.add('show');

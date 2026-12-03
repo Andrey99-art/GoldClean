@@ -12,6 +12,7 @@ from django.views.decorators.csrf import csrf_exempt, csrf_protect
 from django.core.mail import send_mail
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.validators import EmailValidator
+from django.utils import translation
 from django.utils.html import escape
 from django_ratelimit.decorators import ratelimit
 
@@ -34,6 +35,7 @@ from products.models import AdditionalService, KitchenCleaningFeature, Service
 from reviews.models import Review
 
 from .models import CleaningArea
+from .outreach import build_telegram_url, send_lead_optin_email
 from .structured_data import localbusiness_jsonld
 from .telegram_bot import handle_update
 from .utils import format_duration
@@ -229,34 +231,8 @@ def submit_lead_form(request: HttpRequest) -> HttpResponse:
             fail_silently=False,
         )
         
-        # Можно также отправить копию клиенту
-        client_subject = _('Thank you for your inquiry - Gold Clean')
-        client_text = f"""
-{_('Dear')} {name},
-
-{_('Thank you for contacting Gold Clean!')}
-
-{_('We have received your inquiry and will contact you shortly.')}
-
-
-{_('Your contact details:')}
-📞 {phone}
-📧 {email}
-
-{_('Best regards,')}
-Gold Clean Team
-+48 781 628 269
-        """
-        
-        send_mail(
-            subject=client_subject,
-            message=client_text,
-            from_email=settings.DEFAULT_FROM_EMAIL,
-            recipient_list=[email],
-            fail_silently=True,  # Не критично если не отправится
-        )
-        
         # Создаём лид в базе
+        lead = None
         try:
             from core.models import Lead
             lead = Lead.objects.create(
@@ -266,17 +242,26 @@ Gold Clean Team
                 message=message,
                 source='website',
                 status='new',
+                # язык страницы, с которой отправлена форма: на нём отвечает бот
+                language=translation.get_language() or 'pl',
                 ip_address=client_ip(None, request) or None,
                 user_agent=request.META.get('HTTP_USER_AGENT', '')[:1000],
             )
+            # Подтверждение клиенту (на его языке, со ссылкой на бота)
+            send_lead_optin_email(lead)
             # Отправляем уведомление в Telegram
             from core.telegram import notify_website_lead
             notify_website_lead(name, phone, email, message)
         except Exception:
-            # Клиенту отвечаем успехом (письмо уже ушло), но ошибку видно в логах
+            # Клиенту отвечаем успехом (письмо админу уже ушло), но ошибку видно в логах
             logger.exception('Lead save/telegram failed')
 
-        return JsonResponse({'success': True})
+        # lead_id и telegram_url нужны попапу: JS прячет кнопку TG, если ссылки нет
+        payload = {'success': True}
+        if lead is not None:
+            payload['lead_id'] = lead.pk
+            payload['telegram_url'] = build_telegram_url(lead)
+        return JsonResponse(payload)
         
     except json.JSONDecodeError:
         return JsonResponse({

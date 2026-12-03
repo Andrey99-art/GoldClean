@@ -264,3 +264,48 @@ class LeadTelegramFieldsTest(TestCase):
         for lang in ('pl', 'en', 'ru', 'uk'):
             self.assertIn('{name}', getattr(config, f'tg_greeting_{lang}'))
             self.assertTrue(getattr(config, f'tg_autoreply_{lang}').strip())
+
+
+@override_settings(**RATELIMIT_TEST_SETTINGS, TELEGRAM_BOT_USERNAME='goldclean_test_bot')
+class LeadTelegramResponseTest(TestCase):
+    """WP3: ответ формы содержит lead_id + telegram_url; язык страницы
+    пишется в Lead; письмо подтверждения несёт ту же ссылку."""
+
+    def setUp(self) -> None:
+        caches['ratelimit'].clear()
+
+    def _post(self, url: str = '/pl/submit-lead/'):
+        payload = json.dumps({
+            'name': 'Jan', 'phone': '+48123123123',
+            'email': 'jan@example.com', 'message': '',
+        })
+        return self.client.post(url, payload, content_type='application/json')
+
+    def test_response_and_email_carry_token_link(self) -> None:
+        response = self._post()
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        lead = Lead.objects.get(pk=data['lead_id'])
+        expected = f'https://t.me/goldclean_test_bot?start={lead.tg_token}'
+        self.assertEqual(data['telegram_url'], expected)
+        self.assertEqual(lead.language, 'pl')
+        # письмо-подтверждение (последнее в outbox) несёт ту же ссылку
+        client_mail = mail.outbox[-1]
+        self.assertEqual(client_mail.to, ['jan@example.com'])
+        self.assertIn(expected, client_mail.body)
+
+    def test_russian_page_stores_russian_language(self) -> None:
+        response = self._post('/ru/submit-lead/')
+        lead = Lead.objects.get(pk=response.json()['lead_id'])
+        self.assertEqual(lead.language, 'ru')
+        # письмо тоже на языке заявки
+        client_mail = mail.outbox[-1]
+        self.assertIn('Продолжите в Telegram:', client_mail.body)
+
+    @override_settings(TELEGRAM_BOT_USERNAME='')
+    def test_no_username_means_no_url_and_no_button(self) -> None:
+        response = self._post()
+        data = response.json()
+        self.assertEqual(data['telegram_url'], '')
+        client_mail = mail.outbox[-1]
+        self.assertNotIn('t.me/', client_mail.body)

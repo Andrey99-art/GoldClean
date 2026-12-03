@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-04-26 10:52+0000\n"
+"POT-Creation-Date: 2026-12-03 09:47+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Russian <ru@li.org>\n"
@@ -15,9 +15,10 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-#: accounts/forms.py:10 core/models.py:299 orders/models.py:29
+#: accounts/forms.py:10 core/models.py:372 orders/models.py:29
 msgid "Email"
 msgstr "Электронная почта"
 
@@ -29,7 +30,7 @@ msgstr "Пользователь"
 msgid "Penalty Balance"
 msgstr "Баланс штрафов"
 
-#: accounts/models.py:31 core/models.py:298 orders/models.py:28
+#: accounts/models.py:31 core/models.py:371 orders/models.py:28
 #: templates/core/legal/privacy_policy.html:16
 msgid "Phone"
 msgstr "Телефон"
@@ -58,11 +59,11 @@ msgstr "Использована скидка на первый заказ"
 msgid "Source Lead"
 msgstr "Источник лида"
 
-#: accounts/models.py:61 core/models.py:309 orders/models.py:38
+#: accounts/models.py:61 core/models.py:382 orders/models.py:38
 msgid "Created at"
 msgstr "Дата создания"
 
-#: accounts/models.py:62 core/models.py:310
+#: accounts/models.py:62 core/models.py:383
 msgid "Updated at"
 msgstr "Дата обновления"
 
@@ -112,67 +113,67 @@ msgstr "На ваш счет начислена штрафная сумма в �
 msgid "Order #{id} has been successfully canceled."
 msgstr "Заказ №{id} был успешно отменен."
 
-#: config/settings.py:121
+#: config/settings.py:142
 msgid "Polish"
 msgstr "Польский"
 
-#: config/settings.py:122
+#: config/settings.py:143
 msgid "English"
 msgstr "Английский"
 
-#: config/settings.py:123
+#: config/settings.py:144
 msgid "Russian"
 msgstr "Русский"
 
-#: config/settings.py:124
+#: config/settings.py:145
 msgid "Ukrainian"
 msgstr "Украинский"
 
-#: core/admin.py:155
+#: core/admin.py:164
 msgid "Basic Info"
 msgstr "Базовая информация"
 
-#: core/admin.py:158 core/models.py:148
+#: core/admin.py:167 core/models.py:215
 msgid "Content Type"
 msgstr "Тип уборки"
 
-#: core/admin.py:160
+#: core/admin.py:169
 msgid "Choose what type of content to display"
 msgstr "Выберите какой тип контента отображать"
 
-#: core/admin.py:162
+#: core/admin.py:171
 msgid "Media Content"
 msgstr "Содержимое сайта"
 
-#: core/admin.py:165
+#: core/admin.py:174
 msgid "Upload media based on selected content type"
 msgstr "Загрузите медиа в зависимости от выбранного типа контента"
 
-#: core/admin.py:167
+#: core/admin.py:176
 msgid "Text Content"
 msgstr "Содержимое сайта"
 
-#: core/admin.py:170
+#: core/admin.py:179
 msgid "Link Settings"
 msgstr "Настройки ссылки"
 
-#: core/admin.py:174 core/admin.py:188
+#: core/admin.py:183 core/admin.py:197
 msgid "Display Period"
 msgstr "Порядок отображения"
 
-#: core/admin.py:176
+#: core/admin.py:185
 msgid "Leave empty to show always (when active)"
 msgstr "Оставьте пустым чтобы показывать всегда(когда активно)"
 
-#: core/admin.py:178
+#: core/admin.py:187
 msgid "Appearance"
 msgstr "Внешность"
 
-#: core/admin.py:184 core/models.py:283
+#: core/admin.py:193 core/models.py:350
 msgid "Currently Visible"
 msgstr "В настоящее время"
 
-#: core/admin.py:194
+#: core/admin.py:203
 msgid "Preview"
 msgstr "Отзыв"
 
@@ -180,469 +181,575 @@ msgstr "Отзыв"
 msgid "Website Content"
 msgstr "Содержимое сайта"
 
-#: core/models.py:9 core/models.py:179 products/models.py:61
+#: core/models.py:15 core/models.py:246 products/models.py:77
 msgid "Title"
 msgstr "Название"
 
-#: core/models.py:9
+#: core/models.py:15
 msgid "e.g., 'Bathroom', 'Kitchen'"
 msgstr "например, 'Ванная', 'Кухня'"
 
-#: core/models.py:10
+#: core/models.py:16
 msgid "Image"
 msgstr "Изображение"
 
-#: core/models.py:11 gallery/models.py:8 products/models.py:19
-#: products/models.py:48 products/models.py:64 reviews/models.py:27
+#: core/models.py:17 gallery/models.py:13 products/models.py:24
+#: products/models.py:53 products/models.py:80 reviews/models.py:27
 msgid "Display Order"
 msgstr "Порядок отображения"
 
-#: core/models.py:11
+#: core/models.py:17
 msgid "Lower numbers are displayed first."
 msgstr "Меньшие номера отображаются первыми."
 
-#: core/models.py:17 core/models.py:27
+#: core/models.py:33 core/models.py:43
 msgid "Cleaning Area"
 msgstr "Зона уборки"
 
-#: core/models.py:18
+#: core/models.py:34
 msgid "Cleaning Areas"
 msgstr "Зоны уборки"
 
-#: core/models.py:29 core/models.py:185 products/models.py:74
+#: core/models.py:45 core/models.py:252 products/models.py:90
 msgid "Description"
 msgstr "Описание"
 
-#: core/models.py:31
+#: core/models.py:47
 msgid "Position X (%)"
 msgstr "Позиция X (%)"
 
-#: core/models.py:33
+#: core/models.py:49
 msgid "Horizontal position from left to right, in percent (e.g., 25.5)"
 msgstr "Горизонтальное положение слева направо, в процентах (например, 25.5)"
 
-#: core/models.py:36
+#: core/models.py:52
 msgid "Position Y (%)"
 msgstr "Позиция Y (%)"
 
-#: core/models.py:38
+#: core/models.py:54
 msgid "Vertical position from top to bottom, in percent (e.g., 70)"
 msgstr "Вертикальное положение сверху вниз, в процентах (например, 70)"
 
-#: core/models.py:47
+#: core/models.py:63
 msgid "Cancellation Fee (zł)"
 msgstr "Плата за отмену (zł)"
 
-#: core/models.py:51
+#: core/models.py:67
 msgid "The fee charged for cancellations made less than 24 hours in advance."
-msgstr "Плата, взимаемая за отмену менее чем за 24 часа до назначенного времени."
+msgstr ""
+"Плата, взимаемая за отмену менее чем за 24 часа до назначенного времени."
 
-#: core/models.py:54
+#: core/models.py:70
 msgid "Показывать страницу 'Услуги'"
 msgstr "Показывать страницу 'Услуги'"
 
-#: core/models.py:56
-msgid "Если флаг выключен, ссылка на страницу 'Услуги' исчезнет из навигации сайта."
-msgstr "Если флаг выключен, ссылка на страницу 'Услуги' исчезнет из навигации сайта."
+#: core/models.py:72
+msgid ""
+"Если флаг выключен, ссылка на страницу 'Услуги' исчезнет из навигации сайта."
+msgstr ""
+"Если флаг выключен, ссылка на страницу 'Услуги' исчезнет из навигации сайта."
 
-#: core/models.py:59
+#: core/models.py:75
 msgid "Telegram Link"
 msgstr "Ссылка на Telegram"
 
-#: core/models.py:63
+#: core/models.py:79
 msgid "Full URL to the Telegram account, e.g., https://t.me/your_account"
-msgstr "Полный URL-адрес аккаунта в Telegram, например, https://t.me/your_account"
+msgstr ""
+"Полный URL-адрес аккаунта в Telegram, например, https://t.me/your_account"
 
-#: core/models.py:66
+#: core/models.py:82
 msgid "WhatsApp Link"
 msgstr "Ссылка на Whatsapp"
 
-#: core/models.py:70
+#: core/models.py:86
 msgid "Full URL to WhatsApp, e.g., https://wa.me/48781628269"
 msgstr "Полная URL для WhatsApp, например https://wa.me/48781628269"
 
-#: core/models.py:74
+#: core/models.py:90
 #, fuzzy
 #| msgid "Telegram Link"
 msgid "Instagram Link"
 msgstr "Ссылка на Telegram"
 
-#: core/models.py:78
+#: core/models.py:94
 #, fuzzy
 #| msgid "Full URL to the Telegram account, e.g., https://t.me/your_account"
 msgid "Full URL to Instagram, e.g., https://www.instagram.com/your_account"
-msgstr "Полный URL-адрес аккаунта в Telegram, например, https://t.me/your_account"
+msgstr ""
+"Полный URL-адрес аккаунта в Telegram, например, https://t.me/your_account"
 
-#: core/models.py:83
+#: core/models.py:99
 msgid "Скидка для новых клиентов"
 msgstr ""
 
-#: core/models.py:85
+#: core/models.py:101
 msgid "Включить скидку для первого заказа новых клиентов"
 msgstr ""
 
-#: core/models.py:88
+#: core/models.py:104
 msgid "Скидка нового клиента (%)"
 msgstr ""
 
-#: core/models.py:90
+#: core/models.py:106
 msgid "Размер скидки для первого заказа в процентах"
 msgstr ""
 
-#: core/models.py:93
+#: core/models.py:109
 msgid "Скидки по подписке"
 msgstr ""
 
-#: core/models.py:95
+#: core/models.py:111
 msgid "Включить скидки за регулярную уборку"
 msgstr ""
 
-#: core/models.py:98
+#: core/models.py:114
 msgid "Скидка: еженедельно (%)"
 msgstr ""
 
-#: core/models.py:100
+#: core/models.py:116
 msgid "Скидка за еженедельную уборку"
 msgstr ""
 
-#: core/models.py:103
+#: core/models.py:119
 msgid "Скидка: раз в 2 недели (%)"
 msgstr ""
 
-#: core/models.py:105
+#: core/models.py:121
 msgid "Скидка за уборку раз в две недели"
 msgstr ""
 
-#: core/models.py:108
+#: core/models.py:124
 msgid "Скидка: ежемесячно (%)"
 msgstr ""
 
-#: core/models.py:110
+#: core/models.py:126
 msgid "Скидка за ежемесячную уборку"
 msgstr ""
 
-#: core/models.py:113
+#: core/models.py:129
 msgid "Макс. комбинированная скидка (%)"
 msgstr ""
 
-#: core/models.py:115
+#: core/models.py:131
 msgid "Максимальная скидка при комбинации нескольких типов"
 msgstr ""
 
-#: core/models.py:119
+#: core/models.py:135
 msgid "Новогоднее оформление"
 msgstr ""
 
-#: core/models.py:121
+#: core/models.py:137
 msgid "Включить падающий снег и новогоднюю шапку на логотипе"
 msgstr ""
 
-#: core/models.py:125 core/models.py:128
+#: core/models.py:143
+msgid "Telegram: приветствие (PL)"
+msgstr ""
+
+#: core/models.py:147
+#, python-brace-format
+msgid "Первое сообщение бота лиду на польском. Плейсхолдер {name} = имя лида."
+msgstr ""
+
+#: core/models.py:150
+msgid "Telegram: приветствие (EN)"
+msgstr ""
+
+#: core/models.py:156
+msgid "Telegram: приветствие (RU)"
+msgstr ""
+
+#: core/models.py:162
+msgid "Telegram: приветствие (UK)"
+msgstr ""
+
+#: core/models.py:168
+msgid "Telegram: автоответ (PL)"
+msgstr ""
+
+#: core/models.py:172
+msgid "Ответ на нераспознанный текст лида на польском."
+msgstr ""
+
+#: core/models.py:175
+msgid "Telegram: автоответ (EN)"
+msgstr ""
+
+#: core/models.py:181
+msgid "Telegram: автоответ (RU)"
+msgstr ""
+
+#: core/models.py:186
+msgid "Telegram: автоответ (UK)"
+msgstr ""
+
+#: core/models.py:192 core/models.py:195
 msgid "Site Configuration"
 msgstr "Конфигурация сайта"
 
-#: core/models.py:135
+#: core/models.py:202
 msgid "Image (PNG, JPG, GIF)"
 msgstr "Изображение(PNG, JPG, GIF формат)"
 
-#: core/models.py:136
+#: core/models.py:203
 msgid "Video (MP4, WebM)"
 msgstr "Видео(MP4, WebM)"
 
-#: core/models.py:137
+#: core/models.py:204
 msgid "Lottie Animation (JSON)"
 msgstr "Анимация Lottie(JSON формат)"
 
-#: core/models.py:138
+#: core/models.py:205
 msgid "Text Only"
 msgstr "Текст"
 
-#: core/models.py:143
+#: core/models.py:210
 msgid "Banner Name"
 msgstr "Название услуги"
 
-#: core/models.py:145
+#: core/models.py:212
 msgid "Internal name for admin, e.g., 'New Year 2026'"
 msgstr "Внутреннее название для администратора, например, «Новый год 2026»"
 
-#: core/models.py:156
+#: core/models.py:223
 msgid "Image / GIF"
 msgstr "Изображение"
 
-#: core/models.py:160
+#: core/models.py:227
 msgid "Upload image or animated GIF"
 msgstr "Загрузить изображение или анимированный GIF"
 
-#: core/models.py:163
+#: core/models.py:230
 msgid "Video File"
 msgstr "Файл видео"
 
-#: core/models.py:167
+#: core/models.py:234
 msgid "Upload MP4 or WebM video"
 msgstr "Загрузить MP4 или WebM видео"
 
-#: core/models.py:170
+#: core/models.py:237
 msgid "Lottie Animation"
 msgstr "Lottie анимация"
 
-#: core/models.py:174
+#: core/models.py:241
 msgid "Upload Lottie JSON file"
 msgstr "Загрузить файл Lottie JSON"
 
-#: core/models.py:182
+#: core/models.py:249
 msgid "Holiday greeting or promo title"
 msgstr "Праздничное поздравление или название рекламной акции"
 
-#: core/models.py:187
+#: core/models.py:254
 msgid "Additional text or message"
 msgstr "Дополнительные услуги"
 
-#: core/models.py:192
+#: core/models.py:259
 msgid "Link URL"
 msgstr "Ссылка URL"
 
-#: core/models.py:195
+#: core/models.py:262
 msgid "Optional: URL to open when banner is clicked"
 msgstr "Необязательно: URL-адрес, который открывается при нажатии на баннер"
 
-#: core/models.py:198
+#: core/models.py:265
 msgid "Link Button Text"
 msgstr "Текст кнопки ссылки"
 
-#: core/models.py:202
+#: core/models.py:269
 msgid "Text for the button, e.g., 'Learn more'"
 msgstr "Текст для кнопки, например, «Узнать больше»"
 
-#: core/models.py:207
+#: core/models.py:274
 msgid "Start Date"
 msgstr "Дата начала"
 
-#: core/models.py:210
+#: core/models.py:277
 msgid "When to start showing the banner. Leave empty to show immediately."
-msgstr "Когда начать показывать баннер. Оставьте поле пустым, чтобы показать сразу."
+msgstr ""
+"Когда начать показывать баннер. Оставьте поле пустым, чтобы показать сразу."
 
-#: core/models.py:213
+#: core/models.py:280
 msgid "End Date"
 msgstr "Дата"
 
-#: core/models.py:216
+#: core/models.py:283
 msgid "When to stop showing the banner. Leave empty to show indefinitely."
-msgstr "Когда прекратить показ баннера. Оставьте поле пустым, чтобы показывать баннер бесконечно."
+msgstr ""
+"Когда прекратить показ баннера. Оставьте поле пустым, чтобы показывать "
+"баннер бесконечно."
 
-#: core/models.py:221 orders/models.py:22
+#: core/models.py:288 orders/models.py:22
 msgid "Active"
 msgstr "Активно"
 
-#: core/models.py:223
+#: core/models.py:290
 msgid "Enable or disable this banner"
 msgstr "Включить или отключить этот баннер"
 
-#: core/models.py:226
+#: core/models.py:293
 msgid "Show Border"
 msgstr "Ваш заказ"
 
-#: core/models.py:228
+#: core/models.py:295
 msgid "Show decorative border around the banner"
 msgstr "Показывать декоративную рамку вокруг банера"
 
-#: core/models.py:231
+#: core/models.py:298
 msgid "Border Style"
 msgstr "Стиль рамки"
 
-#: core/models.py:234
+#: core/models.py:301
 msgid "Gold (default)"
 msgstr ""
 
-#: core/models.py:235
+#: core/models.py:302
 msgid "Festive (animated)"
 msgstr "Строка (неограниченная)"
 
-#: core/models.py:236
+#: core/models.py:303
 msgid "Minimal"
 msgstr "Минимальный"
 
-#: core/models.py:237
+#: core/models.py:304
 msgid "No border"
 msgstr "Ваш заказ"
 
-#: core/models.py:242
+#: core/models.py:309
 msgid "Background Color"
 msgstr "Цвет фона"
 
-#: core/models.py:246
+#: core/models.py:313
 msgid "CSS color, e.g., '#ffffff' or 'transparent'"
 msgstr ""
 
-#: core/models.py:251
+#: core/models.py:318
 msgid "Priority"
 msgstr ""
 
-#: core/models.py:253
-msgid "Higher number = higher priority. Banner with highest priority will be shown."
+#: core/models.py:320
+msgid ""
+"Higher number = higher priority. Banner with highest priority will be shown."
 msgstr ""
 
-#: core/models.py:260
+#: core/models.py:327
 msgid "Promo Banner"
 msgstr ""
 
-#: core/models.py:261
+#: core/models.py:328
 msgid "Promo Banners"
 msgstr ""
 
-#: core/models.py:291 orders/models.py:91
+#: core/models.py:364 orders/models.py:91
 msgid "New"
 msgstr "Новый"
 
-#: core/models.py:292
+#: core/models.py:365
 msgid "Contacted"
 msgstr "Контактные данные"
 
-#: core/models.py:293
+#: core/models.py:366
 msgid "Converted to Order"
 msgstr "Перейти к заказу"
 
-#: core/models.py:294
+#: core/models.py:367
 msgid "Cancelled"
 msgstr "Отменено"
 
-#: core/models.py:297
+#: core/models.py:370
 msgid "Name"
 msgstr "Имя"
 
-#: core/models.py:300
+#: core/models.py:373
 msgid "Message"
 msgstr "Сообщения"
 
-#: core/models.py:303 orders/models.py:33
-#: templates/accounts/order_detail.html:28
-#: templates/accounts/order_list.html:24
+#: core/models.py:376 orders/models.py:33
+#: templates/accounts/order_detail.html:29
+#: templates/accounts/order_list.html:25
 msgid "Status"
 msgstr "Статус"
 
-#: core/models.py:311
+#: core/models.py:384
 msgid "IP Address"
 msgstr "IP-адрес"
 
-#: core/models.py:312
+#: core/models.py:385
 msgid "User Agent"
 msgstr "Пользовательский агент"
 
-#: core/models.py:320
+#: core/models.py:393
 msgid "Converted User"
 msgstr "Конвертированный пользователь"
 
-#: core/models.py:323
+#: core/models.py:396
 msgid "Admin Notes"
 msgstr "Заметки администратора"
 
-#: core/models.py:327
+#: core/models.py:400
 #, fuzzy
 #| msgid "Website Content"
 msgid "Website"
 msgstr "Содержимое сайта"
 
-#: core/models.py:328
+#: core/models.py:401
 #, fuzzy
 #| msgid "Telegram Link"
 msgid "Instagram"
 msgstr "Ссылка на Telegram"
 
-#: core/models.py:329
+#: core/models.py:402
 msgid "Facebook"
 msgstr ""
 
-#: core/models.py:330
+#: core/models.py:403
 msgid "Other"
 msgstr ""
 
-#: core/models.py:334
+#: core/models.py:407
 msgid "Not Processed"
 msgstr ""
 
-#: core/models.py:335
+#: core/models.py:408
 msgid "Processed"
 msgstr ""
 
-#: core/models.py:339
+#: core/models.py:412
 #, fuzzy
 #| msgid "No border"
 msgid "Not Ordered"
 msgstr "Ваш заказ"
 
-#: core/models.py:340 orders/models.py:91
+#: core/models.py:413 orders/models.py:91
 msgid "In Progress"
 msgstr "В процессе"
 
-#: core/models.py:341
+#: core/models.py:414
 #, fuzzy
 #| msgid "Order"
 msgid "Ordered"
 msgstr "Заказ"
 
-#: core/models.py:344 orders/models.py:56 products/models.py:73
-#: templates/accounts/order_detail.html:29 templates/core/legal/terms.html:23
+#: core/models.py:417 orders/models.py:56 products/models.py:89
+#: templates/accounts/order_detail.html:30 templates/core/legal/terms.html:23
 msgid "Service"
 msgstr "Услуга"
 
-#: core/models.py:345
+#: core/models.py:418
 #, fuzzy
 #| msgid "Source Lead"
 msgid "Source"
 msgstr "Источник лида"
 
-#: core/models.py:346
+#: core/models.py:419
 msgid "Platform"
 msgstr ""
 
-#: core/models.py:347
+#: core/models.py:420
 msgid "Audience"
 msgstr ""
 
-#: core/models.py:348
+#: core/models.py:421
 msgid "Campaign"
 msgstr ""
 
-#: core/models.py:349
+#: core/models.py:422
 msgid "Ad Group"
 msgstr ""
 
-#: core/models.py:350
+#: core/models.py:423
 #, fuzzy
 #| msgid "Professionalism"
 msgid "Processing Time"
 msgstr "Профессионализм"
 
-#: core/models.py:351
+#: core/models.py:424
 #, fuzzy
 #| msgid "Payment Status"
 msgid "Processing Status"
 msgstr "Способ оплаты"
 
-#: core/models.py:352 orders/models.py:92
+#: core/models.py:425 orders/models.py:92
 msgid "Order Status"
 msgstr "Детали заказа"
 
-#: core/models.py:353
+#: core/models.py:426
 #, fuzzy
 #| msgid "Order placement"
 msgid "Order Amount"
 msgstr "Оформление заказа"
 
-#: core/models.py:354
+#: core/models.py:427
 msgid "Lead Received At"
 msgstr ""
 
-#: core/models.py:355
+#: core/models.py:428
 msgid "Sheets Row ID"
 msgstr ""
 
-#: core/models.py:358
+#: core/models.py:433 templates/base.html:351
+msgid "Language"
+msgstr "Язык"
+
+#: core/models.py:439
+#, fuzzy
+#| msgid "Telegram Link"
+msgid "Telegram token"
+msgstr "Ссылка на Telegram"
+
+#: core/models.py:448
+#, fuzzy
+#| msgid "Telegram Link"
+msgid "Telegram chat id"
+msgstr "Ссылка на Telegram"
+
+#: core/models.py:454
+#, fuzzy
+#| msgid "Telegram Link"
+msgid "Telegram opt-in at"
+msgstr "Ссылка на Telegram"
+
+#: core/models.py:460
+#, fuzzy
+#| msgid "Telegram Link"
+msgid "Telegram choices"
+msgstr "Ссылка на Telegram"
+
+#: core/models.py:466
+msgid "Telegram funnel state"
+msgstr ""
+
+#: core/models.py:474
 msgid "Lead"
 msgstr "Лид"
 
-#: core/models.py:359
+#: core/models.py:475
 msgid "Leads"
 msgstr "Лиды"
+
+#: core/outreach.py:36
+msgid "Thank you for your inquiry - Gold Clean"
+msgstr "Благодарим вас за запрос — Gold Clean"
+
+#: core/outreach.py:38
+msgid "Dear"
+msgstr "Дорогой"
+
+#: core/outreach.py:40
+msgid "Thank you for contacting Gold Clean!"
+msgstr "Спасибо, что связались с Gold Clean!"
+
+#: core/outreach.py:42
+msgid "We have received your inquiry and will contact you shortly."
+msgstr "Мы получили ваш запрос и свяжемся с вами в ближайшее время."
+
+#: core/outreach.py:47
+msgid "Want a faster reply? Continue in Telegram:"
+msgstr "Хотите ответ быстрее? Продолжите в Telegram:"
+
+#: core/outreach.py:52
+msgid "Best regards,"
+msgstr "С уважением,"
 
 #: core/utils.py:11
 msgid "Not specified"
@@ -664,55 +771,47 @@ msgstr "часов "
 msgid "min"
 msgstr "мин"
 
-#: core/views.py:61
+#: core/views.py:114 core/views.py:337 core/views.py:499
+msgid "Too many requests. Please try again in a minute."
+msgstr ""
+
+#: core/views.py:129
 msgid "Please fill in all required fields."
 msgstr "Пожалуйста, заполните все обязательные поля."
 
-#: core/views.py:147
-msgid "Thank you for your inquiry - Gold Clean"
-msgstr "Благодарим вас за запрос — Gold Clean"
+#: core/views.py:135
+#, fuzzy
+#| msgid "Invalid data format."
+msgid "Invalid data."
+msgstr "Недопустимый формат данных."
 
-#: core/views.py:149
-msgid "Dear"
-msgstr "Дорогой"
+#: core/views.py:143
+#, fuzzy
+#| msgid "Enter a valid email address."
+msgid "Please provide a valid email address."
+msgstr "Введите правильный адрес электронной почты."
 
-#: core/views.py:151
-msgid "Thank you for contacting Gold Clean!"
-msgstr "Спасибо, что связались с Gold Clean!"
-
-#: core/views.py:153
-msgid "We have received your inquiry and will contact you shortly."
-msgstr "Мы получили ваш запрос и свяжемся с вами в ближайшее время."
-
-#: core/views.py:156
-msgid "Your contact details:"
-msgstr "Контактные данные"
-
-#: core/views.py:160
-msgid "Best regards,"
-msgstr "С уважением,"
-
-#: core/views.py:195
+#: core/views.py:269
 msgid "Invalid data format."
 msgstr "Недопустимый формат данных."
 
-#: core/views.py:201
+#: core/views.py:275
 msgid "An error occurred. Please try again."
 msgstr "Произошла непредвиденная ошибка. Повторите попытку."
 
-#: core/views.py:395 core/views.py:434
+#: core/views.py:481 core/views.py:526
 msgid "Произошла непредвиденная ошибка."
 msgstr ""
 
-#: core/views.py:406
+#: core/views.py:492
 msgid "Window cleaning service is currently unavailable."
 msgstr "Услуга 'Уборка кухни' в данный момент недоступна."
 
-#: core/views.py:474
+#: core/views.py:567
 msgid "Please select a main cleaning service."
 msgstr "Выберите основную услугу по уборке."
 
-#: core/views.py:502
+#: core/views.py:595
 msgid "An unexpected error occurred while starting your order."
 msgstr "При запуске вашего заказа произошла непредвиденная ошибка."
 
@@ -720,23 +819,23 @@ msgstr "При запуске вашего заказа произошла не�
 msgid "Gallery"
 msgstr "Галерея"
 
-#: gallery/models.py:5
+#: gallery/models.py:10
 msgid "Title / Description"
 msgstr "Название / Описание"
 
-#: gallery/models.py:6
+#: gallery/models.py:11
 msgid "'Before' Image"
 msgstr "Фото «до»"
 
-#: gallery/models.py:7
+#: gallery/models.py:12
 msgid "'After' Image"
 msgstr "Фото «после»"
 
-#: gallery/models.py:14
+#: gallery/models.py:34
 msgid "Gallery Image"
 msgstr "Изображение галереи"
 
-#: gallery/models.py:15
+#: gallery/models.py:35
 msgid "Gallery Images"
 msgstr "Изображения галереи"
 
@@ -745,7 +844,7 @@ msgid "City"
 msgstr "Город"
 
 #: orders/forms.py:18 orders/models.py:94
-#: templates/orders/create_order.html:183
+#: templates/orders/create_order.html:202
 msgid "Payment method"
 msgstr "Способ оплаты"
 
@@ -852,11 +951,11 @@ msgstr "Очистить"
 msgid "Cleaners"
 msgstr "Очистить"
 
-#: orders/models.py:60 templates/core/index.html:163
+#: orders/models.py:60 templates/core/index.html:178
 msgid "Number of rooms"
 msgstr "Количество комнат"
 
-#: orders/models.py:61 templates/core/index.html:167
+#: orders/models.py:61 templates/core/index.html:182
 msgid "Number of bathrooms"
 msgstr "Количество ванных комнат"
 
@@ -876,7 +975,7 @@ msgstr "Дополнительные услуги"
 msgid "Total price"
 msgstr "Общая стоимость"
 
-#: orders/models.py:67 templates/core/index.html:934
+#: orders/models.py:67 templates/core/index.html:948
 msgid "Frequency"
 msgstr "Частота"
 
@@ -888,8 +987,8 @@ msgstr "Привезти пылесос"
 msgid "Assigned Cleaner"
 msgstr ""
 
-#: orders/models.py:75 templates/accounts/order_edit.html:51
-#: templates/core/index.html:137 templates/core/index.html:899
+#: orders/models.py:75 templates/accounts/order_edit.html:70
+#: templates/core/index.html:152 templates/core/index.html:913
 msgid "Private house"
 msgstr "Частный дом"
 
@@ -973,7 +1072,7 @@ msgstr "Дата создания"
 msgid "Update date"
 msgstr "Дата обновления"
 
-#: orders/models.py:124 products/models.py:75 templates/core/index.html:396
+#: orders/models.py:124 products/models.py:91 templates/core/index.html:410
 #: templates/core/legal/terms.html:24
 msgid "Order"
 msgstr "Заказ"
@@ -982,15 +1081,25 @@ msgstr "Заказ"
 msgid "Orders"
 msgstr "Заказы"
 
-#: orders/views.py:180
+#: orders/models.py:145
+msgid "Processed Stripe Event"
+msgstr ""
+
+#: orders/models.py:146
+#, fuzzy
+#| msgid "Payment Status"
+msgid "Processed Stripe Events"
+msgstr "Способ оплаты"
+
+#: orders/views.py:184
 msgid "Your session has expired. Please calculate the cost again."
 msgstr "Ваша сессия истекла. Пожалуйста, рассчитайте стоимость заново."
 
-#: orders/views.py:187
+#: orders/views.py:191
 msgid "Invalid order summary data. Please calculate the cost again."
 msgstr "Ваша сессия истекла. Пожалуйста, рассчитайте стоимость заново."
 
-#: orders/views.py:206
+#: orders/views.py:210
 #, python-brace-format
 msgid ""
 "\n"
@@ -999,31 +1108,32 @@ msgstr ""
 "\n"
 "[Система] Отменено со штрафом в размере {fee} zł."
 
-#: orders/views.py:251
+#: orders/views.py:257
 msgid "Please correct the errors below."
 msgstr "Пожалуйста, исправьте дублирующиеся значения ниже."
 
-#: orders/views.py:307
+#: orders/views.py:315
 msgid "Kitchen Cleaning service is not available at the moment."
 msgstr "Услуга 'Уборка кухни' в данный момент недоступна."
 
-#: orders/views.py:311 orders/views.py:377 orders/views.py:426
+#: orders/views.py:319 orders/views.py:390 orders/views.py:439
 msgid "An unexpected error occurred. Please try again."
 msgstr "Произошла непредвиденная ошибка. Повторите попытку."
 
-#: orders/views.py:318
+#: orders/views.py:331
 msgid "This order has already been paid for."
 msgstr "Этот заказ больше нельзя редактировать."
 
-#: orders/views.py:344
-msgid "An error occurred while creating the payment session. Please try again later."
+#: orders/views.py:357
+msgid ""
+"An error occurred while creating the payment session. Please try again later."
 msgstr "Ошибка при создании платежного сеанса. Попробуйте позже."
 
-#: orders/views.py:357
+#: orders/views.py:370
 msgid "Please select a service."
 msgstr "Выберите основную услугу по уборке."
 
-#: orders/views.py:389
+#: orders/views.py:402
 msgid "Please select a main service to proceed."
 msgstr "Выберите основную услугу по уборке."
 
@@ -1031,151 +1141,160 @@ msgstr "Выберите основную услугу по уборке."
 msgid "Services and Products"
 msgstr "Услуги и продукты"
 
-#: products/models.py:8 products/models.py:30
+#: products/models.py:13 products/models.py:35
 msgid "Service Name"
 msgstr "Название услуги"
 
-#: products/models.py:9
+#: products/models.py:14
 msgid "Short Description"
 msgstr "Описание"
 
-#: products/models.py:9
+#: products/models.py:14
 msgid "A brief description for service cards, max 200 characters."
 msgstr "Краткое описание для карточек услуг, максимум 200 символов"
 
-#: products/models.py:10
+#: products/models.py:15
 msgid "Slug"
 msgstr "Слаг"
 
-#: products/models.py:10
+#: products/models.py:15
 msgid "A unique slug for the service URL, e.g., 'kitchen-cleaning'"
 msgstr "Уникальный идентификатор для URL услуги, например, 'uborka-kuhni'"
 
-#: products/models.py:11
+#: products/models.py:16
 msgid "Base Price"
 msgstr "Базовая цена"
 
-#: products/models.py:12
+#: products/models.py:17
 msgid "Price per extra room"
 msgstr "Цена за дополнительную комнату"
 
-#: products/models.py:13
+#: products/models.py:18
 msgid "Price per extra bathroom"
 msgstr "Цена за дополнительную ванную"
 
-#: products/models.py:14
+#: products/models.py:19
 msgid "Base duration (minutes)"
 msgstr "Базовая продолжительность (минуты)"
 
-#: products/models.py:15
+#: products/models.py:20
 msgid "Duration per m² (minutes)"
 msgstr "Продолжительность за квадратный метр (минуты)"
 
-#: products/models.py:15
-msgid "Additional minutes per square meter. Only used if 'Is Sqm Based' is checked. E.g., 5 means 100m² adds 500 minutes."
-msgstr "Дополнительные минуты за квадратный метр. Используется только если активен флаг 'зависит от м^2'. "
+#: products/models.py:20
+msgid ""
+"Additional minutes per square meter. Only used if 'Is Sqm Based' is checked. "
+"E.g., 5 means 100m² adds 500 minutes."
+msgstr ""
+"Дополнительные минуты за квадратный метр. Используется только если активен "
+"флаг 'зависит от м^2'. "
 
-#: products/models.py:16
+#: products/models.py:21
 msgid "Is Sqm Based?"
 msgstr "Зависит от м²?"
 
-#: products/models.py:17
+#: products/models.py:22
 msgid "Price Per Sqm / Per Window"
 msgstr "Цена за м² / за окно"
 
-#: products/models.py:18
+#: products/models.py:23
 msgid "Is Window Cleaning Service?"
 msgstr "Это услуга мытья окон?"
 
-#: products/models.py:20 products/models.py:49 reviews/models.py:26
+#: products/models.py:25 products/models.py:54 reviews/models.py:26
 msgid "Is Active"
 msgstr "Активно"
 
-#: products/models.py:24
+#: products/models.py:29
 msgid "Основная услуга"
 msgstr "Основная услуга"
 
-#: products/models.py:25
+#: products/models.py:30
 msgid "Основные услуги"
 msgstr "Основные услуги"
 
-#: products/models.py:31
+#: products/models.py:36
 msgid "Price"
 msgstr "Цена"
 
-#: products/models.py:37
+#: products/models.py:42
 msgid "Price Description"
 msgstr "Описание"
 
-#: products/models.py:38
+#: products/models.py:43
 msgid "Ex: 'per item', 'per hour'. Leave empty if not needed."
 msgstr "Например: 'за штуку', 'за час'. Оставьте пустым если не нужно."
 
-#: products/models.py:43
+#: products/models.py:48
 msgid "Is quantity-based?"
 msgstr "Количественная услуга?"
 
-#: products/models.py:44
+#: products/models.py:49
 msgid "If checked, a quantity selector will be shown instead of a checkbox."
-msgstr "Если выбрано, будет отображаться количественный выбор вместе обычной коробки для галочки."
+msgstr ""
+"Если выбрано, будет отображаться количественный выбор вместе обычной коробки "
+"для галочки."
 
-#: products/models.py:47
+#: products/models.py:52
 msgid "For Kitchen Cleaning Page"
 msgstr "Уборка кухни"
 
-#: products/models.py:47
-msgid "Check this if the service should be displayed on the Kitchen Cleaning page."
-msgstr "Установите этот флажок, если услуга должна отображаться на странице «Уборка кухни»."
+#: products/models.py:52
+msgid ""
+"Check this if the service should be displayed on the Kitchen Cleaning page."
+msgstr ""
+"Установите этот флажок, если услуга должна отображаться на странице «Уборка "
+"кухни»."
 
-#: products/models.py:48
+#: products/models.py:53
 msgid "Services with a lower number will be displayed first."
 msgstr "Меньшие номера отображаются первыми."
 
-#: products/models.py:50
+#: products/models.py:55
 msgid "Duration (minutes)"
 msgstr "Продолжительность (минуты)"
 
-#: products/models.py:50
+#: products/models.py:55
 msgid "How many minutes does this service add to the total cleaning time?"
 msgstr "Сколько минут эта услуга добавляет к общему времени уборки?"
 
-#: products/models.py:51 products/models.py:62
+#: products/models.py:56 products/models.py:78
 msgid "Icon"
 msgstr "Иконка"
 
-#: products/models.py:54
+#: products/models.py:70
 msgid "Дополнительная услуга"
 msgstr "Дополнительная услуга"
 
-#: products/models.py:55
+#: products/models.py:71
 msgid "Дополнительные услуги"
 msgstr "Дополнительные услуги"
 
-#: products/models.py:60
+#: products/models.py:76
 msgid "Wash inside and out"
 msgstr "Мойка внутри и снаружи"
 
-#: products/models.py:60
+#: products/models.py:76
 msgid "Wipe and clean"
 msgstr "Протереть и очистить"
 
-#: products/models.py:63
+#: products/models.py:79
 msgid "Category"
 msgstr "Категория"
 
-#: products/models.py:67
+#: products/models.py:83
 msgid "Kitchen Cleaning Feature"
 msgstr "Особенность уборки кухни"
 
-#: products/models.py:68
+#: products/models.py:84
 msgid "Kitchen Cleaning Features"
 msgstr "Особенности уборки кухни"
 
-#: products/models.py:78
+#: products/models.py:94
 msgid "Service Feature"
 msgstr "Название услуги"
 
-#: products/models.py:79
+#: products/models.py:95
 msgid "Service Features"
 msgstr "Название услуги"
 
@@ -1204,15 +1323,17 @@ msgid "Share your experience with us..."
 msgstr "Поделитесь с нами своим опытом..."
 
 #: reviews/leave_review.html:4 reviews/leave_review.html:11
-#: templates/reviews/leave_review.html:4 templates/reviews/leave_review.html:11
+#: templates/reviews/leave_review.html:4 templates/reviews/leave_review.html:12
 msgid "Leave a Review"
 msgstr "Оставить отзыв"
 
-#: reviews/leave_review.html:12 templates/reviews/leave_review.html:12
+#: reviews/leave_review.html:12 templates/reviews/leave_review.html:13
 msgid "Your feedback helps us improve. Please share your experience with us."
-msgstr "Ваш отзыв помогает нам стать лучше. Пожалуйста, поделитесь с нами своим опытом."
+msgstr ""
+"Ваш отзыв помогает нам стать лучше. Пожалуйста, поделитесь с нами своим "
+"опытом."
 
-#: reviews/leave_review.html:30 templates/reviews/leave_review.html:30
+#: reviews/leave_review.html:30 templates/reviews/leave_review.html:31
 msgid "Submit Review"
 msgstr "Отправить отзыв"
 
@@ -1250,284 +1371,297 @@ msgstr "Отзывы"
 
 #: reviews/review_success.html:4 reviews/review_success.html:8
 #: templates/reviews/review_success.html:4
-#: templates/reviews/review_success.html:8
+#: templates/reviews/review_success.html:9
 msgid "Thank You!"
 msgstr "Спасибо!"
 
-#: reviews/review_success.html:9 templates/reviews/review_success.html:9
+#: reviews/review_success.html:9 templates/reviews/review_success.html:10
 msgid "Your review has been submitted and is awaiting moderation."
 msgstr "Ваш отзыв был отправлен и ожидает модерации."
 
-#: reviews/review_success.html:10 templates/reviews/review_success.html:10
+#: reviews/review_success.html:10 templates/reviews/review_success.html:11
 msgid "We appreciate you taking the time to share your feedback."
 msgstr "Мы ценим, что вы нашли время поделиться своим мнением."
 
-#: reviews/review_success.html:13 templates/orders/order_success.html:14
-#: templates/reviews/review_success.html:13
+#: reviews/review_success.html:13 templates/orders/order_success.html:26
+#: templates/orders/payment_cancel.html:11
+#: templates/orders/payment_success.html:12
+#: templates/reviews/review_success.html:14
 msgid "Back to main page"
 msgstr "Вернуться на главную страницу"
 
 #: templates/accounts/cancel_order_confirm.html:4
-#: templates/accounts/cancel_order_confirm.html:10
+#: templates/accounts/cancel_order_confirm.html:11
 msgid "Confirm Cancellation"
 msgstr "Подтвердить отмену"
 
-#: templates/accounts/cancel_order_confirm.html:11
+#: templates/accounts/cancel_order_confirm.html:12
 msgid "You are about to cancel your order"
 msgstr "Вы собираетесь отменить свой заказ"
 
-#: templates/accounts/cancel_order_confirm.html:11
+#: templates/accounts/cancel_order_confirm.html:12
 msgid "scheduled for"
 msgstr "запланированный на"
 
-#: templates/accounts/cancel_order_confirm.html:15
-#: templates/accounts/order_list.html:12
+#: templates/accounts/cancel_order_confirm.html:16
+#: templates/accounts/order_list.html:13
 msgid "Attention!"
 msgstr "Внимание!"
 
-#: templates/accounts/cancel_order_confirm.html:16
+#: templates/accounts/cancel_order_confirm.html:17
 #, python-format
 msgid ""
 "Since you are canceling less than 24 hours before the scheduled time, \n"
-"                    a penalty of <strong>%(penalty_fee|floatformat:2)s zł</strong> will be added to your account balance.\n"
-"                     This amount will be automatically included in the cost of your next order."
-msgstr "Поскольку вы отменяете заказ менее чем за 24 часа до назначенного времени, штраф в размере <strong>%(penalty_fee|floatformat:2)s zł</strong> будет добавлен на баланс вашего аккаунта. Эта сумма будет автоматически включена в стоимость вашего следующего заказа."
+"                    a penalty of <strong>%(penalty_fee|floatformat:2)s zł</"
+"strong> will be added to your account balance.\n"
+"                     This amount will be automatically included in the cost "
+"of your next order."
+msgstr ""
+"Поскольку вы отменяете заказ менее чем за 24 часа до назначенного времени, "
+"штраф в размере <strong>%(penalty_fee|floatformat:2)s zł</strong> будет "
+"добавлен на баланс вашего аккаунта. Эта сумма будет автоматически включена в "
+"стоимость вашего следующего заказа."
 
-#: templates/accounts/cancel_order_confirm.html:22
+#: templates/accounts/cancel_order_confirm.html:23
 msgid "No penalty will be applied for this cancellation."
 msgstr "За эту отмену штраф не взимается."
 
-#: templates/accounts/cancel_order_confirm.html:26
+#: templates/accounts/cancel_order_confirm.html:27
 msgid "Are you sure you want to proceed?"
 msgstr "Вы уверены, что хотите продолжить?"
 
-#: templates/accounts/cancel_order_confirm.html:31
+#: templates/accounts/cancel_order_confirm.html:32
 msgid "Yes, Cancel This Order"
 msgstr "Да, отменить этот заказ"
 
-#: templates/accounts/cancel_order_confirm.html:32
+#: templates/accounts/cancel_order_confirm.html:33
 msgid "No, Go Back"
 msgstr "Нет, вернуться"
 
-#: templates/accounts/login.html:3 templates/accounts/login.html:16
-#: templates/accounts/login.html:62 templates/accounts/register.html:133
-#: templates/base.html:257 templates/base.html:377
+#: templates/accounts/login.html:3 templates/accounts/login.html:17
+#: templates/accounts/login.html:63 templates/accounts/register.html:134
+#: templates/base.html:259 templates/base.html:384
 msgid "Login"
 msgstr "Войти"
 
-#: templates/accounts/login.html:17
+#: templates/accounts/login.html:18
 msgid "Welcome back! Please enter your details."
 msgstr "С возвращением! Введите ваши данные."
 
-#: templates/accounts/login.html:27
+#: templates/accounts/login.html:28
 msgid "Invalid username or password. Please try again."
 msgstr "Неверное имя пользователя или пароль. Попробуйте снова."
 
-#: templates/accounts/login.html:34
+#: templates/accounts/login.html:35
 #, fuzzy
 #| msgid "User"
 msgid "Username"
 msgstr "Пользователь"
 
-#: templates/accounts/login.html:42
+#: templates/accounts/login.html:43
 #, fuzzy
 #| msgid "password"
 msgid "Password"
 msgstr "пароль"
 
-#: templates/accounts/login.html:55
+#: templates/accounts/login.html:56
 msgid "Remember me"
 msgstr "Запомнить меня"
 
-#: templates/accounts/login.html:58
+#: templates/accounts/login.html:59
 msgid "Forgot password?"
 msgstr "Забыли пароль?"
 
-#: templates/accounts/login.html:68 templates/accounts/register.html:127
-#: templates/core/index.html:122
+#: templates/accounts/login.html:69 templates/accounts/register.html:128
+#: templates/core/index.html:137
 msgid "or"
 msgstr "или"
 
-#: templates/accounts/login.html:73
+#: templates/accounts/login.html:74
 msgid "Don't have an account?"
 msgstr "Нет аккаунта?"
 
-#: templates/accounts/login.html:74
+#: templates/accounts/login.html:75
 msgid "Sign up"
 msgstr "Зарегистрироваться"
 
 #: templates/accounts/order_detail.html:4
-#: templates/accounts/order_detail.html:9 templates/core/index.html:407
+#: templates/accounts/order_detail.html:10 templates/core/index.html:421
 msgid "Order Details"
 msgstr "Детали заказа"
 
-#: templates/accounts/order_detail.html:10
+#: templates/accounts/order_detail.html:11
 msgid "Back to Orders"
 msgstr "Вернуться к заказам"
 
-#: templates/accounts/order_detail.html:15 templates/accounts/order_edit.html:4
-#: templates/accounts/order_edit.html:8
+#: templates/accounts/order_detail.html:16 templates/accounts/order_edit.html:4
+#: templates/accounts/order_edit.html:27
 msgid "Edit Order"
 msgstr "Редактировать заказ"
 
-#: templates/accounts/order_detail.html:16
+#: templates/accounts/order_detail.html:17
 msgid "Cancel Order"
 msgstr "Отменить заказ"
 
-#: templates/accounts/order_detail.html:25
+#: templates/accounts/order_detail.html:26
 msgid "Service Information"
 msgstr "Информация об услуге"
 
-#: templates/accounts/order_detail.html:31
+#: templates/accounts/order_detail.html:32
 msgid "Cleaning Date"
 msgstr "Дата уборки"
 
-#: templates/accounts/order_detail.html:32
+#: templates/accounts/order_detail.html:33
 msgid "Address"
 msgstr "Адрес"
 
-#: templates/accounts/order_detail.html:32
+#: templates/accounts/order_detail.html:33
 msgid "apt."
 msgstr "кв."
 
-#: templates/accounts/order_detail.html:33
+#: templates/accounts/order_detail.html:34
 msgid "Comments"
 msgstr "Комментарии"
 
-#: templates/accounts/order_detail.html:40
+#: templates/accounts/order_detail.html:41
 msgid "Total Cost"
 msgstr "Общая стоимость"
 
-#: templates/accounts/order_edit.html:44
+#: templates/accounts/order_edit.html:63
 msgid "Options"
 msgstr "Опции"
 
-#: templates/accounts/order_edit.html:47 templates/accounts/order_edit.html:124
-#: templates/core/index.html:292
+#: templates/accounts/order_edit.html:66 templates/accounts/order_edit.html:143
+#: templates/core/index.html:306
 msgid "Bring a vacuum cleaner"
 msgstr "Привезти пылесос"
 
-#: templates/accounts/order_edit.html:54 templates/accounts/order_edit.html:137
-#: templates/core/index.html:199 templates/core/index.html:317
+#: templates/accounts/order_edit.html:73 templates/accounts/order_edit.html:156
+#: templates/core/index.html:214 templates/core/index.html:331
 msgid "Additional services"
 msgstr "Дополнительные услуги"
 
-#: templates/accounts/order_edit.html:77
+#: templates/accounts/order_edit.html:96
 msgid "Date and Comments"
 msgstr "Дата и комментарии"
 
-#: templates/accounts/order_edit.html:94
+#: templates/accounts/order_edit.html:113
 msgid "Save Changes"
 msgstr "Сохранить изменения"
 
-#: templates/accounts/order_edit.html:95
+#: templates/accounts/order_edit.html:114
 msgid "Cancel"
 msgstr "Отмена"
 
-#: templates/accounts/order_edit.html:103
+#: templates/accounts/order_edit.html:122
 msgid "New Cost"
 msgstr "Новая стоимость"
 
-#: templates/accounts/order_edit.html:109 templates/core/index.html:273
+#: templates/accounts/order_edit.html:128 templates/core/index.html:287
 msgid "Base cost"
 msgstr "Базовая стоимость"
 
-#: templates/accounts/order_edit.html:123 templates/core/index.html:180
-#: templates/core/index.html:291
+#: templates/accounts/order_edit.html:142 templates/core/index.html:195
+#: templates/core/index.html:305
 msgid "Equipment"
 msgstr "Оборудование"
 
-#: templates/accounts/order_edit.html:130 templates/core/index.html:130
-#: templates/core/index.html:308
+#: templates/accounts/order_edit.html:149 templates/core/index.html:145
+#: templates/core/index.html:322
 msgid "Object Type"
 msgstr "Тип объекта"
 
-#: templates/accounts/order_edit.html:131 templates/core/index.html:309
+#: templates/accounts/order_edit.html:150 templates/core/index.html:323
 msgid "Private House"
 msgstr "Частный дом"
 
-#: templates/accounts/order_edit.html:143
+#: templates/accounts/order_edit.html:162
 msgid "The final price will be recalculated upon saving."
 msgstr "Окончательная цена будет пересчитана после сохранения."
 
-#: templates/accounts/order_edit.html:220 templates/core/index.html:779
-#: templates/core/index.html:873
+#: templates/accounts/order_edit.html:239 templates/core/index.html:793
+#: templates/core/index.html:887
 msgid "Area"
 msgstr "Площадь"
 
-#: templates/accounts/order_edit.html:224 templates/core/index.html:282
-#: templates/core/index.html:783
+#: templates/accounts/order_edit.html:243 templates/core/index.html:296
+#: templates/core/index.html:797
 msgid "Rooms and bathrooms"
 msgstr "Комнаты и ванные"
 
-#: templates/accounts/order_edit.html:225 templates/core/index.html:784
+#: templates/accounts/order_edit.html:244 templates/core/index.html:798
 msgid "room(s)"
 msgstr "комната(ы)"
 
-#: templates/accounts/order_edit.html:225 templates/core/index.html:784
+#: templates/accounts/order_edit.html:244 templates/core/index.html:798
 msgid "bathroom(s)"
 msgstr "ванная(ые)"
 
-#: templates/accounts/order_list.html:4 templates/accounts/order_list.html:8
-#: templates/base.html:246 templates/base.html:367
+#: templates/accounts/order_list.html:4 templates/accounts/order_list.html:9
+#: templates/base.html:248 templates/base.html:374
 msgid "My Orders"
 msgstr "Мои заказы"
 
-#: templates/accounts/order_list.html:12
+#: templates/accounts/order_list.html:13
 #, python-format
-msgid "You have an outstanding penalty of <strong>%(penalty_balance|floatformat:2)s zł</strong>. This amount will be automatically added to your next order."
-msgstr "У вас есть неоплаченный штраф в размере <strong>%(penalty_balance|floatformat:2)s zł</strong>. Эта сумма будет автоматически добавлена к вашему следующему заказу."
+msgid ""
+"You have an outstanding penalty of <strong>%(penalty_balance|floatformat:2)s "
+"zł</strong>. This amount will be automatically added to your next order."
+msgstr ""
+"У вас есть неоплаченный штраф в размере "
+"<strong>%(penalty_balance|floatformat:2)s zł</strong>. Эта сумма будет "
+"автоматически добавлена к вашему следующему заказу."
 
-#: templates/accounts/order_list.html:21
+#: templates/accounts/order_list.html:22
 msgid "Order #"
 msgstr "Заказ №"
 
-#: templates/accounts/order_list.html:22
+#: templates/accounts/order_list.html:23
 msgid "Date"
 msgstr "Дата"
 
-#: templates/accounts/order_list.html:23
+#: templates/accounts/order_list.html:24
 msgid "Total Price"
 msgstr "Общая цена"
 
-#: templates/accounts/order_list.html:36
+#: templates/accounts/order_list.html:37
 msgid "View Details"
 msgstr "Посмотреть детали"
 
-#: templates/accounts/order_list.html:44
+#: templates/accounts/order_list.html:45
 msgid "You don't have any orders yet."
 msgstr "У вас еще нет заказов."
 
-#: templates/accounts/register.html:4 templates/accounts/register.html:121
-#: templates/base.html:258 templates/base.html:378
+#: templates/accounts/register.html:4 templates/accounts/register.html:122
+#: templates/base.html:260 templates/base.html:385
 msgid "Register"
 msgstr "Зарегистрироваться"
 
-#: templates/accounts/register.html:17
+#: templates/accounts/register.html:18
 msgid "Create an Account"
 msgstr "Создать аккаунт"
 
-#: templates/accounts/register.html:18
+#: templates/accounts/register.html:19
 msgid "Join us and enjoy our services!"
 msgstr "Присоединяйтесь и пользуйтесь нашими услугами!"
 
-#: templates/accounts/register.html:45
+#: templates/accounts/register.html:46
 msgid "Enter username"
 msgstr "Введите имя пользователя"
 
-#: templates/accounts/register.html:65
+#: templates/accounts/register.html:66
 msgid "Enter email"
 msgstr "Введите email"
 
-#: templates/accounts/register.html:82
+#: templates/accounts/register.html:83
 msgid "Enter password"
 msgstr "Введите пароль"
 
-#: templates/accounts/register.html:106
+#: templates/accounts/register.html:107
 msgid "Confirm password"
 msgstr "Подтвердите пароль"
 
-#: templates/accounts/register.html:132
+#: templates/accounts/register.html:133
 msgid "Already have an account?"
 msgstr "Уже есть аккаунт?"
 
@@ -1535,497 +1669,580 @@ msgstr "Уже есть аккаунт?"
 msgid "Auto-translate and Save"
 msgstr "Авто-перевести и сохранить"
 
-#: templates/base.html:26
+#: templates/base.html:21
 msgid "Cleaning Services in Warsaw"
 msgstr "Зоны уборки"
 
-#: templates/base.html:29
-msgid "Professional cleaning of apartments, houses and offices in Warsaw. Order online in 1 minute."
-msgstr "Профессиональная уборка апартаментов, домов и офисов в Варшаве. Делайте заказ онлайн в течение 1 минуты."
+#: templates/base.html:24
+msgid ""
+"Professional cleaning of apartments, houses and offices in Warsaw. Order "
+"online in 1 minute."
+msgstr ""
+"Профессиональная уборка апартаментов, домов и офисов в Варшаве. Делайте "
+"заказ онлайн в течение 1 минуты."
 
-#: templates/base.html:33
+#: templates/base.html:30
 msgid "Professional cleaning services. Click to calculate price."
 msgstr "Профессиональные клининговые услуги. Нажмите чтобы посчитать цену."
 
-#: templates/base.html:155 templates/base.html:282 templates/base.html:307
-#: templates/core/index.html:423
+#: templates/base.html:157 templates/base.html:284 templates/base.html:309
+#: templates/core/index.html:437
 msgid "An individual approach to the cleanliness of your space."
 msgstr "Индивидуальный подход к чистоте вашего пространства."
 
-#: templates/base.html:227 templates/base.html:312 templates/base.html:408
+#: templates/base.html:229 templates/base.html:314 templates/base.html:415
 #: templates/core/index.html:5
 msgid "Home"
 msgstr "Главная"
 
-#: templates/base.html:229 templates/base.html:314 templates/base.html:410
+#: templates/base.html:231 templates/base.html:316 templates/base.html:417
 #: templates/core/legal/terms.html:29
 msgid "Services"
 msgstr "Услуги"
 
-#: templates/base.html:231 templates/base.html:316 templates/base.html:412
+#: templates/base.html:233 templates/base.html:318 templates/base.html:419
 #: templates/core/windows.html:7 templates/core/windows.html:21
 msgid "Window Cleaning"
 msgstr "Мытье окон"
 
-#: templates/base.html:232 templates/base.html:317 templates/base.html:413
+#: templates/base.html:234 templates/base.html:319 templates/base.html:420
 #: templates/core/kitchen_cleaning.html:6
 msgid "Kitchen Cleaning"
 msgstr "Уборка кухни"
 
-#: templates/base.html:233 templates/base.html:318 templates/base.html:414
+#: templates/base.html:235 templates/base.html:320 templates/base.html:421
 msgid "Our Services & Pricing"
 msgstr "Наши услуги и стоимость"
 
-#: templates/base.html:234 templates/base.html:319 templates/base.html:415
+#: templates/base.html:236 templates/base.html:321 templates/base.html:422
 #: templates/core/about.html:4
 msgid "About us"
 msgstr "О нас"
 
-#: templates/base.html:251 templates/base.html:372
+#: templates/base.html:253 templates/base.html:379
 msgid "Logout"
 msgstr "Выйти"
 
-#: templates/base.html:324 templates/core/legal/terms.html:15
+#: templates/base.html:326 templates/core/legal/terms.html:15
 msgid "Contact"
 msgstr "Контактные данные"
 
-#: templates/base.html:344
-msgid "Language"
-msgstr "Язык"
-
-#: templates/base.html:363
+#: templates/base.html:370
 msgid "Account"
 msgstr "Аккаунт"
 
-#: templates/base.html:416 templates/base.html:448
+#: templates/base.html:423 templates/base.html:455
 #: templates/core/legal/privacy_policy.html:4
 #: templates/core/legal/privacy_policy.html:9
 msgid "Privacy Policy"
 msgstr "Политика Конфиденциальности"
 
-#: templates/base.html:417
+#: templates/base.html:424
 msgid "Terms"
 msgstr "Условия"
 
-#: templates/base.html:447
+#: templates/base.html:454
 msgid "We use cookies to ensure the proper functioning of our website."
-msgstr "Мы используем файлы cookie для обеспечения надлежащего функционирования нашего веб-сайта."
+msgstr ""
+"Мы используем файлы cookie для обеспечения надлежащего функционирования "
+"нашего веб-сайта."
 
-#: templates/base.html:451
+#: templates/base.html:458
 msgid "Accept"
 msgstr "Принять"
 
-#: templates/base.html:452
+#: templates/base.html:459
 msgid "Decline"
 msgstr "Отклонить"
 
-#: templates/base.html:463 templates/core/index.html:408
+#: templates/base.html:470 templates/core/index.html:422
 msgid "Close"
 msgstr "Закрыть"
 
-#: templates/base.html:470
+#: templates/base.html:477
 msgid "Zostaw swoje dane"
 msgstr "Оставьте свои данные"
 
-#: templates/base.html:471
+#: templates/base.html:478
 msgid "Skontaktujemy się z Tobą w ciągu 15 minut"
 msgstr "Мы свяжемся с вами в течение 15 минут"
 
-#: templates/base.html:486
+#: templates/base.html:493
 msgid "Twój numer telefonu"
 msgstr "Ваш номер телефона"
 
-#: templates/base.html:497
+#: templates/base.html:504
 msgid "Twoje imię"
 msgstr "Ваше имя"
 
-#: templates/base.html:508
+#: templates/base.html:515
 msgid "Twój email"
 msgstr "Ваш email"
 
-#: templates/base.html:518
+#: templates/base.html:525
 msgid "Wiadomość (opcjonalnie)"
 msgstr "Сообщение (необязательно)"
 
-#: templates/base.html:525
+#: templates/base.html:532
 msgid "Wyrażam zgodę na przetwarzanie moich danych osobowych."
 msgstr "Я даю согласие на обработку моих персональных данных."
 
-#: templates/base.html:526
+#: templates/base.html:533
 msgid "Polityka Prywatności"
 msgstr "Политика конфиденциальности"
 
-#: templates/base.html:531
+#: templates/base.html:538
 msgid "WYŚLIJ ZGŁOSZENIE"
 msgstr "ОТПРАВИТЬ ЗАЯВКУ"
 
-#: templates/base.html:537
+#: templates/base.html:544
 #, python-format
 msgid "-25%% dla nowych klientów!"
 msgstr "-25%% для новых клиентов!"
 
-#: templates/base.html:548
+#: templates/base.html:555
 msgid "Dziękujemy!"
 msgstr "Спасибо!"
 
-#: templates/base.html:549
+#: templates/base.html:556
 msgid "Skontaktujemy się z Tobą wkrótce."
 msgstr "Мы свяжемся с вами в кратчайшие сроки."
 
-#: templates/base.html:551
+#: templates/base.html:558
 msgid "Oblicz cenę teraz"
 msgstr "Рассчитать цену сейчас"
 
-#: templates/base.html:558
+#: templates/base.html:562
+msgid "Otrzymaj odpowiedź na Telegramie"
+msgstr "Получите ответ в Telegram"
+
+#: templates/base.html:569
 msgid "Lub zadzwoń:"
 msgstr "Или позвоните по телефону:"
 
-#: templates/base.html:702
+#: templates/base.html:684
 msgid "Proszę wypełnić wszystkie wymagane pola."
 msgstr "Пожалуйста, заполните все обязательные поля."
 
-#: templates/base.html:710
+#: templates/base.html:692
 msgid "Proszę podać prawidłowy adres email."
 msgstr "Введите правильный адрес электронной почты."
 
-#: templates/base.html:745 templates/base.html:750
+#: templates/base.html:734 templates/base.html:739
 msgid "Wystąpił błąd. Spróbuj ponownie."
 msgstr "Произошла ошибка. Повторите попытку."
 
 #: templates/core/about.html:5
-msgid "Gold Clean is a team of professional cleaners in Warsaw. We use eco-friendly products and vetted staff to ensure the cleanliness of your home."
-msgstr "Gold Clean-это команда профессиональных клинеров в Варшаве. Мы используем эко-дружелюбные средства и опытных сотрудников чтобы обеспечить чистоту вашего дома."
+msgid ""
+"Gold Clean is a team of professional cleaners in Warsaw. We use eco-friendly "
+"products and vetted staff to ensure the cleanliness of your home."
+msgstr ""
+"Gold Clean-это команда профессиональных клинеров в Варшаве. Мы используем "
+"эко-дружелюбные средства и опытных сотрудников чтобы обеспечить чистоту "
+"вашего дома."
 
-#: templates/core/about.html:11
+#: templates/core/about.html:12
 msgid "Our values and approach"
 msgstr "Наши ценности и подход"
 
-#: templates/core/about.html:12
-msgid "We understand that in today's fast-paced world, every minute counts. We have an individual approach to the cleanliness of your space."
-msgstr "Мы понимаем, что в современном быстром мире каждая минута на счету. У нас индивидуальный подход к чистоте вашего пространства."
+#: templates/core/about.html:13
+msgid ""
+"We understand that in today's fast-paced world, every minute counts. We have "
+"an individual approach to the cleanliness of your space."
+msgstr ""
+"Мы понимаем, что в современном быстром мире каждая минута на счету. У нас "
+"индивидуальный подход к чистоте вашего пространства."
 
-#: templates/core/about.html:20
+#: templates/core/about.html:21
 msgid "Personal Approach"
 msgstr "Индивидуальный подход"
 
-#: templates/core/about.html:21
-msgid "We know that every home and office is unique, just like the people who live and work in them. Before we start cleaning, we carefully listen to your wishes and habits. Our goal is to create a space where you will feel most comfortable."
-msgstr "Мы знаем, что каждый дом и офис уникальны, как и люди, которые в них живут и работают. Прежде чем приступить к уборке, мы внимательно выслушиваем ваши пожелания и привычки. Наша цель — создать пространство, в котором вы будете чувствовать себя наиболее комфортно."
+#: templates/core/about.html:22
+msgid ""
+"We know that every home and office is unique, just like the people who live "
+"and work in them. Before we start cleaning, we carefully listen to your "
+"wishes and habits. Our goal is to create a space where you will feel most "
+"comfortable."
+msgstr ""
+"Мы знаем, что каждый дом и офис уникальны, как и люди, которые в них живут и "
+"работают. Прежде чем приступить к уборке, мы внимательно выслушиваем ваши "
+"пожелания и привычки. Наша цель — создать пространство, в котором вы будете "
+"чувствовать себя наиболее комфортно."
 
-#: templates/core/about.html:28
+#: templates/core/about.html:29
 msgid "Professionalism"
 msgstr "Профессионализм"
 
-#: templates/core/about.html:29
-msgid "We work only with proven methods and safe products, paying attention to every detail. Our team consists of specialists who know how to find individual solutions for any task—from maintenance cleaning to complex general cleanups."
-msgstr "Мы работаем только с проверенными методами и безопасными средствами, уделяя внимание каждой детали. Наша команда состоит из специалистов, которые умеют находить индивидуальные решения для любой задачи — от поддерживающей уборки до сложных генеральных уборок."
+#: templates/core/about.html:30
+msgid ""
+"We work only with proven methods and safe products, paying attention to "
+"every detail. Our team consists of specialists who know how to find "
+"individual solutions for any task—from maintenance cleaning to complex "
+"general cleanups."
+msgstr ""
+"Мы работаем только с проверенными методами и безопасными средствами, уделяя "
+"внимание каждой детали. Наша команда состоит из специалистов, которые умеют "
+"находить индивидуальные решения для любой задачи — от поддерживающей уборки "
+"до сложных генеральных уборок."
 
-#: templates/core/about.html:36
+#: templates/core/about.html:37
 msgid "Time Saving"
 msgstr "Экономия времени"
 
-#: templates/core/about.html:37
-msgid "We value your schedule. The cleaning is built around your timetable—quickly, precisely, without unnecessary calls or waiting. You can be sure: on the appointed day and time, our specialists will be there and do everything as agreed."
-msgstr "Мы ценим ваше расписание. Уборка строится вокруг вашего графика — быстро, точно, без лишних звонков и ожиданий. Вы можете быть уверены: в назначенный день и время наши специалисты будут на месте и сделают все, как договорились."
+#: templates/core/about.html:38
+msgid ""
+"We value your schedule. The cleaning is built around your timetable—quickly, "
+"precisely, without unnecessary calls or waiting. You can be sure: on the "
+"appointed day and time, our specialists will be there and do everything as "
+"agreed."
+msgstr ""
+"Мы ценим ваше расписание. Уборка строится вокруг вашего графика — быстро, "
+"точно, без лишних звонков и ожиданий. Вы можете быть уверены: в назначенный "
+"день и время наши специалисты будут на месте и сделают все, как договорились."
 
-#: templates/core/about.html:44
+#: templates/core/about.html:45
 msgid "Reliability"
 msgstr "Надежность"
 
-#: templates/core/about.html:45
-msgid "We understand how important trust is when it comes to your home or office. We handle your property with care, guarantee confidentiality, and honestly fulfill our obligations."
-msgstr "Мы понимаем, насколько важно доверие, когда речь идет о вашем доме или офисе. Мы бережно относимся к вашему имуществу, гарантируем конфиденциальность и честно выполняем свои обязательства."
+#: templates/core/about.html:46
+msgid ""
+"We understand how important trust is when it comes to your home or office. "
+"We handle your property with care, guarantee confidentiality, and honestly "
+"fulfill our obligations."
+msgstr ""
+"Мы понимаем, насколько важно доверие, когда речь идет о вашем доме или "
+"офисе. Мы бережно относимся к вашему имуществу, гарантируем "
+"конфиденциальность и честно выполняем свои обязательства."
 
-#: templates/core/about.html:52
+#: templates/core/about.html:53
 msgid "Health Care"
 msgstr "Забота о здоровье"
 
-#: templates/core/about.html:53
-msgid "We use hypoallergenic and safe products so that your space is always clean, fresh, and safe for the whole family, employees, and pets. Cleanliness is not just about order; it's about health and easy breathing."
-msgstr "Мы используем гипоаллергенные и безопасные средства, чтобы ваше пространство всегда было чистым, свежим и безопасным для всей семьи, сотрудников и домашних животных. Чистота — это не просто порядок; это здоровье и легкое дыхание."
+#: templates/core/about.html:54
+msgid ""
+"We use hypoallergenic and safe products so that your space is always clean, "
+"fresh, and safe for the whole family, employees, and pets. Cleanliness is "
+"not just about order; it's about health and easy breathing."
+msgstr ""
+"Мы используем гипоаллергенные и безопасные средства, чтобы ваше пространство "
+"всегда было чистым, свежим и безопасным для всей семьи, сотрудников и "
+"домашних животных. Чистота — это не просто порядок; это здоровье и легкое "
+"дыхание."
 
-#: templates/core/about.html:59
+#: templates/core/about.html:60
 msgid "Our philosophy is simple:"
 msgstr "Наша философия проста:"
 
-#: templates/core/about.html:61
-msgid "“When it’s clean around you—thoughts are clearer, energy is greater, and there is enough time for what’s important.”"
-msgstr "«Когда вокруг чисто — мысли яснее, энергии больше, и на важное хватает времени»."
+#: templates/core/about.html:62
+msgid ""
+"“When it’s clean around you—thoughts are clearer, energy is greater, and "
+"there is enough time for what’s important.”"
+msgstr ""
+"«Когда вокруг чисто — мысли яснее, энергии больше, и на важное хватает "
+"времени»."
 
 #: templates/core/index.html:6
-msgid "Professional cleaning of apartments, houses and offices in Warsaw. We offer standard, deep, and post-renovation cleaning. Book online in 1 minute!"
-msgstr "Профессиональная уборка квартир, домов и офисов в Варшаве. Предлагаем стандартную, глубокую и послеремонтную уборку. Закажите онлайн за 1 минуту!"
+msgid ""
+"Professional cleaning of apartments, houses and offices in Warsaw. We offer "
+"standard, deep, and post-renovation cleaning. Book online in 1 minute!"
+msgstr ""
+"Профессиональная уборка квартир, домов и офисов в Варшаве. Предлагаем "
+"стандартную, глубокую и послеремонтную уборку. Закажите онлайн за 1 минуту!"
 
-#: templates/core/index.html:23
+#: templates/core/index.html:38
 msgid "Sprzątanie dla domu i biznesu w Warszawie"
 msgstr "Уборка для дома и бизнеса в Варшаве"
 
-#: templates/core/index.html:27
+#: templates/core/index.html:42
 msgid "Dlaczego warto wybrać Gold Clean?"
 msgstr "Почему стоит выбрать Gold Clean?"
 
-#: templates/core/index.html:36
+#: templates/core/index.html:51
 msgid "Doświadczony, sprawdzony personel"
 msgstr "Опытный, проверенный персонал"
 
-#: templates/core/index.html:43
+#: templates/core/index.html:58
 msgid "Ekologiczne i bezpieczne środki czystości"
 msgstr "Экологичные и безопасные чистящие средства"
 
-#: templates/core/index.html:50
+#: templates/core/index.html:65
 msgid "Przejrzyste ceny i szybkie terminy"
 msgstr "Прозрачные цены и быстрые сроки"
 
-#: templates/core/index.html:57
+#: templates/core/index.html:72
 msgid "Wszystkie ryzyka ubezpieczamy. Efekt gwarantujemy"
 msgstr "Риски застрахованы. Результат гарантирован"
 
-#: templates/core/index.html:63
+#: templates/core/index.html:78
 msgid "ZŁÓŻ ZAMÓWIENIE"
 msgstr "СДЕЛАТЬ ЗАКАЗ"
 
-#: templates/core/index.html:84
+#: templates/core/index.html:83
+#, fuzzy
+#| msgid "Calculator"
+msgid "Scroll to calculator"
+msgstr "Перейти к калькулятору"
+
+#: templates/core/index.html:99
 msgid "Calculate cleaning cost"
 msgstr "Рассчитать стоимость уборки"
 
-#: templates/core/index.html:86 templates/core/index.html:274
+#: templates/core/index.html:101 templates/core/index.html:288
 msgid "Select cleaning type"
 msgstr "Выберите тип уборки"
 
-#: templates/core/index.html:90
+#: templates/core/index.html:105
 msgid "Cleaning Frequency"
 msgstr "Частота уборки"
 
-#: templates/core/index.html:96
+#: templates/core/index.html:111
 msgid "One-time cleaning"
 msgstr "Разовая уборка"
 
-#: templates/core/index.html:103
+#: templates/core/index.html:118
 msgid "Once a month"
 msgstr "Раз в месяц"
 
-#: templates/core/index.html:109 templates/core/index.html:848
+#: templates/core/index.html:124 templates/core/index.html:862
 msgid "Every 2 weeks"
 msgstr "Каждые 2 недели"
 
-#: templates/core/index.html:115
+#: templates/core/index.html:130
 msgid "Once a week"
 msgstr "Раз в неделю"
 
-#: templates/core/index.html:122
-#: templates/registration/password_reset_complete.html:8
+#: templates/core/index.html:137
+#: templates/registration/password_reset_complete.html:9
 msgid "Log in"
 msgstr "Войти"
 
-#: templates/core/index.html:122
+#: templates/core/index.html:137
 msgid "register"
 msgstr "зарегистрируйтесь"
 
-#: templates/core/index.html:122
+#: templates/core/index.html:137
 msgid "to access subscription discounts!"
 msgstr "чтобы получить доступ к скидкам по подписке!"
 
-#: templates/core/index.html:135
+#: templates/core/index.html:150
 msgid "House icon"
 msgstr "Иконка дома"
 
-#: templates/core/index.html:138
+#: templates/core/index.html:153
 msgid "Coefficient applies for larger area"
 msgstr "Коэффициент применяется для больших площадей"
 
-#: templates/core/index.html:146 templates/orders/create_order.html:21
+#: templates/core/index.html:161 templates/orders/create_order.html:40
 msgid "Cleaning type"
 msgstr "Тип уборки"
 
-#: templates/core/index.html:149
+#: templates/core/index.html:164
 msgid "Select..."
 msgstr "Выберите..."
 
-#: templates/core/index.html:159
+#: templates/core/index.html:174
 msgid "Cleaning Parameters"
 msgstr "Параметры помещения"
 
-#: templates/core/index.html:173
+#: templates/core/index.html:188
 msgid "Area in m²"
 msgstr "Площадь в м²"
 
-#: templates/core/index.html:185
+#: templates/core/index.html:200
 msgid "Vacuum cleaner icon"
 msgstr "Пылесос"
 
-#: templates/core/index.html:187
+#: templates/core/index.html:202
 msgid "You need a vacuum cleaner on the order"
 msgstr "Вам нужен пылесос для заказа"
 
-#: templates/core/index.html:188
+#: templates/core/index.html:203
 msgid "We will bring a small vacuum cleaner"
 msgstr "Мы привезём маленький пылесос"
 
-#: templates/core/index.html:265
+#: templates/core/index.html:279
 msgid "Cost"
 msgstr "Стоимость"
 
-#: templates/core/index.html:283
+#: templates/core/index.html:297
 msgid "1 room, 1 bathroom"
 msgstr "1 комната, 1 ванная"
 
-#: templates/core/index.html:300
+#: templates/core/index.html:314
 msgid "Approximate operating time"
 msgstr "Примерное время работы"
 
-#: templates/core/index.html:326 templates/core/index.html:908
+#: templates/core/index.html:340 templates/core/index.html:922
 msgid "New Client Discount"
 msgstr "Скидка нового клиента"
 
-#: templates/core/index.html:327
+#: templates/core/index.html:341
 msgid "One-time discount for first order"
 msgstr "Одноразовая скидка на первый заказ"
 
-#: templates/core/index.html:336
+#: templates/core/index.html:350
 msgid "Subscription Discount"
 msgstr "Скидка по подписке"
 
-#: templates/core/index.html:344 templates/core/kitchen_cleaning.html:83
+#: templates/core/index.html:358 templates/core/kitchen_cleaning.html:83
 #: templates/core/pricing.html:87 templates/core/services.html:56
 msgid "Proceed to order"
 msgstr "Перейти к заказу"
 
-#: templates/core/index.html:380
+#: templates/core/index.html:394
 msgid "Show details"
 msgstr "Контактные данные"
 
-#: templates/core/index.html:386
+#: templates/core/index.html:400
 msgid "Calculator"
 msgstr "Перейти к калькулятору"
 
-#: templates/core/index.html:390 templates/core/index.html:941
+#: templates/core/index.html:404 templates/core/index.html:955
 #: templates/core/pricing.html:84 templates/core/services.html:54
 msgid "Total"
 msgstr "Общая стоимость"
 
-#: templates/core/index.html:428
+#: templates/core/index.html:442
 msgid "Our services"
 msgstr "Наши услуги"
 
-#: templates/core/index.html:449
+#: templates/core/index.html:463
 msgid "How we work"
 msgstr "Как мы работаем"
 
-#: templates/core/index.html:452
+#: templates/core/index.html:466
 msgid "1. Make a request"
 msgstr "1. Оставьте заявку"
 
-#: templates/core/index.html:453
-msgid "Fill out the form on the website or give us a call. We will clarify the details and calculate the cost."
-msgstr "Заполните форму на сайте или позвоните нам. Мы уточним детали и рассчитаем стоимость."
+#: templates/core/index.html:467
+msgid ""
+"Fill out the form on the website or give us a call. We will clarify the "
+"details and calculate the cost."
+msgstr ""
+"Заполните форму на сайте или позвоните нам. Мы уточним детали и рассчитаем "
+"стоимость."
 
-#: templates/core/index.html:456
+#: templates/core/index.html:470
 msgid "2. We arrive on time"
 msgstr "2. Мы приезжаем вовремя"
 
-#: templates/core/index.html:457
-msgid "Our cleaners will arrive at the appointed time with all the necessary equipment and supplies."
-msgstr "Наши уборщики приедут в назначенное время со всем необходимым оборудованием и средствами."
+#: templates/core/index.html:471
+msgid ""
+"Our cleaners will arrive at the appointed time with all the necessary "
+"equipment and supplies."
+msgstr ""
+"Наши уборщики приедут в назначенное время со всем необходимым оборудованием "
+"и средствами."
 
-#: templates/core/index.html:460
+#: templates/core/index.html:474
 msgid "3. Enjoy the cleanliness"
 msgstr "3. Наслаждайтесь чистотой"
 
-#: templates/core/index.html:461
-msgid "You accept the work and pay for the result. Your home shines with cleanliness!"
+#: templates/core/index.html:475
+msgid ""
+"You accept the work and pay for the result. Your home shines with "
+"cleanliness!"
 msgstr "Вы принимаете работу и платите за результат. Ваш дом сияет чистотой!"
 
-#: templates/core/index.html:468
+#: templates/core/index.html:482
 msgid "What's included in apartment cleaning"
 msgstr "Что входит в уборку квартиры"
 
-#: templates/core/index.html:489
+#: templates/core/index.html:503
 msgid "Our Work in Action"
 msgstr "Наша работа в действии"
 
-#: templates/core/index.html:490
+#: templates/core/index.html:504
 msgid "See the difference we make with your own eyes."
 msgstr "Увидьте разницу, которую мы создаем, своими глазами."
 
-#: templates/core/index.html:503 templates/core/index.html:504
-#: templates/core/index.html:506
+#: templates/core/index.html:517 templates/core/index.html:518
+#: templates/core/index.html:520
 msgid "Before"
 msgstr "До"
 
-#: templates/core/index.html:511 templates/core/index.html:512
-#: templates/core/index.html:514
+#: templates/core/index.html:525 templates/core/index.html:526
+#: templates/core/index.html:528
 msgid "After"
 msgstr "После"
 
-#: templates/core/index.html:524
+#: templates/core/index.html:538
 msgid "Previous"
 msgstr "Предыдущий"
 
-#: templates/core/index.html:528
+#: templates/core/index.html:542
 msgid "Next"
 msgstr "Следующий"
 
-#: templates/core/index.html:536
+#: templates/core/index.html:550
 msgid "What Our Clients Say"
 msgstr "Что говорят наши клиенты"
 
-#: templates/core/index.html:552
+#: templates/core/index.html:566
 msgid "Posted on"
 msgstr "Опубликовано"
 
-#: templates/core/index.html:566
+#: templates/core/index.html:580
 msgid "Leave your own review"
 msgstr "Оставить свой отзыв"
 
-#: templates/core/index.html:732
+#: templates/core/index.html:746
 msgid "Select a service and fill in the parameters"
 msgstr "Выберите нужную услугу и опции на сайте"
 
-#: templates/core/index.html:846
+#: templates/core/index.html:860
 #, fuzzy
 #| msgid "One-time cleaning"
 msgid "One-time"
 msgstr "Разовая уборка"
 
-#: templates/core/index.html:847
+#: templates/core/index.html:861
 msgid "Weekly"
 msgstr "Еженедельно"
 
-#: templates/core/index.html:849
+#: templates/core/index.html:863
 msgid "Monthly"
 msgstr "Ежемесячно"
 
-#: templates/core/index.html:863
+#: templates/core/index.html:877
 msgid "Rooms"
 msgstr "Комнаты"
 
-#: templates/core/index.html:863
+#: templates/core/index.html:877
 msgid "Bathrooms"
 msgstr "Санузлы"
 
-#: templates/core/index.html:883
+#: templates/core/index.html:897
 msgid "Vacuum cleaner"
 msgstr "Пылесос"
 
-#: templates/core/index.html:916
+#: templates/core/index.html:930
 msgid "Discount"
 msgstr "Аккаунт"
 
-#: templates/core/index.html:926
+#: templates/core/index.html:940
 msgid "Duration"
 msgstr "Продолжительность"
 
 #: templates/core/kitchen_cleaning.html:7
-msgid "Deep kitchen cleaning service. We remove grease from hoods, ovens, and cabinets. Make your kitchen shine again with Gold Clean Warsaw."
-msgstr "Услуга глубокой уборки кухни. Мы удаляем жир с вытяжек, духовок и шкафов. Верните блеск вашей кухне с Gold Clean Warsaw."
+msgid ""
+"Deep kitchen cleaning service. We remove grease from hoods, ovens, and "
+"cabinets. Make your kitchen shine again with Gold Clean Warsaw."
+msgstr ""
+"Услуга глубокой уборки кухни. Мы удаляем жир с вытяжек, духовок и шкафов. "
+"Верните блеск вашей кухне с Gold Clean Warsaw."
 
 #: templates/core/kitchen_cleaning.html:17
 msgid "Complete Kitchen Cleaning"
 msgstr "Уборка кухни"
 
 #: templates/core/kitchen_cleaning.html:18
-msgid "Choose additional services to make your kitchen perfectly clean. Base price includes all the points listed below."
-msgstr "Выберите дополнительные услуги, чтобы ваша кухня стала идеально чистой. Базовая цена включает все перечисленные ниже пункты."
+msgid ""
+"Choose additional services to make your kitchen perfectly clean. Base price "
+"includes all the points listed below."
+msgstr ""
+"Выберите дополнительные услуги, чтобы ваша кухня стала идеально чистой. "
+"Базовая цена включает все перечисленные ниже пункты."
 
 #: templates/core/kitchen_cleaning.html:20
 msgid "Beautifully cleaned kitchen"
@@ -2057,8 +2274,14 @@ msgid "Data Controller"
 msgstr "Контроллер данных"
 
 #: templates/core/legal/privacy_policy.html:14
-msgid "The controller of your personal data is ANNA SYDOROVA, NIP: 5223353123, based in Warsaw, Poland (hereinafter referred to as 'Gold Clean', 'we', 'us')."
-msgstr "Ответственным за ваши персональные данные является ANNA SYDOROVA, NIP: 5223353123, базирующаяся в Варшаве, Польша(далее именуемая как \"Gold Clean\", \"we\", \"us\")."
+msgid ""
+"The controller of your personal data is ANNA SYDOROVA, NIP: 5223353123, "
+"based in Warsaw, Poland (hereinafter referred to as 'Gold Clean', 'we', "
+"'us')."
+msgstr ""
+"Ответственным за ваши персональные данные является ANNA SYDOROVA, NIP: "
+"5223353123, базирующаяся в Варшаве, Польша(далее именуемая как \"Gold "
+"Clean\", \"we\", \"us\")."
 
 #: templates/core/legal/privacy_policy.html:15
 msgid "Contact email"
@@ -2109,8 +2332,12 @@ msgid "Contact regarding your order (Article 6(1)(b) GDPR)"
 msgstr "Контакт в отношении вашего заказа (статья 6(1)(b) GDPR)"
 
 #: templates/core/legal/privacy_policy.html:41
-msgid "Compliance with legal obligations, e.g., tax documentation (Article 6(1)(c) GDPR)"
-msgstr "Соблюдение юридических обязательств, например, налоговая документация (статья 6(1)(c) GDPR)"
+msgid ""
+"Compliance with legal obligations, e.g., tax documentation (Article 6(1)(c) "
+"GDPR)"
+msgstr ""
+"Соблюдение юридических обязательств, например, налоговая документация "
+"(статья 6(1)(c) GDPR)"
 
 #: templates/core/legal/privacy_policy.html:42
 msgid "Legitimate interests, e.g., handling complaints (Article 6(1)(f) GDPR)"
@@ -2125,12 +2352,18 @@ msgid "We store your personal data:"
 msgstr "Мы сохраняем ваши персональные данные:"
 
 #: templates/core/legal/privacy_policy.html:50
-msgid "Order data: for the duration of the contract and 5 years thereafter (tax requirements)"
-msgstr "Данные по заказам: на срок действия контракта и 5 лет после этого (налоговые требования)"
+msgid ""
+"Order data: for the duration of the contract and 5 years thereafter (tax "
+"requirements)"
+msgstr ""
+"Данные по заказам: на срок действия контракта и 5 лет после этого (налоговые "
+"требования)"
 
 #: templates/core/legal/privacy_policy.html:51
 msgid "Contact data: until you withdraw your consent or request deletion"
-msgstr "Контактные данные: до тех пор, пока вы не отзовете свое согласие или не запросите удаление"
+msgstr ""
+"Контактные данные: до тех пор, пока вы не отзовете свое согласие или не "
+"запросите удаление"
 
 #: templates/core/legal/privacy_policy.html:56
 msgid "Your Rights"
@@ -2181,8 +2414,12 @@ msgid "Our website uses cookies for:"
 msgstr "Наш веб-сайт использует cookie для:"
 
 #: templates/core/legal/privacy_policy.html:74
-msgid "Essential cookies: necessary for the website to function (session, CSRF protection, language preferences)"
-msgstr "Основные файлы cookie: необходимые для функционирования веб-сайта (сеанс, защита CSRF, языковые предпочтения)"
+msgid ""
+"Essential cookies: necessary for the website to function (session, CSRF "
+"protection, language preferences)"
+msgstr ""
+"Основные файлы cookie: необходимые для функционирования веб-сайта (сеанс, "
+"защита CSRF, языковые предпочтения)"
 
 #: templates/core/legal/privacy_policy.html:76
 msgid "We do not use marketing or analytics cookies."
@@ -2197,8 +2434,12 @@ msgid "Data Security"
 msgstr "Защита данных"
 
 #: templates/core/legal/privacy_policy.html:82
-msgid "We implement appropriate technical and organizational measures to protect your personal data, including:"
-msgstr "Мы применяем соответствующие технические и организационные меры для защиты Ваших персональных данных, включая:"
+msgid ""
+"We implement appropriate technical and organizational measures to protect "
+"your personal data, including:"
+msgstr ""
+"Мы применяем соответствующие технические и организационные меры для защиты "
+"Ваших персональных данных, включая:"
 
 #: templates/core/legal/privacy_policy.html:84
 msgid "SSL/TLS encryption"
@@ -2217,8 +2458,12 @@ msgid "Changes to This Policy"
 msgstr "Изменения к данной политике"
 
 #: templates/core/legal/privacy_policy.html:92
-msgid "We reserve the right to update this Privacy Policy. Changes will be posted on this page with an updated date."
-msgstr "Мы оставляем за собой право обновлять эту Политику конфиденциальности. Изменения будут опубликованы на этой странице с обновленной датой."
+msgid ""
+"We reserve the right to update this Privacy Policy. Changes will be posted "
+"on this page with an updated date."
+msgstr ""
+"Мы оставляем за собой право обновлять эту Политику конфиденциальности. "
+"Изменения будут опубликованы на этой странице с обновленной датой."
 
 #: templates/core/legal/terms.html:4 templates/core/legal/terms.html:9
 msgid "Terms and Conditions"
@@ -2233,8 +2478,14 @@ msgid "General Provisions"
 msgstr "Общие положения"
 
 #: templates/core/legal/terms.html:14
-msgid "These Terms and Conditions define the rules for using the services offered by ANNA SYDOROVA, operating under the trade name Gold Clean, NIP: 5223353123, based in Warsaw, Poland."
-msgstr "Настоящие Условия определяют правила использования услуг, предлагаемых компанией ANNA SYDOROVA, действующей под торговой маркой Gold Clean, NIP: 5223353123, базирующейся в Варшаве, Польша."
+msgid ""
+"These Terms and Conditions define the rules for using the services offered "
+"by ANNA SYDOROVA, operating under the trade name Gold Clean, NIP: "
+"5223353123, based in Warsaw, Poland."
+msgstr ""
+"Настоящие Условия определяют правила использования услуг, предлагаемых "
+"компанией ANNA SYDOROVA, действующей под торговой маркой Gold Clean, NIP: "
+"5223353123, базирующейся в Варшаве, Польша."
 
 #: templates/core/legal/terms.html:19
 msgid "Definitions"
@@ -2325,12 +2576,14 @@ msgid "All prices on the website are in Polish Zloty (PLN) and include VAT"
 msgstr "Все цены на сайте указаны в польских злотых (PLN) и включают НДС"
 
 #: templates/core/legal/terms.html:57
-msgid "The final price is calculated based on the selected services and options"
+msgid ""
+"The final price is calculated based on the selected services and options"
 msgstr "Окончательная цена рассчитывается на основе выбранных услуг и опций"
 
 #: templates/core/legal/terms.html:58
 msgid "Payment is made after the service is completed, unless otherwise agreed"
-msgstr "Оплата производится после завершения обслуживания, если не согласовано иное"
+msgstr ""
+"Оплата производится после завершения обслуживания, если не согласовано иное"
 
 #: templates/core/legal/terms.html:59
 msgid "We accept cash and bank transfers"
@@ -2341,13 +2594,20 @@ msgid "Cancellation Policy"
 msgstr "Плата за отмену (zł)"
 
 #: templates/core/legal/terms.html:66
-msgid "Cancellation more than 24 hours before the scheduled service: free of charge"
-msgstr "Поскольку вы отменяете заказ менее чем за 24 часа до назначенного времени, будет взиматься плата за отмену в размере"
+msgid ""
+"Cancellation more than 24 hours before the scheduled service: free of charge"
+msgstr ""
+"Поскольку вы отменяете заказ менее чем за 24 часа до назначенного времени, "
+"будет взиматься плата за отмену в размере"
 
 #: templates/core/legal/terms.html:67
 #, python-format
-msgid "Cancellation less than 24 hours before the scheduled service: a fee of %(fee)s PLN may apply"
-msgstr "Поскольку вы отменяете заказ менее чем за 24 часа до назначенного времени, будет взиматься плата за отмену в размере %(fee)s"
+msgid ""
+"Cancellation less than 24 hours before the scheduled service: a fee of "
+"%(fee)s PLN may apply"
+msgstr ""
+"Поскольку вы отменяете заказ менее чем за 24 часа до назначенного времени, "
+"будет взиматься плата за отмену в размере %(fee)s"
 
 #: templates/core/legal/terms.html:68
 msgid "To cancel, contact us by phone or email"
@@ -2407,7 +2667,9 @@ msgstr "Завершено"
 
 #: templates/core/legal/terms.html:97
 msgid "Complaints should be submitted within 24 hours of service completion"
-msgstr "Жалобы должны быть представлены в течение 24 часов после завершения обслуживания"
+msgstr ""
+"Жалобы должны быть представлены в течение 24 часов после завершения "
+"обслуживания"
 
 #: templates/core/legal/terms.html:98
 msgid "Contact us at goldclean2026@gmail.com or by phone"
@@ -2426,8 +2688,12 @@ msgid "Liability"
 msgstr "Надежность"
 
 #: templates/core/legal/terms.html:107
-msgid "Gold Clean is not liable for damage caused by the Client's failure to secure fragile items"
-msgstr "Gold Clean не несет ответственности за ущерб, вызванный неспособностью клиента закрепить хрупкие предметы"
+msgid ""
+"Gold Clean is not liable for damage caused by the Client's failure to secure "
+"fragile items"
+msgstr ""
+"Gold Clean не несет ответственности за ущерб, вызванный неспособностью "
+"клиента закрепить хрупкие предметы"
 
 #: templates/core/legal/terms.html:108
 msgid "We are insured against civil liability (OC)"
@@ -2450,20 +2716,32 @@ msgid "Any disputes will be resolved by the competent court in Warsaw"
 msgstr "Любые споры будут разрешены компетентным судом в Варшаве"
 
 #: templates/core/legal/terms.html:118
-msgid "We reserve the right to amend these Terms; changes will be published on the website"
-msgstr "Мы оставляем за собой право вносить поправки в настоящие Условия; изменения будут опубликованы на веб-сайте"
+msgid ""
+"We reserve the right to amend these Terms; changes will be published on the "
+"website"
+msgstr ""
+"Мы оставляем за собой право вносить поправки в настоящие Условия; изменения "
+"будут опубликованы на веб-сайте"
 
 #: templates/core/pricing.html:5 templates/core/pricing.html:14
 msgid "Pricing"
 msgstr "Цены"
 
 #: templates/core/pricing.html:6
-msgid "Transparent cleaning prices in Warsaw. No hidden fees. Check our calculator for regular cleaning, window washing, and dry cleaning costs."
-msgstr "Прозрачные цены на уборку в Варшаве. Без скрытых платежей. Проверьте наш калькулятор стоимости регулярной уборки, мытья окон и химчистки."
+msgid ""
+"Transparent cleaning prices in Warsaw. No hidden fees. Check our calculator "
+"for regular cleaning, window washing, and dry cleaning costs."
+msgstr ""
+"Прозрачные цены на уборку в Варшаве. Без скрытых платежей. Проверьте наш "
+"калькулятор стоимости регулярной уборки, мытья окон и химчистки."
 
 #: templates/core/pricing.html:15
-msgid "Choose the perfect cleaning plan for your home. All prices are starting points and can be customized with additional services."
-msgstr "Выберите идеальный план уборки для вашего дома. Все цены являются начальными и могут быть изменены с помощью дополнительных услуг."
+msgid ""
+"Choose the perfect cleaning plan for your home. All prices are starting "
+"points and can be customized with additional services."
+msgstr ""
+"Выберите идеальный план уборки для вашего дома. Все цены являются начальными "
+"и могут быть изменены с помощью дополнительных услуг."
 
 #: templates/core/pricing.html:18 templates/core/services.html:18
 msgid "Main Services"
@@ -2482,20 +2760,32 @@ msgid "Our Services"
 msgstr "Наши услуги"
 
 #: templates/core/services.html:6
-msgid "Comprehensive cleaning services: regular maintenance, deep cleaning, moving in/out cleaning, and dry cleaning of furniture. High quality guaranteed."
-msgstr "Комплексные услуги по уборке: регулярное обслуживание, глубокая очистка, переезд в / из очистки и химчистки мебели. Высокое качество гарантировано."
+msgid ""
+"Comprehensive cleaning services: regular maintenance, deep cleaning, moving "
+"in/out cleaning, and dry cleaning of furniture. High quality guaranteed."
+msgstr ""
+"Комплексные услуги по уборке: регулярное обслуживание, глубокая очистка, "
+"переезд в / из очистки и химчистки мебели. Высокое качество гарантировано."
 
 #: templates/core/services.html:16
-msgid "We offer a wide range of cleaning services to make your home shine. Below you can find our main packages and additional options."
-msgstr "Мы предлагаем широкий спектр услуг по уборке, чтобы ваш дом сиял. Ниже вы можете найти наши основные пакеты и дополнительные опции."
+msgid ""
+"We offer a wide range of cleaning services to make your home shine. Below "
+"you can find our main packages and additional options."
+msgstr ""
+"Мы предлагаем широкий спектр услуг по уборке, чтобы ваш дом сиял. Ниже вы "
+"можете найти наши основные пакеты и дополнительные опции."
 
 #: templates/core/services.html:18
 msgid "select one"
 msgstr "Выберите дату"
 
 #: templates/core/services.html:28
-msgid "A comprehensive package designed for this type of cleaning. We pay attention to every detail."
-msgstr "Комплексный пакет, разработанный для этого типа уборки. Мы уделяем внимание каждой детали."
+msgid ""
+"A comprehensive package designed for this type of cleaning. We pay attention "
+"to every detail."
+msgstr ""
+"Комплексный пакет, разработанный для этого типа уборки. Мы уделяем внимание "
+"каждой детали."
 
 #: templates/core/services.html:31
 msgid "from"
@@ -2503,15 +2793,24 @@ msgstr "от"
 
 #: templates/core/services.html:40
 msgid "You can add any of these options to your main cleaning package."
-msgstr "Вы можете добавить любую из этих опций к вашему основному пакету уборки."
+msgstr ""
+"Вы можете добавить любую из этих опций к вашему основному пакету уборки."
 
 #: templates/core/windows.html:8
-msgid "Professional window cleaning in Warsaw. Streak-free guarantee. We wash windows, frames, and sills in apartments and private houses."
-msgstr "Профессиональная мойка окон в Варшаве. Гарантия отсутствия разводов. Мы моем окна, рамы и подоконники в квартирах и частных домах"
+msgid ""
+"Professional window cleaning in Warsaw. Streak-free guarantee. We wash "
+"windows, frames, and sills in apartments and private houses."
+msgstr ""
+"Профессиональная мойка окон в Варшаве. Гарантия отсутствия разводов. Мы моем "
+"окна, рамы и подоконники в квартирах и частных домах"
 
 #: templates/core/windows.html:22
-msgid "Choose the number of windows you want to clean. We wash from both sides. The minimum order is 5 windows."
-msgstr "Выберите количество окон, которые вы хотите помыть. Мы моем с обеих сторон. Минимальный заказ — 5 окон."
+msgid ""
+"Choose the number of windows you want to clean. We wash from both sides. The "
+"minimum order is 5 windows."
+msgstr ""
+"Выберите количество окон, которые вы хотите помыть. Мы моем с обеих сторон. "
+"Минимальный заказ — 5 окон."
 
 #: templates/core/windows.html:26
 msgid "Choose the number of windows"
@@ -2526,8 +2825,12 @@ msgid "How do we count the number of windows?"
 msgstr "Как мы считаем количество окон?"
 
 #: templates/core/windows.html:48
-msgid "We count the windows by leaves. They may vary in size, the main thing is their number."
-msgstr "Мы считаем окна по створкам. Они могут различаться по размеру, главное — их количество."
+msgid ""
+"We count the windows by leaves. They may vary in size, the main thing is "
+"their number."
+msgstr ""
+"Мы считаем окна по створкам. Они могут различаться по размеру, главное — их "
+"количество."
 
 #: templates/core/windows.html:52
 msgid "This is a double-leaf window - it counts as one window."
@@ -2546,12 +2849,18 @@ msgid "Balcony door and window - it's 2 windows."
 msgstr "Балконная дверь и окно — это 2 окна."
 
 #: templates/core/windows.html:71
-msgid "One section to the floor counts as one window. There are 5 windows in the picture."
+msgid ""
+"One section to the floor counts as one window. There are 5 windows in the "
+"picture."
 msgstr "Одна секция до пола считается как одно окно. На картинке 5 окон."
 
 #: templates/core/windows.html:75
-msgid "If the windows are not to the floor, they are counted by leafs. In the picture there are 2 windows (4 leafs)."
-msgstr "Если окна не доходят до пола, они считаются по створкам. На картинке 2 окна (4 створки)."
+msgid ""
+"If the windows are not to the floor, they are counted by leafs. In the "
+"picture there are 2 windows (4 leafs)."
+msgstr ""
+"Если окна не доходят до пола, они считаются по створкам. На картинке 2 окна "
+"(4 створки)."
 
 #: templates/core/windows.html:79
 msgid "If you get 9.5 windows in your order, round down to 9."
@@ -2573,54 +2882,58 @@ msgstr "К оплате"
 msgid "Order cleaning"
 msgstr "Заказать уборку"
 
-#: templates/orders/create_order.html:4 templates/orders/create_order.html:9
+#: templates/orders/create_order.html:4 templates/orders/create_order.html:28
 msgid "Order placement"
 msgstr "Оформление заказа"
 
-#: templates/orders/create_order.html:10
-msgid "Please fill in the fields below to finalize your order. Check your order details on the right."
-msgstr "Пожалуйста, заполните поля ниже, чтобы завершить оформление заказа. Проверьте детали вашего заказа справа."
+#: templates/orders/create_order.html:29
+msgid ""
+"Please fill in the fields below to finalize your order. Check your order "
+"details on the right."
+msgstr ""
+"Пожалуйста, заполните поля ниже, чтобы завершить оформление заказа. "
+"Проверьте детали вашего заказа справа."
 
-#: templates/orders/create_order.html:16
+#: templates/orders/create_order.html:35
 msgid "Your order"
 msgstr "Ваш заказ"
 
-#: templates/orders/create_order.html:25
+#: templates/orders/create_order.html:44
 msgid "Rooms / Bathrooms"
 msgstr "Комнаты / Ванные"
 
-#: templates/orders/create_order.html:30
+#: templates/orders/create_order.html:49
 msgid "Travel costs"
 msgstr "Стоимость выезда"
 
-#: templates/orders/create_order.html:36
+#: templates/orders/create_order.html:55
 msgid "Outstanding penalty"
 msgstr "Неуплаченный штраф"
 
-#: templates/orders/create_order.html:43
+#: templates/orders/create_order.html:62
 msgid "Total cost"
 msgstr "Итоговая стоимость"
 
-#: templates/orders/create_order.html:53
+#: templates/orders/create_order.html:72
 msgid "Contact details"
 msgstr "Контактные данные"
 
-#: templates/orders/create_order.html:80
+#: templates/orders/create_order.html:99
 msgid "Cleaning address"
 msgstr "Адрес уборки"
 
-#: templates/orders/create_order.html:125
-#: templates/orders/create_order.html:132
-#: templates/orders/create_order.html:139
-#: templates/orders/create_order.html:146
+#: templates/orders/create_order.html:144
+#: templates/orders/create_order.html:151
+#: templates/orders/create_order.html:158
+#: templates/orders/create_order.html:165
 msgid "Optional"
 msgstr "Необязательно"
 
-#: templates/orders/create_order.html:156
+#: templates/orders/create_order.html:175
 msgid "Date and additional info"
 msgstr "Дата и дополнительная информация"
 
-#: templates/orders/create_order.html:218
+#: templates/orders/create_order.html:237
 msgid "Confirm and order"
 msgstr "Подтвердить и заказать"
 
@@ -2628,73 +2941,123 @@ msgstr "Подтвердить и заказать"
 msgid "Order accepted"
 msgstr "Заказ принят"
 
-#: templates/orders/order_success.html:9
+#: templates/orders/order_success.html:21
 msgid "Thank you!"
 msgstr "Спасибо!"
 
-#: templates/orders/order_success.html:10
+#: templates/orders/order_success.html:22
 msgid "Your order has been successfully accepted."
 msgstr "Ваш заказ был успешно принят."
 
-#: templates/orders/order_success.html:11
+#: templates/orders/order_success.html:23
+#: templates/orders/payment_success.html:11
 msgid "Our manager will contact you shortly to confirm the details."
-msgstr "Наш менеджер свяжется с вами в ближайшее время для подтверждения деталей."
+msgstr ""
+"Наш менеджер свяжется с вами в ближайшее время для подтверждения деталей."
+
+#: templates/orders/payment_cancel.html:4
+#: templates/orders/payment_cancel.html:9
+#, fuzzy
+#| msgid "Payment method"
+msgid "Payment cancelled"
+msgstr "Способ оплаты"
+
+#: templates/orders/payment_cancel.html:10
+msgid "The payment was not completed. You can try again from your order page."
+msgstr ""
+
+#: templates/orders/payment_success.html:4
+#: templates/orders/payment_success.html:9
+#, fuzzy
+#| msgid "Payment Status"
+msgid "Payment successful"
+msgstr "Способ оплаты"
+
+#: templates/orders/payment_success.html:10
+msgid "Thank you! Your payment has been received."
+msgstr ""
 
 #: templates/registration/password_reset_complete.html:3
-#: templates/registration/password_reset_complete.html:6
+#: templates/registration/password_reset_complete.html:7
 msgid "Password reset complete"
 msgstr "Сброс пароля завершен"
 
-#: templates/registration/password_reset_complete.html:7
+#: templates/registration/password_reset_complete.html:8
 msgid "Your password has been set. You may go ahead and log in now."
 msgstr "Ваш пароль установлен. Теперь вы можете войти."
 
 #: templates/registration/password_reset_confirm.html:3
-#: templates/registration/password_reset_confirm.html:8
+#: templates/registration/password_reset_confirm.html:9
 msgid "Enter new password"
 msgstr "Введите новый пароль"
 
-#: templates/registration/password_reset_confirm.html:10
-msgid "Please enter your new password twice so we can verify you typed it in correctly."
-msgstr "Пожалуйста, введите ваш новый пароль дважды, чтобы мы могли убедиться, что вы ввели его правильно."
+#: templates/registration/password_reset_confirm.html:11
+msgid ""
+"Please enter your new password twice so we can verify you typed it in "
+"correctly."
+msgstr ""
+"Пожалуйста, введите ваш новый пароль дважды, чтобы мы могли убедиться, что "
+"вы ввели его правильно."
 
-#: templates/registration/password_reset_confirm.html:15
+#: templates/registration/password_reset_confirm.html:16
 msgid "Change my password"
 msgstr "Изменить мой пароль"
 
-#: templates/registration/password_reset_confirm.html:20
-msgid "The password reset link was invalid, possibly because it has already been used. Please request a new password reset."
-msgstr "Ссылка для сброса пароля была недействительной, возможно, потому что она уже была использована. Пожалуйста, запросите новый сброс пароля."
+#: templates/registration/password_reset_confirm.html:21
+msgid ""
+"The password reset link was invalid, possibly because it has already been "
+"used. Please request a new password reset."
+msgstr ""
+"Ссылка для сброса пароля была недействительной, возможно, потому что она уже "
+"была использована. Пожалуйста, запросите новый сброс пароля."
 
 #: templates/registration/password_reset_done.html:3
-#: templates/registration/password_reset_done.html:6
+#: templates/registration/password_reset_done.html:7
 msgid "Instructions Sent"
 msgstr "Инструкции отправлены"
 
-#: templates/registration/password_reset_done.html:7
-msgid "We've emailed you instructions for setting your password, if an account exists with the email you entered. You should receive them shortly."
-msgstr "Мы отправили вам по электронной почте инструкции по установке вашего пароля, если существует учетная запись с введенным вами адресом электронной почты. Вы должны получить их в ближайшее время."
-
 #: templates/registration/password_reset_done.html:8
-msgid "If you don't receive an email, please make sure you've entered the address you registered with, and check your spam folder."
-msgstr "Если вы не получили письмо, пожалуйста, убедитесь, что вы ввели адрес, с которым вы зарегистрировались, и проверьте папку со спамом."
+msgid ""
+"We've emailed you instructions for setting your password, if an account "
+"exists with the email you entered. You should receive them shortly."
+msgstr ""
+"Мы отправили вам по электронной почте инструкции по установке вашего пароля, "
+"если существует учетная запись с введенным вами адресом электронной почты. "
+"Вы должны получить их в ближайшее время."
+
+#: templates/registration/password_reset_done.html:9
+msgid ""
+"If you don't receive an email, please make sure you've entered the address "
+"you registered with, and check your spam folder."
+msgstr ""
+"Если вы не получили письмо, пожалуйста, убедитесь, что вы ввели адрес, с "
+"которым вы зарегистрировались, и проверьте папку со спамом."
 
 #: templates/registration/password_reset_form.html:3
-#: templates/registration/password_reset_form.html:8
+#: templates/registration/password_reset_form.html:9
 msgid "Reset Password"
 msgstr "Сбросить пароль"
 
-#: templates/registration/password_reset_form.html:9
-msgid "Enter your email address below, and we'll email instructions for setting a new one."
-msgstr "Введите ваш адрес электронной почты ниже, и мы вышлем инструкции по установке нового пароля."
+#: templates/registration/password_reset_form.html:10
+msgid ""
+"Enter your email address below, and we'll email instructions for setting a "
+"new one."
+msgstr ""
+"Введите ваш адрес электронной почты ниже, и мы вышлем инструкции по "
+"установке нового пароля."
 
-#: templates/registration/password_reset_form.html:14
+#: templates/registration/password_reset_form.html:15
 msgid "Send Instructions"
 msgstr "Отправить инструкции"
 
+#~ msgid "Your contact details:"
+#~ msgstr "Контактные данные"
+
 #, fuzzy, python-format
-#~| msgid "As a new client, you are entitled to a 25%% discount on your first order!"
-#~ msgid "As a new client, you are entitled to a 25% discount on your first order!"
+#~| msgid ""
+#~| "As a new client, you are entitled to a 25%% discount on your first order!"
+#~ msgid ""
+#~ "As a new client, you are entitled to a 25% discount on your first order!"
 #~ msgstr "Как новый клиент, вы имеете право на скидку 25%% на первый заказ!"
 
 #~ msgid "Accounts Management"
@@ -2736,14 +3099,19 @@ msgstr "Отправить инструкции"
 #~ msgid "Enter a valid integer."
 #~ msgstr "Введите целое число."
 
-#~ msgid "Enter a valid email address."
-#~ msgstr "Введите правильный адрес электронной почты."
+#~ msgid ""
+#~ "Enter a valid “slug” consisting of letters, numbers, underscores or "
+#~ "hyphens."
+#~ msgstr ""
+#~ "Введите правильный «slug», состоящий из букв, цифр, подчеркиваний или "
+#~ "дефисов."
 
-#~ msgid "Enter a valid “slug” consisting of letters, numbers, underscores or hyphens."
-#~ msgstr "Введите правильный «slug», состоящий из букв, цифр, подчеркиваний или дефисов."
-
-#~ msgid "Enter a valid “slug” consisting of Unicode letters, numbers, underscores, or hyphens."
-#~ msgstr "Введите правильный «slug», состоящий из букв Unicode, цифр, подчеркиваний или дефисов."
+#~ msgid ""
+#~ "Enter a valid “slug” consisting of Unicode letters, numbers, underscores, "
+#~ "or hyphens."
+#~ msgstr ""
+#~ "Введите правильный «slug», состоящий из букв Unicode, цифр, подчеркиваний "
+#~ "или дефисов."
 
 #~ msgid "Enter a valid IPv4 address."
 #~ msgstr "Введите правильный адрес электронной почты."
@@ -2759,7 +3127,8 @@ msgstr "Отправить инструкции"
 
 #, python-format
 #~ msgid "Ensure this value is %(limit_value)s (it is %(show_value)s)."
-#~ msgstr "Убедитесь, что это значение равно %(limit_value)s (сейчас %(show_value)s)."
+#~ msgstr ""
+#~ "Убедитесь, что это значение равно %(limit_value)s (сейчас %(show_value)s)."
 
 #, python-format
 #~ msgid "Ensure this value is less than or equal to %(limit_value)s."
@@ -2774,18 +3143,38 @@ msgstr "Отправить инструкции"
 #~ msgstr "Убедитесь, что это значение кратно размеру шага %(limit_value)s."
 
 #, python-format
-#~ msgid "Ensure this value has at least %(limit_value)d character (it has %(show_value)d)."
-#~ msgid_plural "Ensure this value has at least %(limit_value)d characters (it has %(show_value)d)."
-#~ msgstr[0] "Убедитесь, что это значение содержит как минимум %(limit_value)d символ (сейчас %(show_value)d)."
-#~ msgstr[1] "Убедитесь, что это значение содержит как минимум %(limit_value)d символа (сейчас %(show_value)d)."
-#~ msgstr[2] "Убедитесь, что это значение содержит как минимум %(limit_value)d символов (сейчас %(show_value)d)."
+#~ msgid ""
+#~ "Ensure this value has at least %(limit_value)d character (it has "
+#~ "%(show_value)d)."
+#~ msgid_plural ""
+#~ "Ensure this value has at least %(limit_value)d characters (it has "
+#~ "%(show_value)d)."
+#~ msgstr[0] ""
+#~ "Убедитесь, что это значение содержит как минимум %(limit_value)d символ "
+#~ "(сейчас %(show_value)d)."
+#~ msgstr[1] ""
+#~ "Убедитесь, что это значение содержит как минимум %(limit_value)d символа "
+#~ "(сейчас %(show_value)d)."
+#~ msgstr[2] ""
+#~ "Убедитесь, что это значение содержит как минимум %(limit_value)d символов "
+#~ "(сейчас %(show_value)d)."
 
 #, python-format
-#~ msgid "Ensure this value has at most %(limit_value)d character (it has %(show_value)d)."
-#~ msgid_plural "Ensure this value has at most %(limit_value)d characters (it has %(show_value)d)."
-#~ msgstr[0] "Убедитесь, что это значение содержит не более %(limit_value)d символа (сейчас %(show_value)d)."
-#~ msgstr[1] "Убедитесь, что это значение содержит не более %(limit_value)d символов (сейчас %(show_value)d)."
-#~ msgstr[2] "Убедитесь, что это значение содержит не более %(limit_value)d символов (сейчас %(show_value)d)."
+#~ msgid ""
+#~ "Ensure this value has at most %(limit_value)d character (it has "
+#~ "%(show_value)d)."
+#~ msgid_plural ""
+#~ "Ensure this value has at most %(limit_value)d characters (it has "
+#~ "%(show_value)d)."
+#~ msgstr[0] ""
+#~ "Убедитесь, что это значение содержит не более %(limit_value)d символа "
+#~ "(сейчас %(show_value)d)."
+#~ msgstr[1] ""
+#~ "Убедитесь, что это значение содержит не более %(limit_value)d символов "
+#~ "(сейчас %(show_value)d)."
+#~ msgstr[2] ""
+#~ "Убедитесь, что это значение содержит не более %(limit_value)d символов "
+#~ "(сейчас %(show_value)d)."
 
 #~ msgid "Enter a number."
 #~ msgstr "Введите число."
@@ -2800,20 +3189,30 @@ msgstr "Отправить инструкции"
 #, python-format
 #~ msgid "Ensure that there are no more than %(max)s decimal place."
 #~ msgid_plural "Ensure that there are no more than %(max)s decimal places."
-#~ msgstr[0] "Убедитесь, что количество знаков после запятой не превышает %(max)s."
-#~ msgstr[1] "Убедитесь, что количество знаков после запятой не превышает %(max)s."
-#~ msgstr[2] "Убедитесь, что количество знаков после запятой не превышает %(max)s."
+#~ msgstr[0] ""
+#~ "Убедитесь, что количество знаков после запятой не превышает %(max)s."
+#~ msgstr[1] ""
+#~ "Убедитесь, что количество знаков после запятой не превышает %(max)s."
+#~ msgstr[2] ""
+#~ "Убедитесь, что количество знаков после запятой не превышает %(max)s."
 
 #, python-format
-#~ msgid "Ensure that there are no more than %(max)s digit before the decimal point."
-#~ msgid_plural "Ensure that there are no more than %(max)s digits before the decimal point."
+#~ msgid ""
+#~ "Ensure that there are no more than %(max)s digit before the decimal point."
+#~ msgid_plural ""
+#~ "Ensure that there are no more than %(max)s digits before the decimal "
+#~ "point."
 #~ msgstr[0] "Убедитесь, что количество цифр до запятой не превышает %(max)s."
 #~ msgstr[1] "Убедитесь, что количество цифр до запятой не превышает %(max)s."
 #~ msgstr[2] "Убедитесь, что количество цифр до запятой не превышает %(max)s."
 
 #, python-format
-#~ msgid "File extension “%(extension)s” is not allowed. Allowed extensions are: %(allowed_extensions)s."
-#~ msgstr "Расширение файла «%(extension)s» не допускается. Разрешенные расширения: %(allowed_extensions)s."
+#~ msgid ""
+#~ "File extension “%(extension)s” is not allowed. Allowed extensions are: "
+#~ "%(allowed_extensions)s."
+#~ msgstr ""
+#~ "Расширение файла «%(extension)s» не допускается. Разрешенные расширения: "
+#~ "%(allowed_extensions)s."
 
 #~ msgid "Null characters are not allowed."
 #~ msgstr "Нулевые символы не допускаются."
@@ -2844,8 +3243,11 @@ msgstr "Отправить инструкции"
 #~ msgstr "%(model_name)s с таким %(field_label)s уже существует."
 
 #, python-format
-#~ msgid "%(field_label)s must be unique for %(date_field_label)s %(lookup_type)s."
-#~ msgstr "%(field_label)s должен быть уникальным для %(date_field_label)s %(lookup_type)s."
+#~ msgid ""
+#~ "%(field_label)s must be unique for %(date_field_label)s %(lookup_type)s."
+#~ msgstr ""
+#~ "%(field_label)s должен быть уникальным для %(date_field_label)s "
+#~ "%(lookup_type)s."
 
 #, python-format
 #~ msgid "Field of type: %(field_type)s"
@@ -2873,23 +3275,39 @@ msgstr "Отправить инструкции"
 #~ msgstr "Целые числа через запятую"
 
 #, python-format
-#~ msgid "“%(value)s” value has an invalid date format. It must be in YYYY-MM-DD format."
-#~ msgstr "Значение «%(value)s» имеет неверный формат даты. Он должен быть в формате ГГГГ-ММ-ДД."
+#~ msgid ""
+#~ "“%(value)s” value has an invalid date format. It must be in YYYY-MM-DD "
+#~ "format."
+#~ msgstr ""
+#~ "Значение «%(value)s» имеет неверный формат даты. Он должен быть в формате "
+#~ "ГГГГ-ММ-ДД."
 
 #, python-format
-#~ msgid "“%(value)s” value has the correct format (YYYY-MM-DD) but it is an invalid date."
-#~ msgstr "Значение «%(value)s» имеет правильный формат (ГГГГ-ММ-ДД), но это неверная дата."
+#~ msgid ""
+#~ "“%(value)s” value has the correct format (YYYY-MM-DD) but it is an "
+#~ "invalid date."
+#~ msgstr ""
+#~ "Значение «%(value)s» имеет правильный формат (ГГГГ-ММ-ДД), но это "
+#~ "неверная дата."
 
 #~ msgid "Date (without time)"
 #~ msgstr "Дата (без времени)"
 
 #, python-format
-#~ msgid "“%(value)s” value has an invalid format. It must be in YYYY-MM-DD HH:MM[:ss[.uuuuuu]][TZ] format."
-#~ msgstr "Значение «%(value)s» имеет неверный формат. Он должен быть в формате ГГГГ-ММ-ДД ЧЧ:ММ[:сс[.uuuuuu]][TZ]."
+#~ msgid ""
+#~ "“%(value)s” value has an invalid format. It must be in YYYY-MM-DD "
+#~ "HH:MM[:ss[.uuuuuu]][TZ] format."
+#~ msgstr ""
+#~ "Значение «%(value)s» имеет неверный формат. Он должен быть в формате ГГГГ-"
+#~ "ММ-ДД ЧЧ:ММ[:сс[.uuuuuu]][TZ]."
 
 #, python-format
-#~ msgid "“%(value)s” value has the correct format (YYYY-MM-DD HH:MM[:ss[.uuuuuu]][TZ]) but it is an invalid date/time."
-#~ msgstr "Значение «%(value)s» имеет правильный формат (ГГГГ-ММ-ДД ЧЧ:ММ[:сс[.uuuuuu]][TZ]), но это неверная дата/время."
+#~ msgid ""
+#~ "“%(value)s” value has the correct format (YYYY-MM-DD HH:MM[:ss[.uuuuuu]]"
+#~ "[TZ]) but it is an invalid date/time."
+#~ msgstr ""
+#~ "Значение «%(value)s» имеет правильный формат (ГГГГ-ММ-ДД "
+#~ "ЧЧ:ММ[:сс[.uuuuuu]][TZ]), но это неверная дата/время."
 
 #~ msgid "Date (with time)"
 #~ msgstr "Дата (со временем)"
@@ -2902,8 +3320,12 @@ msgstr "Отправить инструкции"
 #~ msgstr "Десятичное число"
 
 #, python-format
-#~ msgid "“%(value)s” value has an invalid format. It must be in [DD] [[HH:]MM:]ss[.uuuuuu] format."
-#~ msgstr "Значение «%(value)s» имеет неверный формат. Он должен быть в формате [ДД] [[ЧЧ:]ММ:]сс[.uuuuuu]."
+#~ msgid ""
+#~ "“%(value)s” value has an invalid format. It must be in [DD] "
+#~ "[[HH:]MM:]ss[.uuuuuu] format."
+#~ msgstr ""
+#~ "Значение «%(value)s» имеет неверный формат. Он должен быть в формате [ДД] "
+#~ "[[ЧЧ:]ММ:]сс[.uuuuuu]."
 
 #~ msgid "File path"
 #~ msgstr "Путь к файлу"
@@ -2958,12 +3380,20 @@ msgstr "Отправить инструкции"
 #~ msgstr "Текст"
 
 #, python-format
-#~ msgid "“%(value)s” value has an invalid format. It must be in HH:MM[:ss[.uuuuuu]] format."
-#~ msgstr "Значение «%(value)s» имеет неверный формат. Он должен быть в формате ЧЧ:ММ[:сс[.uuuuuu]]."
+#~ msgid ""
+#~ "“%(value)s” value has an invalid format. It must be in "
+#~ "HH:MM[:ss[.uuuuuu]] format."
+#~ msgstr ""
+#~ "Значение «%(value)s» имеет неверный формат. Он должен быть в формате "
+#~ "ЧЧ:ММ[:сс[.uuuuuu]]."
 
 #, python-format
-#~ msgid "“%(value)s” value has the correct format (HH:MM[:ss[.uuuuuu]]) but it is an invalid time."
-#~ msgstr "Значение «%(value)s» имеет правильный формат (ЧЧ:ММ[:сс[.uuuuuu]]), но это неверное время."
+#~ msgid ""
+#~ "“%(value)s” value has the correct format (HH:MM[:ss[.uuuuuu]]) but it is "
+#~ "an invalid time."
+#~ msgstr ""
+#~ "Значение «%(value)s» имеет правильный формат (ЧЧ:ММ[:сс[.uuuuuu]]), но "
+#~ "это неверное время."
 
 #~ msgid "Time"
 #~ msgstr "Время"
@@ -2992,7 +3422,8 @@ msgstr "Отправить инструкции"
 
 #, python-format
 #~ msgid "%(model)s instance with %(field)s %(value)r does not exist."
-#~ msgstr "Экземпляр %(model)s с %(field)s %(value)r не является допустимым выбором."
+#~ msgstr ""
+#~ "Экземпляр %(model)s с %(field)s %(value)r не является допустимым выбором."
 
 #~ msgid "Foreign Key (type determined by related field)"
 #~ msgstr "Внешний ключ (тип определяется связанным полем)"
@@ -3046,21 +3477,38 @@ msgstr "Отправить инструкции"
 #~ msgstr "Отправленный файл пуст."
 
 #, python-format
-#~ msgid "Ensure this filename has at most %(max)d character (it has %(length)d)."
-#~ msgid_plural "Ensure this filename has at most %(max)d characters (it has %(length)d)."
-#~ msgstr[0] "Убедитесь, что имя файла содержит не более %(max)d символа (сейчас %(length)d)."
-#~ msgstr[1] "Убедитесь, что имя файла содержит не более %(max)d символов (сейчас %(length)d)."
-#~ msgstr[2] "Убедитесь, что имя файла содержит не более %(max)d символов (сейчас %(length)d)."
+#~ msgid ""
+#~ "Ensure this filename has at most %(max)d character (it has %(length)d)."
+#~ msgid_plural ""
+#~ "Ensure this filename has at most %(max)d characters (it has %(length)d)."
+#~ msgstr[0] ""
+#~ "Убедитесь, что имя файла содержит не более %(max)d символа (сейчас "
+#~ "%(length)d)."
+#~ msgstr[1] ""
+#~ "Убедитесь, что имя файла содержит не более %(max)d символов (сейчас "
+#~ "%(length)d)."
+#~ msgstr[2] ""
+#~ "Убедитесь, что имя файла содержит не более %(max)d символов (сейчас "
+#~ "%(length)d)."
 
 #~ msgid "Please either submit a file or check the clear checkbox, not both."
-#~ msgstr "Пожалуйста, либо отправьте файл, либо установите флажок «очистить», но не оба."
+#~ msgstr ""
+#~ "Пожалуйста, либо отправьте файл, либо установите флажок «очистить», но не "
+#~ "оба."
 
-#~ msgid "Upload a valid image. The file you uploaded was either not an image or a corrupted image."
-#~ msgstr "Загрузите допустимое изображение. Файл, который вы загрузили, либо не является изображением, либо является поврежденным изображением."
+#~ msgid ""
+#~ "Upload a valid image. The file you uploaded was either not an image or a "
+#~ "corrupted image."
+#~ msgstr ""
+#~ "Загрузите допустимое изображение. Файл, который вы загрузили, либо не "
+#~ "является изображением, либо является поврежденным изображением."
 
 #, python-format
-#~ msgid "Select a valid choice. %(value)s is not one of the available choices."
-#~ msgstr "Выберите допустимый вариант. %(value)s не является одним из доступных вариантов."
+#~ msgid ""
+#~ "Select a valid choice. %(value)s is not one of the available choices."
+#~ msgstr ""
+#~ "Выберите допустимый вариант. %(value)s не является одним из доступных "
+#~ "вариантов."
 
 #~ msgid "Enter a list of values."
 #~ msgstr "Введите список значений."
@@ -3082,8 +3530,13 @@ msgstr "Отправить инструкции"
 #~ msgstr "(Скрытое поле %(name)s) %(error)s"
 
 #, python-format
-#~ msgid "ManagementForm data is missing or has been tampered with. Missing fields: %(field_names)s. You may need to file a bug report if the issue persists."
-#~ msgstr "Данные ManagementForm отсутствуют или были изменены. Отсутствующие поля: %(field_names)s. Возможно, вам потребуется сообщить об ошибке, если проблема не исчезнет."
+#~ msgid ""
+#~ "ManagementForm data is missing or has been tampered with. Missing fields: "
+#~ "%(field_names)s. You may need to file a bug report if the issue persists."
+#~ msgstr ""
+#~ "Данные ManagementForm отсутствуют или были изменены. Отсутствующие поля: "
+#~ "%(field_names)s. Возможно, вам потребуется сообщить об ошибке, если "
+#~ "проблема не исчезнет."
 
 #, python-format
 #~ msgid "Please submit at most %(num)d form."
@@ -3107,12 +3560,19 @@ msgstr "Отправить инструкции"
 #~ msgstr "Пожалуйста, исправьте дублирующиеся данные для %(field)s."
 
 #, python-format
-#~ msgid "Please correct the duplicate data for %(field)s, which must be unique."
-#~ msgstr "Пожалуйста, исправьте дублирующиеся данные для %(field)s, которые должны быть уникальными."
+#~ msgid ""
+#~ "Please correct the duplicate data for %(field)s, which must be unique."
+#~ msgstr ""
+#~ "Пожалуйста, исправьте дублирующиеся данные для %(field)s, которые должны "
+#~ "быть уникальными."
 
 #, python-format
-#~ msgid "Please correct the duplicate data for %(field_name)s which must be unique for the %(lookup)s in %(date_field)s."
-#~ msgstr "Пожалуйста, исправьте дублирующиеся данные для %(field_name)s, которые должны быть уникальными для %(lookup)s в %(date_field)s."
+#~ msgid ""
+#~ "Please correct the duplicate data for %(field_name)s which must be unique "
+#~ "for the %(lookup)s in %(date_field)s."
+#~ msgstr ""
+#~ "Пожалуйста, исправьте дублирующиеся данные для %(field_name)s, которые "
+#~ "должны быть уникальными для %(lookup)s в %(date_field)s."
 
 #~ msgid "Please correct the duplicate values below."
 #~ msgstr "Пожалуйста, исправьте дублирующиеся значения ниже."
@@ -3120,16 +3580,22 @@ msgstr "Отправить инструкции"
 #~ msgid "The inline value did not match the parent instance."
 #~ msgstr "Встроенное значение не соответствует родительскому экземпляру."
 
-#~ msgid "Select a valid choice. That choice is not one of the available choices."
-#~ msgstr "Выберите допустимый вариант. Этот вариант не является одним из доступных."
+#~ msgid ""
+#~ "Select a valid choice. That choice is not one of the available choices."
+#~ msgstr ""
+#~ "Выберите допустимый вариант. Этот вариант не является одним из доступных."
 
 #, python-format
 #~ msgid "“%(pk)s” is not a valid value."
 #~ msgstr "«%(pk)s» не является допустимым значением."
 
 #, python-format
-#~ msgid "%(datetime)s couldn’t be interpreted in time zone %(current_timezone)s; it may be ambiguous or it may not exist."
-#~ msgstr "%(datetime)s не может быть интерпретировано в часовом поясе %(current_timezone)s; оно может быть неоднозначным или не существовать."
+#~ msgid ""
+#~ "%(datetime)s couldn’t be interpreted in time zone %(current_timezone)s; "
+#~ "it may be ambiguous or it may not exist."
+#~ msgstr ""
+#~ "%(datetime)s не может быть интерпретировано в часовом поясе "
+#~ "%(current_timezone)s; оно может быть неоднозначным или не существовать."
 
 #~ msgid "Currently"
 #~ msgstr "В настоящее время"
@@ -3463,20 +3929,56 @@ msgstr "Отправить инструкции"
 #~ msgid "CSRF verification failed. Request aborted."
 #~ msgstr "Проверка CSRF не удалась. Запрос прерван."
 
-#~ msgid "You are seeing this message because this HTTPS site requires a “Referer header” to be sent by your web browser, but none was sent. This header is required for security reasons, to ensure that your browser is not being hijacked by third parties."
-#~ msgstr "Вы видите это сообщение, потому что этот HTTPS-сайт требует, чтобы ваш веб-браузер отправлял заголовок «Referer», но он не был отправлен. Этот заголовок необходим по соображениям безопасности, чтобы гарантировать, что ваш браузер не будет захвачен третьими лицами."
+#~ msgid ""
+#~ "You are seeing this message because this HTTPS site requires a “Referer "
+#~ "header” to be sent by your web browser, but none was sent. This header is "
+#~ "required for security reasons, to ensure that your browser is not being "
+#~ "hijacked by third parties."
+#~ msgstr ""
+#~ "Вы видите это сообщение, потому что этот HTTPS-сайт требует, чтобы ваш "
+#~ "веб-браузер отправлял заголовок «Referer», но он не был отправлен. Этот "
+#~ "заголовок необходим по соображениям безопасности, чтобы гарантировать, "
+#~ "что ваш браузер не будет захвачен третьими лицами."
 
-#~ msgid "If you have configured your browser to disable “Referer” headers, please re-enable them, at least for this site, or for HTTPS connections, or for “same-origin” requests."
-#~ msgstr "Если вы настроили свой браузер на отключение заголовков «Referer», пожалуйста, включите их снова, по крайней мере, для этого сайта, или для HTTPS-соединений, или для запросов «same-origin»."
+#~ msgid ""
+#~ "If you have configured your browser to disable “Referer” headers, please "
+#~ "re-enable them, at least for this site, or for HTTPS connections, or for "
+#~ "“same-origin” requests."
+#~ msgstr ""
+#~ "Если вы настроили свой браузер на отключение заголовков «Referer», "
+#~ "пожалуйста, включите их снова, по крайней мере, для этого сайта, или для "
+#~ "HTTPS-соединений, или для запросов «same-origin»."
 
-#~ msgid "If you are using the <meta name=\"referrer\" content=\"no-referrer\"> tag or including the “Referrer-Policy: no-referrer” header, please remove them. The CSRF protection requires the “Referer” header to do strict referer checking. If you’re concerned about privacy, use alternatives like <a rel=\"noreferrer\" …> for links to third-party sites."
-#~ msgstr "Если вы используете тег <meta name=\"referrer\" content=\"no-referrer\"> или включаете заголовок «Referrer-Policy: no-referrer», пожалуйста, удалите их. Защита CSRF требует наличия заголовка «Referer» для строгой проверки реферера. Если вас беспокоит конфиденциальность, используйте альтернативы, такие как <a rel=\"noreferrer\" …> для ссылок на сторонние сайты."
+#~ msgid ""
+#~ "If you are using the <meta name=\"referrer\" content=\"no-referrer\"> tag "
+#~ "or including the “Referrer-Policy: no-referrer” header, please remove "
+#~ "them. The CSRF protection requires the “Referer” header to do strict "
+#~ "referer checking. If you’re concerned about privacy, use alternatives "
+#~ "like <a rel=\"noreferrer\" …> for links to third-party sites."
+#~ msgstr ""
+#~ "Если вы используете тег <meta name=\"referrer\" content=\"no-referrer\"> "
+#~ "или включаете заголовок «Referrer-Policy: no-referrer», пожалуйста, "
+#~ "удалите их. Защита CSRF требует наличия заголовка «Referer» для строгой "
+#~ "проверки реферера. Если вас беспокоит конфиденциальность, используйте "
+#~ "альтернативы, такие как <a rel=\"noreferrer\" …> для ссылок на сторонние "
+#~ "сайты."
 
-#~ msgid "You are seeing this message because this site requires a CSRF cookie when submitting forms. This cookie is required for security reasons, to ensure that your browser is not being hijacked by third parties."
-#~ msgstr "Вы видите это сообщение, потому что этот сайт требует наличия CSRF-cookie при отправке форм. Этот cookie необходим по соображениям безопасности, чтобы гарантировать, что ваш браузер не будет захвачен третьими лицами."
+#~ msgid ""
+#~ "You are seeing this message because this site requires a CSRF cookie when "
+#~ "submitting forms. This cookie is required for security reasons, to ensure "
+#~ "that your browser is not being hijacked by third parties."
+#~ msgstr ""
+#~ "Вы видите это сообщение, потому что этот сайт требует наличия CSRF-cookie "
+#~ "при отправке форм. Этот cookie необходим по соображениям безопасности, "
+#~ "чтобы гарантировать, что ваш браузер не будет захвачен третьими лицами."
 
-#~ msgid "If you have configured your browser to disable cookies, please re-enable them, at least for this site, or for “same-origin” requests."
-#~ msgstr "Если вы настроили свой браузер на отключение cookie, пожалуйста, включите их снова, по крайней мере, для этого сайта, или для запросов «same-origin»."
+#~ msgid ""
+#~ "If you have configured your browser to disable cookies, please re-enable "
+#~ "them, at least for this site, or for “same-origin” requests."
+#~ msgstr ""
+#~ "Если вы настроили свой браузер на отключение cookie, пожалуйста, включите "
+#~ "их снова, по крайней мере, для этого сайта, или для запросов «same-"
+#~ "origin»."
 
 #~ msgid "More information is available with DEBUG=True."
 #~ msgstr "Больше информации доступно с DEBUG=True."
@@ -3501,8 +4003,12 @@ msgstr "Отправить инструкции"
 #~ msgstr "Нет доступных %(verbose_name_plural)s"
 
 #, python-format
-#~ msgid "Future %(verbose_name_plural)s not available because %(class_name)s.allow_future is False."
-#~ msgstr "Будущие %(verbose_name_plural)s недоступны, потому что %(class_name)s.allow_future имеет значение False."
+#~ msgid ""
+#~ "Future %(verbose_name_plural)s not available because "
+#~ "%(class_name)s.allow_future is False."
+#~ msgstr ""
+#~ "Будущие %(verbose_name_plural)s недоступны, потому что "
+#~ "%(class_name)s.allow_future имеет значение False."
 
 #, python-format
 #~ msgid "Invalid date string “%(datestr)s” given format “%(format)s”"
@@ -3513,7 +4019,9 @@ msgstr "Отправить инструкции"
 #~ msgstr "Не найдено %(verbose_name)s, соответствующего запросу"
 
 #~ msgid "Page is not “last”, nor can it be converted to an int."
-#~ msgstr "Страница не является «последней» и не может быть преобразована в целое число."
+#~ msgstr ""
+#~ "Страница не является «последней» и не может быть преобразована в целое "
+#~ "число."
 
 #, python-format
 #~ msgid "Invalid page (%(page_number)s): %(message)s"
@@ -3538,12 +4046,26 @@ msgstr "Отправить инструкции"
 #~ msgstr "Установка прошла успешно! Поздравляем!"
 
 #, python-format
-#~ msgid "View <a href=\"https://docs.djangoproject.com/en/%(version)s/releases/\" target=\"_blank\" rel=\"noopener\">release notes</a> for Django %(version)s"
-#~ msgstr "Просмотреть <a href=\"https://docs.djangoproject.com/en/%(version)s/releases/\" target=\"_blank\" rel=\"noopener\">заметки о выпуске</a> для Django %(version)s"
+#~ msgid ""
+#~ "View <a href=\"https://docs.djangoproject.com/en/%(version)s/releases/\" "
+#~ "target=\"_blank\" rel=\"noopener\">release notes</a> for Django "
+#~ "%(version)s"
+#~ msgstr ""
+#~ "Просмотреть <a href=\"https://docs.djangoproject.com/en/%(version)s/"
+#~ "releases/\" target=\"_blank\" rel=\"noopener\">заметки о выпуске</a> для "
+#~ "Django %(version)s"
 
 #, python-format
-#~ msgid "You are seeing this page because <a href=\"https://docs.djangoproject.com/en/%(version)s/ref/settings/#debug\" target=\"_blank\" rel=\"noopener\">DEBUG=True</a> is in your settings file and you have not configured any URLs."
-#~ msgstr "Вы видите эту страницу, потому что в вашем файле настроек установлено <a href=\"https://docs.djangoproject.com/en/%(version)s/ref/settings/#debug\" target=\"_blank\" rel=\"noopener\">DEBUG=True</a> и вы не настроили никаких URL-адресов."
+#~ msgid ""
+#~ "You are seeing this page because <a href=\"https://docs.djangoproject.com/"
+#~ "en/%(version)s/ref/settings/#debug\" target=\"_blank\" "
+#~ "rel=\"noopener\">DEBUG=True</a> is in your settings file and you have not "
+#~ "configured any URLs."
+#~ msgstr ""
+#~ "Вы видите эту страницу, потому что в вашем файле настроек установлено <a "
+#~ "href=\"https://docs.djangoproject.com/en/%(version)s/ref/settings/"
+#~ "#debug\" target=\"_blank\" rel=\"noopener\">DEBUG=True</a> и вы не "
+#~ "настроили никаких URL-адресов."
 
 #~ msgid "Django Documentation"
 #~ msgstr "Документация Django"
@@ -3569,8 +4091,12 @@ msgstr "Отправить инструкции"
 #~ msgid "Could not find job {} in the database! Skipping execution..."
 #~ msgstr "Не удалось найти задание {} в базе данных! Пропуск выполнения..."
 
-#~ msgid "Maximum runtime of {} seconds exceeded! Not all jobs could be completed successfully. Pending jobs: {}"
-#~ msgstr "Превышено максимальное время выполнения {} секунд! Не все задания могли быть выполнены успешно. Ожидающие задания: {}"
+#~ msgid ""
+#~ "Maximum runtime of {} seconds exceeded! Not all jobs could be completed "
+#~ "successfully. Pending jobs: {}"
+#~ msgstr ""
+#~ "Превышено максимальное время выполнения {} секунд! Не все задания могли "
+#~ "быть выполнены успешно. Ожидающие задания: {}"
 
 #~ msgid "Executed job '{}'!"
 #~ msgstr "Выполнено задание '{}'!"
@@ -3585,7 +4111,8 @@ msgstr "Отправить инструкции"
 #~ msgstr "Уникальный идентификатор для этой задачи."
 
 #~ msgid "Date and time at which this job is scheduled to be executed next."
-#~ msgstr "Дата и время, когда эта задача запланирована на следующее выполнение."
+#~ msgstr ""
+#~ "Дата и время, когда эта задача запланирована на следующее выполнение."
 
 #~ msgid "Unique ID for this job execution."
 #~ msgstr "Уникальный идентификатор для выполнения этой задачи."
@@ -3606,14 +4133,19 @@ msgstr "Отправить инструкции"
 #~ msgstr "Временная метка, когда эта задача была завершена."
 
 #~ msgid "Details of exception that occurred during job execution (if any)."
-#~ msgstr "Детали исключения, возникшего во время выполнения задачи (если есть)."
+#~ msgstr ""
+#~ "Детали исключения, возникшего во время выполнения задачи (если есть)."
 
 #~ msgid "Traceback of exception that occurred during job execution (if any)."
-#~ msgstr "Отслеживание исключения, возникшего во время выполнения задачи (если есть)."
+#~ msgstr ""
+#~ "Отслеживание исключения, возникшего во время выполнения задачи (если "
+#~ "есть)."
 
 #, python-format
 #~ msgid "Content purported to be compressed with %s but failed to decompress."
-#~ msgstr "Содержимое, предположительно сжатое с помощью %s, но не удалось распаковать."
+#~ msgstr ""
+#~ "Содержимое, предположительно сжатое с помощью %s, но не удалось "
+#~ "распаковать."
 
 #, python-format
 #~ msgid "Unsupported value for qop: %s."
@@ -3685,14 +4217,25 @@ msgstr "Отправить инструкции"
 #~ msgid "Show Total Cost"
 #~ msgstr "Общая стоимость"
 
-#~ msgid "Ideal for regular maintenance of cleanliness in your home. From 120 zł."
-#~ msgstr "Идеально подходит для регулярного поддержания чистоты в вашем доме. От 120 zł."
+#~ msgid ""
+#~ "Ideal for regular maintenance of cleanliness in your home. From 120 zł."
+#~ msgstr ""
+#~ "Идеально подходит для регулярного поддержания чистоты в вашем доме. От "
+#~ "120 zł."
 
-#~ msgid "Comprehensive cleaning of all surfaces, including hard-to-reach places. From 250 zł."
-#~ msgstr "Комплексная очистка всех поверхностей, включая труднодоступные места. От 250 zł."
+#~ msgid ""
+#~ "Comprehensive cleaning of all surfaces, including hard-to-reach places. "
+#~ "From 250 zł."
+#~ msgstr ""
+#~ "Комплексная очистка всех поверхностей, включая труднодоступные места. От "
+#~ "250 zł."
 
-#~ msgid "We will remove all construction dust, paint stains, and prepare the premises for moving in. From 400 zł."
-#~ msgstr "Мы удалим всю строительную пыль, пятна краски и подготовим помещение к заселению. От 400 zł."
+#~ msgid ""
+#~ "We will remove all construction dust, paint stains, and prepare the "
+#~ "premises for moving in. From 400 zł."
+#~ msgstr ""
+#~ "Мы удалим всю строительную пыль, пятна краски и подготовим помещение к "
+#~ "заселению. От 400 zł."
 
 #~ msgid "Selected service not found."
 #~ msgstr "Выбранная услуга не найдена."
@@ -3748,8 +4291,15 @@ msgstr "Отправить инструкции"
 #~ msgid "Kitchen Cleaning Illustration"
 #~ msgstr "Иллюстрация уборки кухни"
 
-#~ msgid "A full kitchen cleaning is a comprehensive 5-6 hour cleaning of everything in the kitchen. All appliances are cleaned inside and out. We'll tidy up the furniture, take out the trash, and replace the garbage bags."
-#~ msgstr "Полная уборка кухни — это комплексная 5-6 часовая уборка всего, что есть на кухне. Вся техника чистится внутри и снаружи. Мы приведем в порядок мебель, вынесем мусор и заменим мешки для мусора."
+#~ msgid ""
+#~ "A full kitchen cleaning is a comprehensive 5-6 hour cleaning of "
+#~ "everything in the kitchen. All appliances are cleaned inside and out. "
+#~ "We'll tidy up the furniture, take out the trash, and replace the garbage "
+#~ "bags."
+#~ msgstr ""
+#~ "Полная уборка кухни — это комплексная 5-6 часовая уборка всего, что есть "
+#~ "на кухне. Вся техника чистится внутри и снаружи. Мы приведем в порядок "
+#~ "мебель, вынесем мусор и заменим мешки для мусора."
 
 #~ msgid "Cleaning time"
 #~ msgstr "Время уборки"
@@ -3777,8 +4327,14 @@ msgstr "Отправить инструкции"
 #~ msgstr "IPv4 или IPv6"
 
 #, python-format
-#~ msgid "Ensure this value is a multiple of step size %(limit_value)s, starting from %(offset)s, e.g. %(offset)s, %(valid_value1)s, %(valid_value2)s, and so on."
-#~ msgstr "Убедитесь, что это значение кратно размеру шага %(limit_value)s, начиная с %(offset)s, например, %(offset)s, %(valid_value1)s, %(valid_value2)s и так далее."
+#~ msgid ""
+#~ "Ensure this value is a multiple of step size %(limit_value)s, starting "
+#~ "from %(offset)s, e.g. %(offset)s, %(valid_value1)s, %(valid_value2)s, and "
+#~ "so on."
+#~ msgstr ""
+#~ "Убедитесь, что это значение кратно размеру шага %(limit_value)s, начиная "
+#~ "с %(offset)s, например, %(offset)s, %(valid_value1)s, %(valid_value2)s и "
+#~ "так далее."
 
 #~ msgid "will be applied."
 #~ msgstr "будет применена."
