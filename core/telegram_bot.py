@@ -462,6 +462,9 @@ def handle_update(update: dict) -> None:
 
     callback = update.get('callback_query') or {}
     if callback:
+        # Сначала снимаем «часики» с кнопки, потом обрабатываем: лид
+        # не должен ждать DB-записи и вызова editMessageText
+        answer_callback(callback.get('id', ''))
         callback_chat = ((callback.get('message') or {}).get('chat') or {}).get('id')
         lead = _lead_by_chat(callback_chat)
         if lead:
@@ -470,5 +473,3 @@ def handle_update(update: dict) -> None:
                 callback.get('data', ''),
                 (callback.get('message') or {}).get('message_id') or 0,
             )
-        # пустой ответ обязателен: снимает «часики» на кнопке у клиента
-        answer_callback(callback.get('id', ''))

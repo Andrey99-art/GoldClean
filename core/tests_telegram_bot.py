@@ -400,6 +400,11 @@ class WebhookTest(BotTestCase):
         # кнопка у лида не должна «крутиться» вечно
         self.assertIn('answerCallbackQuery', called_methods)
         self.assertIn('editMessageText', called_methods)
+        # ответ кнопке уходит ДО обработки: лид не ждёт DB и editMessageText
+        self.assertLess(
+            called_methods.index('answerCallbackQuery'),
+            called_methods.index('editMessageText'),
+        )
 
 
 class SetupWebhookCommandTest(TestCase):
