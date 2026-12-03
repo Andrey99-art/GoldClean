@@ -37,7 +37,7 @@ from reviews.models import Review
 from .models import CleaningArea
 from .outreach import build_telegram_url, send_lead_optin_email
 from .structured_data import localbusiness_jsonld
-from .telegram_bot import handle_update
+from .telegram_bot import get_lead_by_token, handle_update
 from .utils import format_duration
 
 logger = logging.getLogger(__name__)
@@ -309,6 +309,14 @@ def index(request: HttpRequest) -> HttpResponse:
     """
     Отображает главную страницу со всеми необходимыми данными.
     """
+    # Атрибуция: ссылка калькулятора из бота несёт ?lead=<токен>. Запоминаем
+    # лида в сессии (в т.ч. во встроенном браузере Telegram), чтобы заказ
+    # потом автоматически отметил его карточку. Мусорный токен тихо игнорируем.
+    lead_token = request.GET.get('lead', '')
+    if lead_token:
+        lead = get_lead_by_token(lead_token)
+        if lead:
+            request.session['lead_id'] = lead.pk
 
     main_services = Service.objects.filter(is_window_service=False, is_active=True)
 

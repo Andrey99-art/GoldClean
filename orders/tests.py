@@ -12,6 +12,7 @@ from django.urls import reverse
 from django.contrib.auth.models import User
 from products.models import Service, AdditionalService
 from orders.models import Order, City, ProcessedStripeEvent
+from core.models import Lead
 
 class OrderFlowIntegrationTest(TestCase):
     """
@@ -190,3 +191,76 @@ class OrderAccessTest(TestCase):
             url = reverse('orders:create_checkout_session', args=[self.order.id])
             response = self.client.get(url)
         self.assertEqual(response.status_code, 302)
+
+
+@override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend')
+class LeadAttributionTest(TestCase):
+    """Заказ, оформленный из калькулятора по ссылке бота, отмечает карточку
+    своего лида: статус «заказал», сумма заказа и заметка в рабочий чат."""
+
+    def setUp(self):
+        self.city = City.objects.create(name="Warsaw", delivery_charge=Decimal('10.00'))
+        self.service = Service.objects.create(
+            name="Standard Cleaning", slug="std-attr",
+            base_price=Decimal('100.00'), price_per_room=Decimal('20.00'),
+            price_per_bathroom=Decimal('30.00'), base_duration_minutes=60, is_active=True,
+        )
+        self.lead = Lead.objects.create(
+            name='Anna', phone='+48123123123', email='anna@example.com',
+        )
+
+    def test_order_marks_lead_card_and_notifies(self) -> None:
+        with patch('core.outreach.send_telegram') as notify:
+            # лид в сессии — как после захода по ?lead=<токен> из бота
+            session = self.client.session
+            session['lead_id'] = self.lead.pk
+            session.save()
+
+            calc_payload = {
+                'service_id': self.service.id, 'rooms': 1, 'bathrooms': 1,
+                'frequency': 'one_time',
+            }
+            response_calc = self.client.post(
+                reverse('calculate_price'), data=calc_payload,
+                content_type='application/json',
+            )
+            self.assertEqual(response_calc.status_code, 200)
+
+            order_payload = {
+                'customer_name': 'Test User', 'customer_phone': '123456789',
+                'customer_email': 'test@example.com', 'city': self.city.id,
+                'street': 'Test St', 'postal_code': '00-001', 'building_number': '1',
+                'cleaning_date': '2025-12-01', 'cleaning_time': '10:00',
+                'payment_method': 'cash',
+            }
+            response_order = self.client.post(reverse('orders:order_create'), data=order_payload)
+            self.assertRedirects(response_order, reverse('orders:order_success'))
+
+            # карточка лида получила статус и сумму (база 100 + доставка 10)
+            self.lead.refresh_from_db()
+            self.assertEqual(self.lead.order_status, 'ordered')
+            self.assertEqual(self.lead.order_amount, Decimal('110.00'))
+            notify.assert_called_once()
+            self.assertIn('стал заказом', notify.call_args[0][0])
+
+    def test_order_without_lead_session_leaves_card_untouched(self) -> None:
+        with patch('core.outreach.send_telegram') as notify:
+            calc_payload = {
+                'service_id': self.service.id, 'rooms': 1, 'bathrooms': 1,
+                'frequency': 'one_time',
+            }
+            self.client.post(reverse('calculate_price'), data=calc_payload,
+                             content_type='application/json')
+            order_payload = {
+                'customer_name': 'Test User', 'customer_phone': '123456789',
+                'customer_email': 'test@example.com', 'city': self.city.id,
+                'street': 'Test St', 'postal_code': '00-001', 'building_number': '1',
+                'cleaning_date': '2025-12-01', 'cleaning_time': '10:00',
+                'payment_method': 'cash',
+            }
+            self.client.post(reverse('orders:order_create'), data=order_payload)
+
+            self.lead.refresh_from_db()
+            self.assertEqual(self.lead.order_status, 'not_ordered')
+            self.assertIsNone(self.lead.order_amount)
+            notify.assert_not_called()

@@ -244,6 +244,13 @@ def order_create(request: HttpRequest) -> HttpResponse:
                 notify_new_order(order)
             except Exception:
                 logger.exception('Telegram order notify failed for order %s', order.id)
+
+            # Атрибуция: заказ по ссылке бота из Telegram отмечает своего лида
+            try:
+                from core.outreach import link_order_to_lead
+                link_order_to_lead(order, request)
+            except Exception:
+                logger.exception('Lead attribution failed for order %s', order.id)
             
             if order.payment_method == 'cash':
                 _send_order_confirmation_email(order)

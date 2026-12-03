@@ -312,6 +312,31 @@ class LeadTelegramResponseTest(TestCase):
         self.assertNotIn('t.me/', client_mail.body)
 
 
+class LeadAttributionCaptureTest(TestCase):
+    """Калькуляторная ссылка бота несёт ?lead=<токен>: главная запоминает
+    лида в сессии, чтобы заказ потом отметил его карточку."""
+
+    def test_valid_token_stored_in_session(self) -> None:
+        lead = Lead.objects.create(name='Anna', phone='+48123123123',
+                                   email='anna@example.com')
+        response = self.client.get(f'/pl/?lead={lead.tg_token}')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.client.session.get('lead_id'), lead.pk)
+
+    def test_garbage_token_ignored(self) -> None:
+        response = self.client.get('/pl/?lead=no-such-token')
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn('lead_id', self.client.session)
+
+    def test_calculator_url_carries_token(self) -> None:
+        from core.telegram_bot import calculator_url
+        lead = Lead.objects.create(name='Anna', phone='+48123123123',
+                                   email='anna@example.com', language='ru')
+        url = calculator_url(lead)
+        # атрибуция: параметр до якоря, сервер его видит
+        self.assertIn(f'?lead={lead.tg_token}#calculator-section', url)
+
+
 class InstagramOptinEmailTest(TestCase):
     """WP4: письмо с Telegram-ссылкой лидам из Instagram-синка."""
 

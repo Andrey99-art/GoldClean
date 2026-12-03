@@ -1,15 +1,19 @@
 # ПУТЬ: core/outreach.py
 # КОНТЕКСТ: доставка лиду deep-link бота (opt-in): ссылка в письме
-# подтверждения и кнопка в success-попапе. Бот не может писать первым.
+# подтверждения и кнопка в success-попапе, плюс атрибуция заказов.
+# Бот не может писать первым, поэтому канал всегда opt-in.
 
 from django.conf import settings
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.mail import send_mail
 from django.core.validators import EmailValidator
+from django.http import HttpRequest
 from django.utils import translation
 from django.utils.translation import gettext as _
 
 from core.models import Lead
+from core.telegram import _esc, send_telegram
+from orders.models import Order
 
 
 def build_telegram_url(lead: Lead) -> str:
@@ -68,3 +72,28 @@ def maybe_send_instagram_optin_email(lead: Lead) -> None:
     if not getattr(settings, 'TG_LEAD_EMAIL_ENABLED', True):
         return
     send_lead_optin_email(lead)
+
+
+def link_order_to_lead(order: Order, request: HttpRequest) -> None:
+    """Заказ из калькулятора по ссылке бота (?lead=<токен>) отмечает карточку
+    своего лида: статус «заказал», сумма и заметка в рабочий чат. Атрибуция
+    best-effort: без лида в сессии молча ничего не делаем; повторный заказ
+    того же клиента обновляет сумму (последний заказ выигрывает)."""
+    lead_id = request.session.get('lead_id')
+    if not lead_id:
+        return
+    lead = Lead.objects.filter(pk=lead_id).first()
+    if lead is None:
+        return
+    lead.order_status = 'ordered'
+    lead.order_amount = order.total_price
+    lead.save(update_fields=['order_status', 'order_amount'])
+    note = (
+        '🛒 <b>Лид #' + str(lead.pk) + ' стал заказом #' + str(order.pk) + '</b>\n\n'
+        '👤 ' + _esc(lead.name or '-') + '\n'
+        '📞 ' + _esc(lead.phone or '-') + '\n'
+        '💰 Сумма: ' + '{:.0f}'.format(float(order.total_price or 0)) + ' zł\n\n'
+        '👉 <a href="https://goldclean2026.pl/admin/orders/order/'
+        + str(order.pk) + '/change/">Открыть заказ</a>'
+    )
+    send_telegram(note)

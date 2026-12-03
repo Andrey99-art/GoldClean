@@ -225,9 +225,10 @@ def _copy(lead: Lead) -> dict:
 
 def calculator_url(lead: Lead) -> str:
     """Полный заказ (комнаты, м², цена, Stripe) живёт в калькуляторе сайта —
-    дублировать расчёт цены в чате не нужно."""
+    дублировать расчёт цены в чате не нужно. ?lead= несёт токен атрибуции:
+    главная запомнит лида в сессии, и созданный заказ отметит его карточку."""
     language = lead.language if lead.language in COPY else 'pl'
-    return f'https://goldclean2026.pl/{language}/#calculator-section'
+    return f'https://goldclean2026.pl/{language}/?lead={lead.tg_token}#calculator-section'
 
 
 def get_lead_by_token(token: str) -> Lead | None:
