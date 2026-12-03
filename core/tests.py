@@ -12,6 +12,7 @@ from django.test import RequestFactory, TestCase, override_settings
 from django.utils import translation
 
 from core.models import Lead, SiteConfiguration
+from core.outreach import maybe_send_instagram_optin_email
 from core.ratelimit_keys import client_ip
 from products.models import Service
 
@@ -309,3 +310,34 @@ class LeadTelegramResponseTest(TestCase):
         self.assertEqual(data['telegram_url'], '')
         client_mail = mail.outbox[-1]
         self.assertNotIn('t.me/', client_mail.body)
+
+
+class InstagramOptinEmailTest(TestCase):
+    """WP4: письмо с Telegram-ссылкой лидам из Instagram-синка."""
+
+    @override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend',
+                       TG_LEAD_EMAIL_ENABLED=False)
+    def test_flag_off_sends_nothing(self) -> None:
+        lead = Lead.objects.create(name='Anna', phone='+48123123123',
+                                   email='anna@example.com')
+        maybe_send_instagram_optin_email(lead)
+        self.assertEqual(len(mail.outbox), 0)
+
+    @override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend',
+                       TELEGRAM_BOT_USERNAME='goldclean_test_bot')
+    def test_flag_on_sends_polish_email_with_link(self) -> None:
+        lead = Lead.objects.create(name='Anna', phone='+48123123123',
+                                   email='anna@example.com')
+        maybe_send_instagram_optin_email(lead)
+        self.assertEqual(len(mail.outbox), 1)
+        # язык лида из Instagram — польский по умолчанию
+        self.assertIn('Chcesz szybszej odpowiedzi?', mail.outbox[0].body)
+        self.assertIn(f'https://t.me/goldclean_test_bot?start={lead.tg_token}',
+                      mail.outbox[0].body)
+
+    @override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend')
+    def test_invalid_email_is_skipped(self) -> None:
+        # .create() не валидирует поле, мусорный адрес отсекает отправка
+        lead = Lead.objects.create(name='X', phone='+48123123123', email='not-an-email')
+        maybe_send_instagram_optin_email(lead)
+        self.assertEqual(len(mail.outbox), 0)

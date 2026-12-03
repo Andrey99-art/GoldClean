@@ -60,3 +60,11 @@ def send_lead_optin_email(lead: Lead) -> None:
         recipient_list=[lead.email],
         fail_silently=True,
     )
+
+
+def maybe_send_instagram_optin_email(lead: Lead) -> None:
+    """Письмо лидам из Instagram-синка: выключается флагом TG_LEAD_EMAIL_ENABLED,
+    чтобы владелец мог остановить рассылку без деплоя."""
+    if not getattr(settings, 'TG_LEAD_EMAIL_ENABLED', True):
+        return
+    send_lead_optin_email(lead)

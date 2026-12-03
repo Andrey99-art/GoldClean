@@ -15,6 +15,7 @@ from google.oauth2.service_account import Credentials
 from googleapiclient.discovery import build
 
 from core.models import Lead
+from core.outreach import maybe_send_instagram_optin_email
 from core.telegram import notify_new_lead
 
 
@@ -149,7 +150,7 @@ class Command(BaseCommand):
                     created_count += 1
                     continue
                 
-                Lead.objects.create(
+                lead = Lead.objects.create(
                     name=name,
                     phone=phone,
                     email=email,
@@ -172,9 +173,14 @@ class Command(BaseCommand):
                 created_count += 1
                 self.stdout.write(self.style.SUCCESS(f'  ✅ Строка {i}: {name} ({phone})'))
                 try:
-                    notify_new_lead(Lead.objects.get(sheets_row_id=i))
+                    notify_new_lead(lead)
                 except Exception as e:
                     self.stderr.write(f'  ⚠️ Telegram: {e}')
+                try:
+                    # письмо лиду с deep-link бота; флаг TG_LEAD_EMAIL_ENABLED
+                    maybe_send_instagram_optin_email(lead)
+                except Exception as e:
+                    self.stderr.write(f'  ⚠️ Opt-in email: {e}')
                 
             except Exception as e:
                 error_count += 1
