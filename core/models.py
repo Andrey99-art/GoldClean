@@ -1,5 +1,6 @@
 # File: core/models.py
 
+import secrets
 from pathlib import Path
 
 from django.conf import settings
@@ -134,6 +135,57 @@ class SiteConfiguration(SingletonModel):
         _("Новогоднее оформление"),
         default=False,
         help_text=_("Включить падающий снег и новогоднюю шапку на логотипе")
+    )
+
+    # === TELEGRAM-БОТ ЛИДОВ ===
+    # Тексты меняет владелец в админке без правки кода; {name} подставляет имя лида.
+    tg_greeting_pl = models.TextField(
+        _("Telegram: приветствие (PL)"),
+        default="Dzień dobry, {name}! Tu Gold Clean — profesjonalne sprzątanie w Warszawie. "
+                "Otrzymaliśmy Twoje zgłoszenie. Doprecyzuj, proszę, zakres usługi — "
+                "wybierz poniżej, a przygotujemy dokładną wycenę.",
+        help_text=_("Первое сообщение бота лиду на польском. Плейсхолдер {name} = имя лида."),
+    )
+    tg_greeting_en = models.TextField(
+        _("Telegram: приветствие (EN)"),
+        default="Good afternoon, {name}! This is Gold Clean — professional cleaning in Warsaw. "
+                "We have received your request. Please tell us what you need cleaned — "
+                "choose below and we will prepare an exact quote.",
+    )
+    tg_greeting_ru = models.TextField(
+        _("Telegram: приветствие (RU)"),
+        default="Добрый день, {name}! Это Gold Clean — профессиональная уборка в Варшаве. "
+                "Мы получили вашу заявку. Уточните, пожалуйста, что именно нужно убрать — "
+                "выберите услугу ниже, и мы подготовим точную цену.",
+    )
+    tg_greeting_uk = models.TextField(
+        _("Telegram: приветствие (UK)"),
+        default="Добрий день, {name}! Це Gold Clean — професійне прибирання у Варшаві. "
+                "Ми отримали вашу заявку. Уточніть, будь ласка, що саме потрібно прибрати — "
+                "оберіть послугу нижче, і ми підготуємо точну ціну.",
+    )
+    tg_autoreply_pl = models.TextField(
+        _("Telegram: автоответ (PL)"),
+        default="Dziękujemy za wiadomość! Najszybciej pomożemy przez przyciski poniżej "
+                "lub telefonicznie: +48 781 628 269. Możesz też od razu obliczyć cenę "
+                "w kalkulatorze na naszej stronie.",
+        help_text=_("Ответ на нераспознанный текст лида на польском."),
+    )
+    tg_autoreply_en = models.TextField(
+        _("Telegram: автоответ (EN)"),
+        default="Thank you for your message! The fastest way is to use the buttons below "
+                "or call us: +48 781 628 269. You can also calculate the price right away "
+                "on our website.",
+    )
+    tg_autoreply_ru = models.TextField(
+        _("Telegram: автоответ (RU)"),
+        default="Спасибо за сообщение! Быстрее всего поможем через кнопки ниже или по телефону: "
+                "+48 781 628 269. Вы также можете сразу рассчитать цену в калькуляторе на нашем сайте.",
+    )
+    tg_autoreply_uk = models.TextField(
+        _("Telegram: автоответ (UK)"),
+        default="Дякуємо за повідомлення! Найшвидше допоможемо через кнопки нижче або за телефоном: "
+                "+48 781 628 269. Ви також можете одразу розрахувати ціну в калькуляторі на нашому сайті.",
     )
 
     def __str__(self):
@@ -298,6 +350,12 @@ class PromoBanner(models.Model):
     is_visible.short_description = _("Currently Visible")
 
 
+def _generate_tg_token() -> str:
+    """Токен deep-link t.me/<bot>?start=<token>: 22 символа urlsafe,
+    влезает в лимит start-параметра Telegram (64)."""
+    return secrets.token_urlsafe(16)
+
+
 class Lead(models.Model):
     """
     Модель для хранения заявок с pop-up формы.
@@ -368,7 +426,50 @@ class Lead(models.Model):
     order_amount = models.DecimalField(_('Order Amount'), max_digits=10, decimal_places=2, null=True, blank=True)
     lead_received_at = models.DateTimeField(_('Lead Received At'), null=True, blank=True, help_text='Время поступления из Google Sheets')
     sheets_row_id = models.PositiveIntegerField(_('Sheets Row ID'), null=True, blank=True, unique=True, help_text='Номер строки в Google Sheets для предотвращения дублей')
-    
+
+    # === TELEGRAM-БОТ ЛИДОВ (opt-in через deep-link) ===
+    # null=True у tg_token: старые строки до backfill-миграции не имеют токена
+    language = models.CharField(
+        _('Language'),
+        max_length=7,
+        default='pl',
+        help_text='Язык страницы, с которой пришёл лид; бот отвечает на нём',
+    )
+    tg_token = models.CharField(
+        _('Telegram token'),
+        max_length=32,
+        unique=True,
+        blank=True,
+        null=True,
+        default=_generate_tg_token,
+        help_text='Случайный токен deep-link, выдаётся при создании лида',
+    )
+    tg_chat_id = models.BigIntegerField(
+        _('Telegram chat id'),
+        null=True,
+        blank=True,
+        help_text='Чат лида в Telegram после нажатия Start',
+    )
+    tg_opted_in_at = models.DateTimeField(
+        _('Telegram opt-in at'),
+        null=True,
+        blank=True,
+        help_text='Момент, когда лид открыл бота',
+    )
+    tg_choices = models.JSONField(
+        _('Telegram choices'),
+        default=dict,
+        blank=True,
+        help_text='Ответы воронки: услуга, частота, предпочтение связи',
+    )
+    tg_state = models.CharField(
+        _('Telegram funnel state'),
+        max_length=20,
+        blank=True,
+        default='',
+        help_text='Шаг воронки или done/blocked',
+    )
+
     class Meta:
         verbose_name = _('Lead')
         verbose_name_plural = _('Leads')

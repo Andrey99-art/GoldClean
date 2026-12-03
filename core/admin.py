@@ -141,6 +141,15 @@ class SiteConfigurationAdmin(SingletonModelAdmin):
             'fields': ('telegram_link', 'whatsapp_link', 'instagram_link'),
             'classes': ('collapse',)
         }),
+        ('🤖 Telegram-бот лидов', {
+            'fields': (
+                'tg_greeting_pl', 'tg_greeting_en', 'tg_greeting_ru', 'tg_greeting_uk',
+                'tg_autoreply_pl', 'tg_autoreply_en', 'tg_autoreply_ru', 'tg_autoreply_uk',
+            ),
+            'description': 'Тексты, которыми бот отвечает лидам после нажатия Start. '
+                           'Плейсхолдер {name} подставляет имя лида.',
+            'classes': ('collapse',)
+        }),
     )
 
 @admin.register(PromoBanner)
@@ -216,6 +225,7 @@ class LeadAdmin(admin.ModelAdmin):
         'email',
         'service_name',
         'status_colored',
+        'tg_opted_in',
         'processing_status',
         'order_status',
         'source',
@@ -225,11 +235,12 @@ class LeadAdmin(admin.ModelAdmin):
     ]
     list_filter = ['status', 'processing_status', 'order_status', 'source', 'platform', 'created_at']
     search_fields = ['name', 'phone', 'email', 'message', 'service_name', 'campaign']
-    readonly_fields = ['created_at', 'updated_at', 'ip_address', 'user_agent', 'sheets_row_id']
+    readonly_fields = ['created_at', 'updated_at', 'ip_address', 'user_agent', 'sheets_row_id',
+                       'tg_token', 'tg_chat_id', 'tg_opted_in_at', 'tg_choices', 'tg_state']
     ordering = ['-created_at']
     date_hierarchy = 'created_at'
     list_per_page = 25
-    
+
     fieldsets = (
         ('👤 Контактная информация', {
             'fields': ('name', 'phone', 'email', 'message')
@@ -239,6 +250,10 @@ class LeadAdmin(admin.ModelAdmin):
         }),
         ('📊 Статус', {
             'fields': ('status', 'processing_status', 'order_status', 'processing_time', 'admin_notes', 'converted_user')
+        }),
+        ('🤖 Telegram', {
+            'fields': ('language', 'tg_token', 'tg_chat_id', 'tg_opted_in_at', 'tg_choices', 'tg_state'),
+            'classes': ('collapse',)
         }),
         ('📢 Рекламная информация', {
             'fields': ('source', 'platform', 'audience', 'campaign', 'ad_group', 'lead_received_at'),
@@ -270,6 +285,11 @@ class LeadAdmin(admin.ModelAdmin):
         return format_html(
             '<span style="color: #666; font-size: 11px;">Pop-up форма</span>'
         )
+
+    @admin.display(description='TG', boolean=True)
+    def tg_opted_in(self, obj):
+        # Флажок в списке: зашёл ли лид в бота (сигнал горячести лида)
+        return obj.tg_opted_in_at is not None
     
     # === ЭКСПОРТ В EXCEL ===
     @admin.action(description='📥 Экспорт в Excel')

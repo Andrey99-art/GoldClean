@@ -11,6 +11,7 @@ from django.core.cache import caches
 from django.test import RequestFactory, TestCase, override_settings
 from django.utils import translation
 
+from core.models import Lead, SiteConfiguration
 from core.ratelimit_keys import client_ip
 from products.models import Service
 
@@ -237,3 +238,29 @@ class SecurityHeadersTest(TestCase):
         })
         response = self.client.post('/csp-report/', payload, content_type='application/csp-report')
         self.assertEqual(response.status_code, 204)
+
+
+class LeadTelegramFieldsTest(TestCase):
+    """WP0: поля Telegram-бота на Lead и тексты бота в SiteConfiguration."""
+
+    def test_tg_token_unique_and_generated(self) -> None:
+        leads = [
+            Lead.objects.create(
+                name=f'L{i}', phone=f'+48123{i:06d}', email=f'l{i}@example.com'
+            )
+            for i in range(50)
+        ]
+        tokens = {lead.tg_token for lead in leads}
+        # Токен выдаётся при создании и уникален у каждого лида
+        self.assertEqual(len(tokens), 50)
+        self.assertTrue(all(lead.tg_token and len(lead.tg_token) <= 32 for lead in leads))
+
+    def test_language_defaults_to_polish(self) -> None:
+        lead = Lead.objects.create(name='Jan', phone='+48123123123', email='jan@example.com')
+        self.assertEqual(lead.language, 'pl')
+
+    def test_bot_copy_defaults_present_for_all_languages(self) -> None:
+        config = SiteConfiguration.get_solo()
+        for lang in ('pl', 'en', 'ru', 'uk'):
+            self.assertIn('{name}', getattr(config, f'tg_greeting_{lang}'))
+            self.assertTrue(getattr(config, f'tg_autoreply_{lang}').strip())
