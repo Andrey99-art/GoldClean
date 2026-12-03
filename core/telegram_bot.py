@@ -43,20 +43,21 @@ KEYWORD_INTENTS = {
 # в SiteConfiguration, здесь только фиксированные элементы интерфейса.
 COPY = {
     'pl': {
-        'service_question': 'Jaką usługę potrzebujesz?',
-        'other': 'Inna usługa / pytanie',
-        'frequency_question': 'Jak często sprzątać?',
+        # Иконки на заголовках шагов (🔁📞) и ✅ на финале — фирменный
+        # приём, кнопки внутри шага оставляем чистыми
+        'other': '💬 Inna usługa / pytanie',
+        'frequency_question': '🔁 Jak często sprzątać?',
         'freq_one_time': 'Jednorazowo',
         'freq_weekly': 'Co tydzień',
         'freq_bi_weekly': 'Co 2 tygodnie',
         'freq_monthly': 'Raz w miesiącu',
         'freq_skip': 'Pomiń',
-        'contact_question': 'Jak się z Tobą skontaktować?',
+        'contact_question': '📞 Jak się z Tobą skontaktować?',
         'call_me': 'Proszę o telefon',
         'calculator': 'Kalkulator ceny',
         'write_text': 'Napiszę tutaj',
-        'await_text': 'Świetnie — napisz swoją wiadomość tutaj.',
-        'final': 'Dziękujemy! Skontaktujemy się wkrótce. Jeśli chcesz, od razu '
+        'await_text': '💬 Świetnie — napisz swoją wiadomość tutaj.',
+        'final': '✅ Dziękujemy! Skontaktujemy się wkrótce. Jeśli chcesz, od razu '
                  'oblicz cenę w kalkulatorze.',
         'invalid_token': 'Nie mogliśmy znaleźć Twojego zgłoszenia. Otwórz link '
                          'z formularza lub strony goldclean2026.pl.',
@@ -69,20 +70,19 @@ COPY = {
         'hours_reply': 'Zadzwoń do nas: +48 781 628 269.',
     },
     'en': {
-        'service_question': 'Which service do you need?',
-        'other': 'Other service / question',
-        'frequency_question': 'How often?',
+        'other': '💬 Other service / question',
+        'frequency_question': '🔁 How often?',
         'freq_one_time': 'One time',
         'freq_weekly': 'Weekly',
         'freq_bi_weekly': 'Every 2 weeks',
         'freq_monthly': 'Monthly',
         'freq_skip': 'Skip',
-        'contact_question': 'How should we contact you?',
+        'contact_question': '📞 How should we contact you?',
         'call_me': 'Please call me',
         'calculator': 'Price calculator',
         'write_text': 'I will type here',
-        'await_text': 'Great — type your message here.',
-        'final': 'Thank you! We will contact you shortly. You can also calculate '
+        'await_text': '💬 Great — type your message here.',
+        'final': '✅ Thank you! We will contact you shortly. You can also calculate '
                  'the price right away.',
         'invalid_token': 'We could not find your request. Please open the link from '
                          'our website goldclean2026.pl.',
@@ -95,20 +95,19 @@ COPY = {
         'hours_reply': 'Call us: +48 781 628 269.',
     },
     'ru': {
-        'service_question': 'Какая услуга вам нужна?',
-        'other': 'Другая услуга / вопрос',
-        'frequency_question': 'Как часто нужна уборка?',
+        'other': '💬 Другая услуга / вопрос',
+        'frequency_question': '🔁 Как часто нужна уборка?',
         'freq_one_time': 'Разовая',
         'freq_weekly': 'Еженедельно',
         'freq_bi_weekly': 'Раз в 2 недели',
         'freq_monthly': 'Ежемесячно',
         'freq_skip': 'Пропустить',
-        'contact_question': 'Как с вами связаться?',
+        'contact_question': '📞 Как с вами связаться?',
         'call_me': 'Просим перезвонить',
         'calculator': 'Калькулятор цены',
         'write_text': 'Напишу здесь',
-        'await_text': 'Отлично — напишите ваше сообщение здесь.',
-        'final': 'Спасибо! Мы свяжемся с вами в ближайшее время. Можете сразу '
+        'await_text': '💬 Отлично — напишите ваше сообщение здесь.',
+        'final': '✅ Спасибо! Мы свяжемся с вами в ближайшее время. Можете сразу '
                  'рассчитать цену в калькуляторе.',
         'invalid_token': 'Не удалось найти вашу заявку. Откройте ссылку с нашего '
                          'сайта goldclean2026.pl.',
@@ -121,20 +120,19 @@ COPY = {
         'hours_reply': 'Позвоните нам: +48 781 628 269.',
     },
     'uk': {
-        'service_question': 'Яка послуга вам потрібна?',
-        'other': 'Інша послуга / питання',
-        'frequency_question': 'Як часто потрібне прибирання?',
+        'other': '💬 Інша послуга / питання',
+        'frequency_question': '🔁 Як часто потрібне прибирання?',
         'freq_one_time': 'Одноразово',
         'freq_weekly': 'Щотижня',
         'freq_bi_weekly': 'Раз на 2 тижні',
         'freq_monthly': 'Раз на місяць',
         'freq_skip': 'Пропустити',
-        'contact_question': 'Як з вами зв’язатися?',
+        'contact_question': '📞 Як з вами зв’язатися?',
         'call_me': 'Просимо передзвонити',
         'calculator': 'Калькулятор ціни',
         'write_text': 'Напишу тут',
-        'await_text': 'Чудово — напишіть своє повідомлення тут.',
-        'final': 'Дякуємо! Ми зв’яжемося з вами найближчим часом. Можете одразу '
+        'await_text': '💬 Чудово — напишіть своє повідомлення тут.',
+        'final': '✅ Дякуємо! Ми зв’яжемося з вами найближчим часом. Можете одразу '
                  'розрахувати ціну в калькуляторі.',
         'invalid_token': 'Не вдалося знайти вашу заявку. Відкрийте посилання з нашого '
                          'сайту goldclean2026.pl.',
