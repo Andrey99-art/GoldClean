@@ -1,42 +1,44 @@
 # STATE
 
-Updated: 2026-12-02 (after audit step 2)
+Updated: 2026-12-03 (Telegram lead bot built: WP0–WP4, not yet deployed)
 
 ## Goal
-Live multilingual Django site for Gold Clean (Warsaw cleaning service); audit-driven hardening in progress on main.
+Live multilingual Django site for Gold Clean (Warsaw cleaning service); security, SEO and performance hardening + opt-in Telegram lead bot on main, deployed by the owner (push → server pull → compose).
 
 ## Done (latest first, at most 8)
-- Audit step 2 (WP1–WP12) in commits 674325f..HEAD: rate limits (django-ratelimit, DB-backed cache), HTTPS/HSTS/secure cookies from env, lead/calculator validation + HTML/Telegram escaping, Stripe webhook idempotency + session-scoped order access, admin dashboard real statuses, manifest static + SRI + dead lottie removed, WebP images (~5.3 MB → ~200 KB) + upload compression, JSON-LD LocalBusiness, SEO head/robots/noindex, consent-gated GTM, gunicorn gthread + DB indexes. 33 tests, all green.
-- WP12: sitemap published `http://example.com` (Django sites default) — data migration `core.0015_set_site_domain` sets goldclean2026.pl; live sitemap now 24 URLs on the real domain. Missing payment_success/payment_cancel templates (post-Stripe 500) added.
-- Audit step 1 (bd89544): env-based Telegram creds, dev console email, Decimal price, llms.txt routes, robots dedup, branded 404/500.
-- Migration history fixed (84bdbbe): duplicate whatsapp_link AddField removed; fresh DBs linear.
-- Git hygiene: CRLF phantoms via core.autocrlf=input; data_dump.json untracked.
-- Local dev: `.env` now sets DEBUG=True (prod hardening and SMTP only on server); stack runs on 8001/5433 via `.qwen/tmp/compose.local-ports.yml` (Compose `!override`).
+- **Lead bot `542d938..c4a9fb9`** (77 tests green, NOT deployed): `Lead.language/tg_*` + token backfill (0016–0018); bot copy in `SiteConfiguration` (admin-editable, pl/en/ru/uk); `core/telegram_bot.py` — opt-in deep link, funnel услуги→частота→контакт, calculator URL button, keyword auto-replies (price/date/hours), forward to company chat, blocked-bot marking, 30/min throttle; webhook `POST /telegram/webhook/` (secret header, always-200); `setup_telegram_webhook` command (refuses DEBUG without --force); popup TG button + `lead_id`/`telegram_url` in form response; confirmation email with link (website + Instagram via `TG_LEAD_EMAIL_ENABLED`). Plan: `TELEGRAM_LEAD_BOT_PLAN.md`.
+- `16ec955` a11y: aria-label чекбоксов, тёмный текст на золотых CTA, зоны нажатия карусели, порядок заголовков. Deployed (origin/main = prod до бота).
+- `9a2f789` robots без Llms-Txt, llms.txt как Markdown, CSP для шрифтов Google, aria-label, квадратная иконка дома.
+- `b9a916d` один `<link>` Google Fonts вместо @import; `5ac6d37` page-scoped flatpickr/glightbox/swiper/tsparticles.
+- `99cb8b5` + `6088dfa` WebP для иконок/загрузок, preload hero (media 3 466 KB → ~1 MB).
+- Audit step 2 (`674325f..f77b76c`, deployed): rate limits, env-секреты, validation/escaping, webhook dedupe, SRI, JSON-LD, robots/consent-gated GTM, sitemap на реальном домене.
+
+## Metrics
+- PageSpeed mobile: Performance **72**, LCP **7.9 s** (элемент LCP не идентифицирован), FCP ~2.2 s, CLS 0; desktop 80.
+- Homepage media ~1 MB; SSL Labs **A+**; SecurityHeaders **B** (до включения CSP_ENFORCE).
 
 ## Next
-1. OWNER deploy (exact block in chat, 2026-12-02): revoke Telegram token in @BotFather → server `.env` gets TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_IDS + ALLOWED_HOSTS/CSRF_TRUSTED_ORIGINS → verify nginx X-Forwarded-Proto/For → push → server pull → `docker compose up -d --build web` → live curl + browser gates.
-2. OWNER browser gates: `/pl/` (logo/hero/consent flow), calculator→order (cash + card test mode), `/admin/` dashboard, Rich Results, OG debugger, Lighthouse before/after.
-3. OWNER: generate `static/images/og-image.jpg` (1200×630) from the Qwen prompt in AUDIT_STEP2_EXECUTION_PLAN.md WP9.5b; then switch og:image default (currently logo.webp).
-4. After deploy (server one-off): `docker compose exec web python manage.py compress_media` to shrink existing gallery uploads.
-5. Translation pass (report: pl 79 / ru 39 / uk 74 untranslated strings) — content decision.
+1. **OWNER — deploy бота:** серверный `.env` += `TELEGRAM_BOT_USERNAME=<без @>`, `TELEGRAM_WEBHOOK_SECRET=<python3 -c "import secrets; print(secrets.token_urlsafe(32))">` → push → pull → `docker compose up -d --build web` → `docker compose exec web python manage.py setup_telegram_webhook` → живые ворота: заявка на `/pl/` → кнопка TG → Start → воронка → итог в рабочем чате; текст «jaka cena?» → автоответ + калькулятор; `/ru/` → по-русски. Откат: `setup_telegram_webhook --delete` или `TG_LEAD_EMAIL_ENABLED=0`.
+2. Re-scan PageSpeed mobile `?v=8` (теперь после бота): Accessibility > 84, Agentic 3/3, BP 100; снять **LCP breakdown** для последнего рывка LCP.
+3. CSP: при чистом `docker compose logs web | grep 'CSP violation'` → `CSP_ENFORCE=True` в серверном `.env` → SecurityHeaders A.
+4. DNS: `CAA 0 issue "letsencrypt.org"`; решение по HSTS preload (выключено осознанно).
+5. OWNER: `static/images/og-image.jpg` (1200×630, промпт в AUDIT_STEP2 WP9.5b) → дефолт og_image.
+6. Переводческий проход: непереведённые msgstr выросли (новые поля бота) — pl/ru/uk.
+7. Housekeeping: `.env.bak*` в `.gitignore`; старые `.jpeg`/`.png` в media/ и static/images.
 
 ## Open (blockers, questions, known bugs)
-- Telegram token revocation + server `.env` lines are REQUIRED before deploy, else prod notifications die.
-- nginx must forward X-Forwarded-Proto (SECURE_SSL_REDIRECT loop) and X-Forwarded-For (rate-limit key).
-- Prod SECRET_KEY may be weak (W009) — rotate only deliberately (logs everyone out).
-- HSTS preload left off (W021) by decision.
-- data_dump.json history purge pending GitHub visibility check.
-- Decisions D1–D6 applied with recommended defaults; owner may override.
+- **Бот не задеплоен**: на сервере нет `TELEGRAM_BOT_USERNAME`/`TELEGRAM_WEBHOOK_SECRET`; тексты бота (приветствие/автоответ) — черновики, финальные формулировки утверждаются владельцем в админке (Site Configuration → Telegram-бот лидов).
+- Владелец утверждает тёмный текст на золотых CTA (визуальный гейт `16ec955`).
+- LCP-элемент не идентифицирован (PSI breakdown не снят); CSP report-only; Hardenize: нет CAA/DNSSEC, SPF/DMARC (домен почту не шлёт).
+- `makemessages` локально требует `--ignore=./venv --ignore=./venv/*` (в дереве непtracked Windows-venv); `compilemessages` заходит в venv — безвредно.
+- Серверные `.env.bak.2026-12-01` и nginx `goldclean.bak.*` существуют (вне git).
 
 ## Decisions (why, at most 8)
-- Rate limiting on DB cache alias: LocMem is per-worker, 3 workers would triple every limit.
-- Stripe webhook dedupe by event id inside transaction; mail after commit so rollback can't leave sent mail.
-- Order success/checkout scoped to session marker (`last_order_id`) — closes cross-visitor leak.
-- Revenue month = completed only; pending tile = status 'new' (choices have no 'pending'/'confirmed').
-- Images WebP; upload compression on create only (re-encode degrades JPEG); `compress_media` for old files.
-- GTM loads only after cookie consent; noscript iframe removed (cannot be consent-gated).
-- Static manifest hashing prod-only (DEBUG uses plain compressed storage); CDN assets pinned + SRI.
-- Sitemap/canonical domain comes from django.contrib.sites, set by data migration.
-- Python functions touched get type annotations (owner rule).
-- Commit directly to main, never push; deploys are owner-run prepared commands.
-- Never automate: live Stripe calls, real Gmail/SMTP sends, anything on the production server/DB.
+- Owner deploys: assistant commits only; push/pull/restart run by the owner.
+- Бот лидов — **opt-in** (deep-link): бот не может писать на телефон первым; SMS-шлюз и userbot отклонены (деньги/бан), LLM — цена и галлюцинации. Полный заказ живёт в калькуляторе сайта, в чате только квалификация.
+- Язык лида = язык страницы заявки (Instagram → pl); тексты бота редактируются в `SiteConfiguration` без кода.
+- Уведомление о пройденной воронке — один раз на лида (guard по `tg_state`); пересланный чат не перепривязывается (анти-пересылка токена).
+- Rate limits на DB cache alias; webhook отвечает Telegram всегда 200 (иначе ретраи); секрет в заголовке `hmac.compare_digest`.
+- Images: WebP on create only; `compress_media` для старых; manifest hashing prod-only; SRI на CDN.
+- CSP report-only first, enforce via env после чистых логов.
+- Python functions touched get type annotations (owner rule); comments and commit messages in Russian, chat in English.
