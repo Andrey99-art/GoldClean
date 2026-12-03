@@ -2,7 +2,7 @@
 from django.contrib import admin
 from django.urls import path, include
 from orders.views import stripe_webhook
-from core.views import csp_report
+from core.views import csp_report, telegram_webhook
 from django.conf.urls.i18n import i18n_patterns
 from django.conf import settings
 from django.conf.urls.static import static
@@ -190,6 +190,8 @@ urlpatterns = [
     path('i18n/', include('django.conf.urls.i18n')),
     # Stripe Webhook (без языкового префикса для Stripe)
     path('order/webhook/', stripe_webhook, name='stripe_webhook_direct'),
+    # Telegram Webhook (тоже без префикса: Bot API постит на один фиксированный URL)
+    path('telegram/webhook/', telegram_webhook, name='telegram_webhook'),
 ]
 
 urlpatterns += i18n_patterns(

@@ -426,3 +426,49 @@ def notify_company_funnel(lead: Lead) -> None:
         '👉 <a href="' + crm + '">Открыть в CRM</a>'
     )
     send_telegram(msg)
+
+
+def _lead_by_chat(chat_id: int | None) -> Lead | None:
+    """Лид по привязанному чату; при повторных заявках одного человека
+    берём самую свежую."""
+    if not chat_id:
+        return None
+    return Lead.objects.filter(tg_chat_id=chat_id).order_by('-created_at').first()
+
+
+def handle_update(update: dict) -> None:
+    """Один update из webhook: /start, текст лида или нажатая кнопка.
+    Может вызываться только из telegram_webhook — он уже сверил secret."""
+    message = update.get('message') or {}
+    chat_id = (message.get('chat') or {}).get('id')
+    if chat_id and message.get('text'):
+        text = message['text'].strip()
+        if text.startswith('/start'):
+            # start бывает и без payload: бот открыли напрямую, не по ссылке
+            parts = text.split(maxsplit=1)
+            lead = get_lead_by_token(parts[1].strip() if len(parts) > 1 else '')
+            if lead:
+                handle_start(lead, chat_id)
+            elif not _throttled(chat_id):
+                send_message(chat_id, COPY['pl']['invalid_token'])
+        else:
+            lead = _lead_by_chat(chat_id)
+            if lead:
+                handle_text(lead, text)
+            elif not _throttled(chat_id):
+                # неизвестный чат: вежливый отказ без персональных данных
+                send_message(chat_id, COPY['pl']['invalid_token'])
+        return
+
+    callback = update.get('callback_query') or {}
+    if callback:
+        callback_chat = ((callback.get('message') or {}).get('chat') or {}).get('id')
+        lead = _lead_by_chat(callback_chat)
+        if lead:
+            handle_callback(
+                lead,
+                callback.get('data', ''),
+                (callback.get('message') or {}).get('message_id') or 0,
+            )
+        # пустой ответ обязателен: снимает «часики» на кнопке у клиента
+        answer_callback(callback.get('id', ''))

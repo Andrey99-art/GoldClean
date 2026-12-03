@@ -3,9 +3,12 @@
 # на весь класс, токен тестовый, уведомления в рабочий чат замоканы.
 
 import json
+from io import StringIO
 from unittest import mock
 
 from django.core.cache import caches
+from django.core.management import call_command
+from django.core.management.base import CommandError
 from django.test import TestCase, override_settings
 
 from core import telegram_bot
@@ -309,3 +312,99 @@ class EditFallbackTest(BotTestCase):
         telegram_bot.handle_callback(self.lead, f'svc:{self.service.pk}', message_id=99)
         # только сама правка, без дубля сообщения
         self.assertEqual(len(self.bot_calls()), calls_before + 1)
+
+
+WEBHOOK_SECRET = 'test-secret'
+
+
+@override_settings(TELEGRAM_WEBHOOK_SECRET=WEBHOOK_SECRET)
+class WebhookTest(BotTestCase):
+    """telegram_webhook: secret сверен до обработки; сбой не меняет ответ 200."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.lead = make_lead()
+
+    def _post_update(self, update: dict, secret: str = WEBHOOK_SECRET):
+        return self.client.post(
+            '/telegram/webhook/',
+            data=json.dumps(update),
+            content_type='application/json',
+            headers={'X-Telegram-Bot-Api-Secret-Token': secret},
+        )
+
+    def test_wrong_secret_is_forbidden(self) -> None:
+        response = self._post_update({}, secret='evil')
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(len(self.bot_calls()), 0)
+
+    def test_unset_secret_is_service_unavailable(self) -> None:
+        # незакрытый webhook не должен принимать чужие updates
+        with override_settings(TELEGRAM_WEBHOOK_SECRET=''):
+            response = self._post_update({})
+        self.assertEqual(response.status_code, 503)
+
+    def test_non_post_rejected(self) -> None:
+        response = self.client.get('/telegram/webhook/')
+        self.assertEqual(response.status_code, 405)
+
+    def test_garbage_body_answered_200_without_processing(self) -> None:
+        response = self.client.post(
+            '/telegram/webhook/',
+            data='not-json',
+            content_type='application/json',
+            headers={'X-Telegram-Bot-Api-Secret-Token': WEBHOOK_SECRET},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(self.bot_calls()), 0)
+
+    def test_start_binds_lead_and_greets(self) -> None:
+        update = {'message': {'chat': {'id': 555}, 'text': f'/start {self.lead.tg_token}'}}
+        response = self._post_update(update)
+        self.assertEqual(response.status_code, 200)
+        self.lead.refresh_from_db()
+        self.assertEqual(self.lead.tg_chat_id, 555)
+        self.assertIn('Jan', self.bot_calls()[0].kwargs['json']['text'])
+
+    def test_start_with_unknown_token_gets_neutral_reply(self) -> None:
+        update = {'message': {'chat': {'id': 666}, 'text': '/start no-such-token'}}
+        response = self._post_update(update)
+        self.assertEqual(response.status_code, 200)
+        text = self.bot_calls()[0].kwargs['json']['text']
+        self.assertIn('goldclean2026.pl', text)
+        self.assertNotIn('Jan', text)
+
+    def test_unknown_text_chat_gets_neutral_reply(self) -> None:
+        update = {'message': {'chat': {'id': 777}, 'text': 'hello?'}}
+        response = self._post_update(update)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(self.bot_calls()), 1)
+
+    def test_callback_processed_and_answered(self) -> None:
+        telegram_bot.handle_start(self.lead, chat_id=555)
+        self.lead.refresh_from_db()
+        service = Service.objects.create(
+            name='Std', slug='std-wh', base_price=90, price_per_room=0,
+            price_per_bathroom=0, base_duration_minutes=60, is_active=True,
+        )
+        update = {'callback_query': {
+            'id': 'cbq1',
+            'data': f'svc:{service.pk}',
+            'message': {'chat': {'id': 555}, 'message_id': 42},
+        }}
+        response = self._post_update(update)
+        self.assertEqual(response.status_code, 200)
+        self.lead.refresh_from_db()
+        self.assertEqual(self.lead.tg_state, 'frequency')
+        called_methods = [c.args[0].rsplit('/', 1)[-1] for c in self.bot_calls()]
+        # кнопка у лида не должна «крутиться» вечно
+        self.assertIn('answerCallbackQuery', called_methods)
+        self.assertIn('editMessageText', called_methods)
+
+
+class SetupWebhookCommandTest(TestCase):
+    def test_refuses_to_run_in_debug(self) -> None:
+        # локальная защита: DEBUG=True не должен дёргать живой Bot API
+        with override_settings(DEBUG=True):
+            with self.assertRaises(CommandError):
+                call_command('setup_telegram_webhook', stdout=StringIO())

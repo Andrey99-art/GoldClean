@@ -218,3 +218,10 @@ TELEGRAM_CHAT_IDS = [
     int(chat_id) for chat_id in os.environ.get('TELEGRAM_CHAT_IDS', '').split(',')
     if chat_id.strip()
 ]
+# === TELEGRAM-БОТ ЛИДОВ (opt-in через deep-link) ===
+TELEGRAM_BOT_USERNAME = os.environ.get('TELEGRAM_BOT_USERNAME', '')
+# Сверка заголовка X-Telegram-Bot-Api-Secret-Token на /telegram/webhook/;
+# без значения webhook отвечает 503 и ничего не обрабатывает
+TELEGRAM_WEBHOOK_SECRET = os.environ.get('TELEGRAM_WEBHOOK_SECRET', '')
+# Письмо с Telegram-ссылкой лидам из Instagram-синка; 0 отключает
+TG_LEAD_EMAIL_ENABLED = os.environ.get('TG_LEAD_EMAIL_ENABLED', '1') == '1'

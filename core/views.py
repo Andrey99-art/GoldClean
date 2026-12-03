@@ -1,11 +1,12 @@
 # File: core/views.py
 
+import hmac
 import json
 import logging
 from decimal import Decimal
 from datetime import datetime, timedelta
 
-from django.http import HttpRequest, HttpResponse, JsonResponse
+from django.http import HttpRequest, HttpResponse, HttpResponseForbidden, JsonResponse
 from django.views.decorators.http import require_POST
 from django.views.decorators.csrf import csrf_exempt, csrf_protect
 from django.core.mail import send_mail
@@ -34,6 +35,7 @@ from reviews.models import Review
 
 from .models import CleaningArea
 from .structured_data import localbusiness_jsonld
+from .telegram_bot import handle_update
 from .utils import format_duration
 
 logger = logging.getLogger(__name__)
@@ -67,6 +69,33 @@ def csp_report(request: HttpRequest) -> HttpResponse:
     except (json.JSONDecodeError, AttributeError):
         logger.warning('CSP report: invalid payload')
     return HttpResponse(status=204)
+
+
+@require_POST
+@csrf_exempt
+def telegram_webhook(request: HttpRequest) -> HttpResponse:
+    """Webhook Bot API. Secret-токен в заголовке — единственный вход;
+    сверяем до любой обработки. На разобранный update отвечаем 200 всегда:
+    не-200 Telegram считает ошибкой и повторяет до бесконечности."""
+    secret = getattr(settings, 'TELEGRAM_WEBHOOK_SECRET', '')
+    if not secret:
+        # незакрытый webhook принимать нельзя: любой знающий URL получит бота
+        logger.error('TELEGRAM_WEBHOOK_SECRET не задан: webhook отключён')
+        return HttpResponse(status=503)
+    if not hmac.compare_digest(request.headers.get('X-Telegram-Bot-Api-Secret-Token', ''), secret):
+        logger.warning('Telegram webhook: неверный secret-token')
+        return HttpResponseForbidden()
+    try:
+        update = json.loads(request.body or b'{}')
+    except json.JSONDecodeError:
+        logger.warning('Telegram webhook: битый JSON')
+        return HttpResponse(status=200)
+    try:
+        handle_update(update)
+    except Exception:
+        # сбой обработки не должен превращаться в ретраи Telegram
+        logger.exception('Telegram webhook dispatch failed')
+    return HttpResponse(status=200)
 
 
 @require_POST
