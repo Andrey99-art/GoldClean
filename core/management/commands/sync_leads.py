@@ -88,7 +88,8 @@ class Command(BaseCommand):
                     return row[idx].strip() if idx < len(row) and row[idx] else default
                 
                 name = get_col(0)
-                phone = get_col(3)
+                # интеграция экранирует ведущий '+' точкой ('.+48…') — снимаем
+                phone = get_col(3).lstrip(".'")
                 email = get_col(4)
                 
                 if not name and not phone:
