@@ -410,6 +410,15 @@ class AdminHardeningTest(TestCase):
                                     {'username': 'bot', 'password': 'x'})
         self.assertEqual(response.status_code, 200)
 
+    def test_admin_path_setting_sanitizes_fragments(self) -> None:
+        # '#' — фрагмент URL: браузер не отправит его серверу, слово с ним
+        # делало бы панель недостижимой — настройки чистят его в дефис
+        from config.settings import _sanitize_admin_path
+        self.assertEqual(_sanitize_admin_path('sweep-and-earn#48'),
+                         'sweep-and-earn-48')
+        self.assertEqual(_sanitize_admin_path(''), 'admin')
+        self.assertEqual(_sanitize_admin_path('/ok word?/'), 'ok-word')
+
     def test_bot_messages_use_admin_path(self) -> None:
         # CRM-ссылки в Telegram следуют приватному пути панели
         with override_settings(ADMIN_URL_PATH='gc-manage'):

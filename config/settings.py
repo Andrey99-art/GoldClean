@@ -1,6 +1,7 @@
 # File: config/settings.py
 
 import os
+import re
 import sys
 from decimal import Decimal
 from pathlib import Path
@@ -231,4 +232,14 @@ TG_LEAD_EMAIL_ENABLED = os.environ.get('TG_LEAD_EMAIL_ENABLED', '1') == '1'
 # === АДМИН-ПАНЕЛЬ ===
 # Приватный путь панели из .env: на проде отличен от стандартного /admin/,
 # локально живёт на дефолте. Значение — только серверное окружение, не репозиторий.
-ADMIN_URL_PATH = os.environ.get('ADMIN_URL_PATH', 'admin').strip('/') or 'admin'
+
+
+def _sanitize_admin_path(raw: str) -> str:
+    """Символы вне URL-пути не должны молча делать панель недостижимой:
+    '#' — фрагмент (браузер не отправит его серверу), '?', '&', '%' и
+    пробелы ломают путь. Заменяем всё небезопасное на дефис, висячие
+    дефисы с концов убираем."""
+    return re.sub(r'[^A-Za-z0-9._-]', '-', raw).strip('/-') or 'admin'
+
+
+ADMIN_URL_PATH = _sanitize_admin_path(os.environ.get('ADMIN_URL_PATH', 'admin'))
