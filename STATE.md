@@ -1,11 +1,12 @@
 # STATE
 
-Updated: 2026-12-03 (bot deployed + gated in prod; атрибуция заказов закоммичена, ждёт пуша)
+Updated: 2026-12-04 (FAQ-автоответы Анны закоммичены, ждёт пуша; бот в проде)
 
 ## Goal
 Live multilingual Django site for Gold Clean (Warsaw cleaning service); security, SEO and performance hardening + opt-in Telegram lead bot on main, deployed by the owner (push → server pull → compose).
 
 ## Done (latest first, at most 8)
+- **FAQ-автоответы `799428f` (НЕ задеплоено):** модель `BotFaq` (триггеры + ответы pl/en/ru/uk, Анна правит в админке; её ответы главнее встроенных намерений) + миграции `0019–0020` с посевом из фактов сайта (отмена 50 zł, скидки 20/15/10 + нов. клиенты, оплата наличными/картой, окна отдельной услугой, выезд по городу). Умные намерения: цена знает названную услугу по имени, приветствие возвращает в воронку. 87 тестов зелёные.
 - **Атрибуция заказов `049f051` (НЕ задеплоено):** ссылка калькулятора бота несёт `?lead=<токен>` → главная помнит лида в сессии (в т.ч. во встроенном браузере Telegram) → созданный заказ отмечает карточку: `order_status='ordered'`, `order_amount`, плюс заметка «Лид стал заказом на N zł» в рабочий чат. 82 теста зелёные.
 - **Lead bot DEPLOYED and verified `542d938..31eee8f` (2026-12-03):** сервер fast-forward `16ec955..31eee8f`, миграции `0016–0018` OK — 486 существующих лидов получили токены (0 без токена); `setup_telegram_webhook` → pending 0; живые ворота владельца пройдены на всех языках: hero-кнопка → лид-попап → кнопка Telegram → Start → воронка → один итог в рабочем чате; автоответы и пересылка работают. Полировочные коммиты в том же деплое: `bd30982` (answerCallbackQuery до обработки), `31eee8f` (эмодзи-иконки шагов).
 - **Бонус-фикс при деплое:** серверный `.env` держал обрезанный `TELEGRAM_BOT_TOKEN` (35-символьный хвост без префикса `id:` — getMe отвечал 404, уведомления сайта молча падали) — полный токен восстановлен из BotFather, уведомления в рабочий чат возобновились. Проверка токена теперь: `len=46` + `getMe` → 200.
@@ -20,7 +21,7 @@ Live multilingual Django site for Gold Clean (Warsaw cleaning service); security
 - Homepage media ~1 MB; SSL Labs **A+**; SecurityHeaders **B** (до включения CSP_ENFORCE).
 
 ## Next
-0. **OWNER: push `049f051` → server `git pull` → `docker compose up -d --build web`** — атрибуция заказов (без БД-миграций, секретов и настроек; безопасно для простого pull).
+0. **OWNER: push `799428f` → server `git pull` → `docker compose up -d --build web`** — FAQ-автоответы и атрибуция (миграции `0019–0020` применятся в entrypoint; без новых env/секретов). Проверка: лид пишет «jaka cena za biuro?» → ответ с ценой biuro; «witam» → кнопки услуг; свой заказ из кнопки «Kalkulator» → карточка лида получает сумму.
 1. PSI mobile `?v=8` на `https://goldclean2026.pl/pl/?v=8` → ожидания: Accessibility > 84, Agentic 3/3, Best Practices 100; снять **LCP breakdown** (элемент + фазы) — вход для последнего рывка LCP.
 2. CSP: `docker compose logs web 2>&1 | grep 'CSP violation'` → при чистом логе `CSP_ENFORCE=True` в серверном `.env` + `docker compose up -d web` → SecurityHeaders A.
 3. DNS: `CAA 0 issue "letsencrypt.org"`; решение по HSTS preload (выключено осознанно).
