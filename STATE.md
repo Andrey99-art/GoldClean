@@ -6,6 +6,7 @@ Updated: 2026-12-04 (FAQ, атрибуция и защита админки за
 Live multilingual Django site for Gold Clean (Warsaw cleaning service); security, SEO and performance hardening + opt-in Telegram lead bot on main, deployed by the owner (push → server pull → compose).
 
 ## Done (latest first, at most 8)
+- **ИИ-автоответ `c8b8c33` (НЕ задеплоено):** длинный хвост сообщений — Gemini Flash (бесплатный тариф AI Studio, REST через requests, ноль новых пакетов) отвечает ТОЛЬКО по фактам из БД (услуги+цены, FAQ Анны, политики; без персональных данных лида в промпте), непокрытое — «менеджер подтвердит по телефону»; любой сбой/квота → умный дефолт с кнопками-подсказками `[Ceny][Termin][Usługa][Kalkulator]`. Суточный лимит 100 вызовов, kill-switch `TG_AI_REPLY_ENABLED`. 98 тестов зелёные.
 - **Защита админки `74c6c73` DEPLOYED 2026-12-04:** путь панели из env `ADMIN_URL_PATH` (проверено снаружи: старый `/admin/` → 404, сайт 200, кнопка TG на месте), все ссылки через `core.utils.admin_path`, `AdminLoginThrottleMiddleware` — 10 POST логина / 5 мин на IP (429 сверх). 92 теста зелёные.
 - **FAQ-автоответы `799428f` DEPLOYED 2026-12-04:** `BotFaq` (триггеры + ответы pl/en/ru/uk, правятся Анной в админке; её ответы главнее встроенных) + посев из фактов сайта (отмена 50 zł, скидки 20/15/10 + нов. клиенты, оплата наличными/картой, окна отдельной услугой, выезд по городу). Цена знает названную услугу, приветствие возвращает в воронку.
 - **Атрибуция заказов `049f051` DEPLOYED 2026-12-04:** `?lead=<токен>` в ссылке калькулятора → сессия → заказ отмечает карточку лида (`order_status`, `order_amount`) + заметка «Лид стал заказом на N zł» в рабочий чат.
@@ -22,7 +23,7 @@ Live multilingual Django site for Gold Clean (Warsaw cleaning service); security
 - Homepage media ~1 MB; SSL Labs **A+**; SecurityHeaders **B** (до включения CSP_ENFORCE).
 
 ## Next
-0. **Живые ворота задеплоенного (владелец, по желанию):** бот: «jaka cena za biuro?» → цена услуги, «witam» → кнопки услуг, «mycie okien» → ответ из посева; админ: логин под своим словом, 11-й POST логина подряд = 429; вход по CRM-ссылке из Telegram открывает карточку лида.
+0. **OWNER: задеплоить ИИ-автоответ (`c8b8c33` + `6f04c7b`):** ключ на aistudio.google.com (Get API key, без карты) → в серверный `.env` добавить `TG_AI_REPLY_ENABLED=1` и `TG_AI_API_KEY=<ключ>` (опционально `TG_AI_MODEL=gemini-2.5-flash`) → `git pull` → `docker compose up -d web`. Ворота: в боте написать необычный вопрос («czy sprzątacie po remoncie?») → ответ по фактам; при сбое API лид всё равно получает дефолт с кнопками.
 1. PSI mobile `?v=8` на `https://goldclean2026.pl/pl/?v=8` → ожидания: Accessibility > 84, Agentic 3/3, Best Practices 100; снять **LCP breakdown** (элемент + фазы) — вход для последнего рывка LCP.
 2. CSP: `docker compose logs web 2>&1 | grep 'CSP violation'` → при чистом логе `CSP_ENFORCE=True` в серверном `.env` + `docker compose up -d web` → SecurityHeaders A.
 3. DNS: `CAA 0 issue "letsencrypt.org"`; решение по HSTS preload (выключено осознанно).
