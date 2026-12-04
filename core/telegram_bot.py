@@ -13,6 +13,7 @@ from django.utils import timezone, translation
 
 from core.models import BotFaq, Lead, SiteConfiguration
 from core.telegram import _esc, send_telegram
+from core.utils import admin_path
 from products.models import Service
 
 logger = logging.getLogger(__name__)
@@ -457,7 +458,7 @@ def _service_price_line(lead: Lead, lowered: str) -> str:
 
 def forward_lead_text(lead: Lead, text: str) -> None:
     """Копия каждого сообщения лида в рабочий чат — менеджер видит всё."""
-    crm = f'https://goldclean2026.pl/admin/core/lead/{lead.pk}/change/'
+    crm = 'https://goldclean2026.pl' + admin_path(f'core/lead/{lead.pk}/change/')
     msg = (
         '💬 <b>Лид #' + str(lead.pk) + ' пишет в боте</b>\n\n'
         + _esc(lead.name or '-') + ' (' + _esc(lead.phone or '-') + ')\n\n'
@@ -470,7 +471,7 @@ def forward_lead_text(lead: Lead, text: str) -> None:
 def notify_company_funnel(lead: Lead) -> None:
     """Итог воронки в рабочий чат: что выбрал лид и как связаться."""
     choices = lead.tg_choices or {}
-    crm = f'https://goldclean2026.pl/admin/core/lead/{lead.pk}/change/'
+    crm = 'https://goldclean2026.pl' + admin_path(f'core/lead/{lead.pk}/change/')
     frequency = FREQUENCY_LABELS_RU.get(choices.get('frequency') or '', '')
     msg = (
         '🤖 <b>Лид прошёл воронку в боте</b>\n\n'

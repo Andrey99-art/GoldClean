@@ -9,6 +9,8 @@ from django.utils.translation import gettext_lazy as _
 from solo.admin import SingletonModelAdmin
 from modeltranslation.admin import TabbedTranslationAdmin, TranslationTabularInline
 from modeltranslation.translator import translator
+
+from core.utils import admin_path
 from django.conf import settings
 from deep_translator import GoogleTranslator
 
@@ -362,10 +364,10 @@ class LeadAdmin(admin.ModelAdmin):
         if obj.status == 'converted':
             return format_html('<span style="color:#28a745;">\u2713 Конвертирован</span>')
         return format_html(
-            '<a href="/admin/orders/order/add/?customer_name={}&customer_phone={}&customer_email={}" '
+            '<a href="{}?customer_name={}&customer_phone={}&customer_email={}" '
             'style="background:#B89E40;color:white;padding:4px 12px;border-radius:4px;'
             'text-decoration:none;font-size:12px;white-space:nowrap;">+ Заказ</a>',
-            obj.name or '', obj.phone or '', obj.email or ''
+            admin_path('orders/order/add/'), obj.name or '', obj.phone or '', obj.email or ''
         )
 
 

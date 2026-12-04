@@ -6,6 +6,16 @@ from django.utils.translation import gettext_lazy as _
 
 logger = logging.getLogger(__name__)
 
+
+def admin_path(relative: str = '') -> str:
+    """Относительный путь в админ-панель. ADMIN_URL_PATH задаётся в .env
+    (на проде отличен от /admin/), поэтому все ссылки на панель — только
+    через этот хелпер: переезд панели не должен ломать CRM-ссылки."""
+    base = getattr(settings, 'ADMIN_URL_PATH', 'admin').strip('/')
+    relative = (relative or '').strip().lstrip('/')
+    return f'/{base}/{relative}' if relative else f'/{base}/'
+
+
 def format_duration(total_minutes):
     if total_minutes is None or total_minutes < 1:
         return _("Not specified")

@@ -13,6 +13,7 @@ from django.utils.translation import gettext as _
 
 from core.models import Lead
 from core.telegram import _esc, send_telegram
+from core.utils import admin_path
 from orders.models import Order
 
 
@@ -93,7 +94,7 @@ def link_order_to_lead(order: Order, request: HttpRequest) -> None:
         '👤 ' + _esc(lead.name or '-') + '\n'
         '📞 ' + _esc(lead.phone or '-') + '\n'
         '💰 Сумма: ' + '{:.0f}'.format(float(order.total_price or 0)) + ' zł\n\n'
-        '👉 <a href="https://goldclean2026.pl/admin/orders/order/'
-        + str(order.pk) + '/change/">Открыть заказ</a>'
+        '👉 <a href="https://goldclean2026.pl'
+        + admin_path(f'orders/order/{order.pk}/change/') + '">Открыть заказ</a>'
     )
     send_telegram(note)

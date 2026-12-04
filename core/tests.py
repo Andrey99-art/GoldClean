@@ -5,6 +5,7 @@
 import json
 import re
 from decimal import Decimal
+from unittest import mock
 
 from django.core import mail
 from django.core.cache import caches
@@ -14,6 +15,7 @@ from django.utils import translation
 from core.models import Lead, SiteConfiguration
 from core.outreach import maybe_send_instagram_optin_email
 from core.ratelimit_keys import client_ip
+from core.telegram_bot import forward_lead_text
 from products.models import Service
 
 RATELIMIT_TEST_SETTINGS = dict(
@@ -366,3 +368,53 @@ class InstagramOptinEmailTest(TestCase):
         lead = Lead.objects.create(name='X', phone='+48123123123', email='not-an-email')
         maybe_send_instagram_optin_email(lead)
         self.assertEqual(len(mail.outbox), 0)
+
+
+@override_settings(**RATELIMIT_TEST_SETTINGS)
+class AdminHardeningTest(TestCase):
+    """Панель живёт на ADMIN_URL_PATH (по умолчанию /admin/);
+    логин ограничен: 10 POST за 5 минут на IP."""
+
+    def setUp(self) -> None:
+        caches['ratelimit'].clear()
+
+    def test_default_admin_path_still_works(self) -> None:
+        # локально, без env, панель остаётся на дефолтном пути
+        response = self.client.get('/admin/')
+        self.assertEqual(response.status_code, 302)
+
+    def test_admin_path_follows_setting(self) -> None:
+        # urlconf строится при старте процесса (env читается на проде при
+        # буте), а все ССЛКИ читают настройку в момент вызова — их и проверяем
+        from core.utils import admin_path
+        with override_settings(ADMIN_URL_PATH='gc-manage'):
+            self.assertEqual(admin_path('core/lead/7/change/'),
+                             '/gc-manage/core/lead/7/change/')
+            self.assertEqual(admin_path(), '/gc-manage/')
+        # без env — дефолт
+        self.assertEqual(admin_path('orders/order/'), '/admin/orders/order/')
+
+    def test_login_throttle_blocks_eleventh_attempt(self) -> None:
+        for _ in range(10):
+            response = self.client.post('/admin/login/',
+                                        {'username': 'bot', 'password': 'x'})
+            self.assertEqual(response.status_code, 200)
+        blocked = self.client.post('/admin/login/',
+                                   {'username': 'bot', 'password': 'x'})
+        self.assertEqual(blocked.status_code, 429)
+
+    def test_login_page_gets_are_not_counted(self) -> None:
+        for _ in range(20):
+            self.client.get('/admin/login/')
+        response = self.client.post('/admin/login/',
+                                    {'username': 'bot', 'password': 'x'})
+        self.assertEqual(response.status_code, 200)
+
+    def test_bot_messages_use_admin_path(self) -> None:
+        # CRM-ссылки в Telegram следуют приватному пути панели
+        with override_settings(ADMIN_URL_PATH='gc-manage'):
+            lead = Lead.objects.create(name='Jan', phone='+48123123123',
+                                       email='jan@example.com')
+            with mock.patch('core.telegram_bot.send_telegram') as notify:
+                forward_lead_text(lead, 'witam')
+                self.assertIn('/gc-manage/core/lead/', notify.call_args[0][0])

@@ -15,6 +15,8 @@ from datetime import timedelta
 from django.db.models import Sum
 from django.http import HttpRequest, HttpResponse
 
+from core.utils import admin_path
+
 sitemaps = {
     'static': StaticViewSitemap,
 }
@@ -30,6 +32,8 @@ _original_index = admin.site.index
 def custom_admin_index(request: HttpRequest, extra_context: dict | None = None) -> HttpResponse:
     """Кастомный дашборд со статистикой"""
     extra_context = extra_context or {}
+    # путь панели из настроек: все ссылки дашборда идут через него
+    extra_context['admin_url_base'] = '/' + settings.ADMIN_URL_PATH.strip('/')
     
     try:
         from orders.models import Order
@@ -137,6 +141,7 @@ def calendar_view(request):
     return TemplateResponse(request, 'admin/calendar.html', {
         'title': 'Календарь уборок',
         'site_header': admin.site.site_header,
+        'admin_url_base': '/' + settings.ADMIN_URL_PATH.strip('/'),
     })
 
 @staff_member_required
@@ -164,7 +169,7 @@ def calendar_api(request):
             'id': o.pk,
             'title': '{} - {}'.format(time_str, o.customer_name),
             'start': '{}T{}'.format(o.cleaning_date.isoformat(), time_str),
-            'url': '/admin/orders/order/{}/change/'.format(o.pk),
+            'url': admin_path('orders/order/{}/change/'.format(o.pk)),
             'backgroundColor': color,
             'borderColor': color,
             'extendedProps': {
@@ -178,10 +183,10 @@ def calendar_api(request):
     return JsonResponse(events, safe=False)
 
 urlpatterns = [
-    path('admin/calendar/', calendar_view, name='admin_calendar'),
-    path('admin/calendar/api/', calendar_api, name='calendar_api'),
+    path(settings.ADMIN_URL_PATH + '/calendar/', calendar_view, name='admin_calendar'),
+    path(settings.ADMIN_URL_PATH + '/calendar/api/', calendar_api, name='calendar_api'),
     path('favicon.ico', RedirectView.as_view(url=settings.STATIC_URL + 'images/favicon.ico', permanent=True)),
-    path('admin/', admin.site.urls),
+    path(settings.ADMIN_URL_PATH + '/', admin.site.urls),
     path('robots.txt', TemplateView.as_view(template_name="robots.txt", content_type="text/plain")),
     path('csp-report/', csp_report, name='csp_report'),
     path('llms.txt', TemplateView.as_view(template_name='llms.txt', content_type='text/plain'), name='llms_txt'),

@@ -7,6 +7,8 @@ from django.utils.html import format_html
 from django.db.models import Count, Sum
 from .models import Profile
 
+from core.utils import admin_path
+
 
 class ProfileInline(admin.StackedInline):
     """Инлайн профиля в карточке пользователя"""
@@ -205,8 +207,8 @@ class ProfileAdmin(admin.ModelAdmin):
     @admin.display(description='Действие')
     def create_order_btn(self, obj):
         return format_html(
-            '<a href="/admin/orders/order/add/?user={}" style="background:#B89E40;color:white;padding:4px 12px;border-radius:4px;text-decoration:none;font-size:12px;white-space:nowrap;">+ Заказ</a>',
-            obj.user.pk
+            '<a href="{}?user={}" style="background:#B89E40;color:white;padding:4px 12px;border-radius:4px;text-decoration:none;font-size:12px;white-space:nowrap;">+ Заказ</a>',
+            admin_path('orders/order/add/'), obj.user.pk
         )
 
     @admin.display(description='Количество заказов')
@@ -233,7 +235,8 @@ class ProfileAdmin(admin.ModelAdmin):
             tm = str(o.cleaning_time or '-')
             svc = str(o.service or '-')
             rows += '<tr>'
-            rows += '<td style="padding:5px;"><a href="/admin/orders/order/{}/change/">#{}</a></td>'.format(o.pk, o.pk)
+            rows += '<td style="padding:5px;"><a href="{}">#{}</a></td>'.format(
+                admin_path('orders/order/{}/change/'.format(o.pk)), o.pk)
             rows += '<td style="padding:5px;">{}</td>'.format(svc)
             rows += '<td style="padding:5px;">{}</td>'.format(dt)
             rows += '<td style="padding:5px;">{}</td>'.format(tm)

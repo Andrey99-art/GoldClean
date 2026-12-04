@@ -4,7 +4,7 @@ from django.utils.html import format_html
 from django.utils import timezone
 from datetime import timedelta
 from .models import Order, City, Cleaner
-from core.utils import format_duration
+from core.utils import admin_path, format_duration
 
 
 @admin.register(City)
@@ -99,7 +99,8 @@ class CleanerAdmin(admin.ModelAdmin):
             color = sc.get(o.status, '#6c757d')
             dt = o.cleaning_date.strftime('%d.%m.%Y') if o.cleaning_date else '-'
             rows += '<tr>'
-            rows += '<td style="padding:5px;"><a href="/admin/orders/order/{}/change/">#{}</a></td>'.format(o.pk, o.pk)
+            rows += '<td style="padding:5px;"><a href="{}">#{}</a></td>'.format(
+                admin_path('orders/order/{}/change/'.format(o.pk)), o.pk)
             rows += '<td style="padding:5px;">{}</td>'.format(o.customer_name)
             rows += '<td style="padding:5px;">{}</td>'.format(dt)
             rows += '<td style="padding:5px;"><span style="background:{};color:white;padding:2px 8px;border-radius:3px;">{}</span></td>'.format(color, o.get_status_display())

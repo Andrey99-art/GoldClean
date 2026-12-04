@@ -7,6 +7,8 @@ import requests
 import logging
 from django.conf import settings
 
+from core.utils import admin_path
+
 logger = logging.getLogger(__name__)
 
 
@@ -49,7 +51,7 @@ def notify_new_lead(lead):
     msg += '\U0001f4e2 ' + lead.get_source_display() + '\n'
     if lead.lead_received_at:
         msg += '\U0001f4c5 ' + lead.lead_received_at.strftime('%d.%m.%Y %H:%M') + '\n'
-    msg += '\n\U0001f449 <a href="https://goldclean2026.pl/admin/core/lead/' + str(lead.pk) + '/change/">Открыть в CRM</a>'
+    msg += '\n\U0001f449 <a href="https://goldclean2026.pl' + admin_path('core/lead/' + str(lead.pk) + '/change/') + '">Открыть в CRM</a>'
     send_telegram(msg)
 
 
@@ -129,8 +131,8 @@ def notify_new_order(order):
     
     msg += '\U0001f4b0 <b>Сумма:</b> ' + '{:.0f}'.format(float(order.total_price or 0)) + ' zl\n'
     msg += payment + '\n\n'
-    msg += '\U0001f449 <a href="https://goldclean2026.pl/admin/orders/order/' + str(order.pk) + '/change/">Открыть в CRM</a>'
-    
+    msg += '\U0001f449 <a href="https://goldclean2026.pl' + admin_path('orders/order/' + str(order.pk) + '/change/') + '">Открыть в CRM</a>'
+
     send_telegram(msg)
 
 
@@ -148,5 +150,5 @@ def notify_order_status(order):
     msg += '\U0001f9f9 ' + str(order.service or '-') + '\n'
     if order.cleaning_date:
         msg += '\U0001f4c5 ' + order.cleaning_date.strftime('%d.%m.%Y') + '\n'
-    msg += '\n\U0001f449 <a href="https://goldclean2026.pl/admin/orders/order/' + str(order.pk) + '/change/">Открыть</a>'
+    msg += '\n\U0001f449 <a href="https://goldclean2026.pl' + admin_path('orders/order/' + str(order.pk) + '/change/') + '">Открыть</a>'
     send_telegram(msg)

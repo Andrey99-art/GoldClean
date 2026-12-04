@@ -81,6 +81,8 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'core.security_headers.SecurityHeadersMiddleware',
+    # брутфорс логина админки: Django сам не ограничивает попытки
+    'core.admin_throttle.AdminLoginThrottleMiddleware',
     "whitenoise.middleware.WhiteNoiseMiddleware",
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.locale.LocaleMiddleware',
@@ -225,3 +227,8 @@ TELEGRAM_BOT_USERNAME = os.environ.get('TELEGRAM_BOT_USERNAME', '')
 TELEGRAM_WEBHOOK_SECRET = os.environ.get('TELEGRAM_WEBHOOK_SECRET', '')
 # Письмо с Telegram-ссылкой лидам из Instagram-синка; 0 отключает
 TG_LEAD_EMAIL_ENABLED = os.environ.get('TG_LEAD_EMAIL_ENABLED', '1') == '1'
+
+# === АДМИН-ПАНЕЛЬ ===
+# Приватный путь панели из .env: на проде отличен от стандартного /admin/,
+# локально живёт на дефолте. Значение — только серверное окружение, не репозиторий.
+ADMIN_URL_PATH = os.environ.get('ADMIN_URL_PATH', 'admin').strip('/') or 'admin'

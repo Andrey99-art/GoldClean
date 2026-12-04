@@ -84,7 +84,7 @@
 
 {% block content %}
 <div id="calendar-container">
-    <a href="/admin/" class="back-link">← Вернуться на главную</a>
+    <a href="{{ admin_url_base }}/" class="back-link">← Вернуться на главную</a>
     
     <div class="legend">
         <div class="legend-item"><div class="legend-dot" style="background:#ffc107;"></div> Новый</div>
@@ -123,7 +123,7 @@ document.addEventListener('DOMContentLoaded', function() {
             list: 'Список'
         },
         events: {
-            url: '/admin/calendar/api/',
+            url: '{{ admin_url_base }}/calendar/api/',
             failure: function() {
                 alert('Ошибка загрузки событий');
             }
