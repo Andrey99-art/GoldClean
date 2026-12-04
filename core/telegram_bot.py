@@ -78,6 +78,9 @@ COPY = {
         'ask_price': '💰 Ceny',
         'ask_date': '📅 Termin',
         'ask_service': '🧹 Usługa',
+        # навигация: шаг назад и возврат в начало воронки
+        'back': '◀ Wstecz',
+        'menu': '🏠 Menu',
         'date_reply': 'Dostępne terminy wybierzesz w kalkulatorze — przycisk poniżej. '
                       'Możesz też poprosić o telefon.',
         'hours_reply': 'Zadzwoń do nas: +48 781 628 269.',
@@ -109,6 +112,8 @@ COPY = {
         'ask_price': '💰 Prices',
         'ask_date': '📅 Availability',
         'ask_service': '🧹 Service',
+        'back': '◀ Back',
+        'menu': '🏠 Menu',
         'date_reply': 'You can pick an available date in the calculator — button below. '
                       'Or ask for a call.',
         'hours_reply': 'Call us: +48 781 628 269.',
@@ -140,6 +145,8 @@ COPY = {
         'ask_price': '💰 Цены',
         'ask_date': '📅 Срок',
         'ask_service': '🧹 Услуга',
+        'back': '◀ Назад',
+        'menu': '🏠 Меню',
         'date_reply': 'Свободные сроки выберете в калькуляторе — кнопка ниже. '
                       'Или попросите перезвонить.',
         'hours_reply': 'Позвоните нам: +48 781 628 269.',
@@ -171,6 +178,8 @@ COPY = {
         'ask_price': '💰 Ціни',
         'ask_date': '📅 Термін',
         'ask_service': '🧹 Послуга',
+        'back': '◀ Назад',
+        'menu': '🏠 Меню',
         'date_reply': 'Вільні терміни оберете в калькуляторі — кнопка нижче. '
                       'Або попросіть передзвонити.',
         'hours_reply': 'Зателефонуйте нам: +48 781 628 269.',
@@ -312,6 +321,9 @@ def frequency_keyboard(lead: Lead) -> dict:
         for key in FREQUENCY_KEYS
     ]
     rows.append([{'text': copy['freq_skip'], 'callback_data': 'freq:skip'}])
+    # навигация: назад к услугам и в самое начало
+    rows.append([{'text': copy['back'], 'callback_data': 'back'},
+                 {'text': copy['menu'], 'callback_data': 'menu'}])
     return {'inline_keyboard': rows}
 
 
@@ -321,6 +333,17 @@ def contact_keyboard(lead: Lead) -> dict:
         [{'text': copy['call_me'], 'callback_data': 'call:yes'}],
         [{'text': copy['calculator'], 'url': calculator_url(lead)}],
         [{'text': copy['write_text'], 'callback_data': 'contact:text'}],
+        [{'text': copy['back'], 'callback_data': 'back'},
+         {'text': copy['menu'], 'callback_data': 'menu'}],
+    ]}
+
+
+def final_keyboard(lead: Lead) -> dict:
+    """Финал: калькулятор + возможность пройти воронку заново."""
+    copy = _copy(lead)
+    return {'inline_keyboard': [
+        [{'text': copy['calculator'], 'url': calculator_url(lead)}],
+        [{'text': copy['menu'], 'callback_data': 'menu'}],
     ]}
 
 
@@ -360,10 +383,14 @@ def handle_start(lead: Lead, chat_id: int) -> None:
     if not lead.tg_opted_in_at:
         lead.tg_opted_in_at = timezone.now()
     lead.save(update_fields=['tg_chat_id', 'tg_opted_in_at'])
+    _send_or_mark(lead, _greeting_text(lead), reply_markup=service_keyboard(lead))
+
+
+def _greeting_text(lead: Lead) -> str:
+    """Приветствие по языку лида; нужно и при возврате в начало воронки."""
     config = SiteConfiguration.get_solo()
     greeting = getattr(config, f'tg_greeting_{lead.language}', '') or config.tg_greeting_pl
-    _send_or_mark(lead, greeting.replace('{name}', _esc(lead.name or '')),
-                  reply_markup=service_keyboard(lead))
+    return greeting.replace('{name}', _esc(lead.name or ''))
 
 
 def handle_callback(lead: Lead, data: str, message_id: int) -> None:
@@ -399,15 +426,38 @@ def handle_callback(lead: Lead, data: str, message_id: int) -> None:
                           reply_markup=contact_keyboard(lead))
 
     elif data in ('call:yes', 'other'):
-        # Итог: уведомляем рабочий чат один раз за жизнь лида
-        already_done = lead.tg_state == 'done'
+        # Итог: уведомляем рабочий чат один раз за жизнь лида. Guard по
+        # истории выбора, а не по состоянию — иначе возврат меню сделал бы
+        # повторное прохождение воронки вторым уведомлением.
+        already_done = bool(choices.get('contact'))
         choices['contact'] = 'call' if data == 'call:yes' else 'other'
         lead.tg_choices = choices
         lead.tg_state = 'done'
         lead.save(update_fields=['tg_choices', 'tg_state'])
-        _send_or_mark(lead, copy['final'], reply_markup=calculator_keyboard(lead))
+        _send_or_mark(lead, copy['final'], reply_markup=final_keyboard(lead))
         if not already_done:
             notify_company_funnel(lead)
+
+    elif data == 'back':
+        # шаг назад: с шага контакта — к частоте, раньше — к услугам.
+        # Прошлые выборы не стираем: новый выбор просто перезапишет их.
+        if lead.tg_state == 'contact':
+            lead.tg_state = 'frequency'
+            lead.save(update_fields=['tg_state'])
+            edit_message_text(lead.tg_chat_id, message_id, copy['frequency_question'],
+                              reply_markup=frequency_keyboard(lead))
+        else:
+            lead.tg_state = ''
+            lead.save(update_fields=['tg_state'])
+            edit_message_text(lead.tg_chat_id, message_id, _greeting_text(lead),
+                              reply_markup=service_keyboard(lead))
+
+    elif data == 'menu':
+        # в начало: выбор услуги; работает и с финального сообщения
+        lead.tg_state = ''
+        lead.save(update_fields=['tg_state'])
+        edit_message_text(lead.tg_chat_id, message_id, _greeting_text(lead),
+                          reply_markup=service_keyboard(lead))
 
     elif data == 'contact:text':
         _send_or_mark(lead, copy['await_text'])

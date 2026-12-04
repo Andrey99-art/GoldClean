@@ -439,6 +439,66 @@ class AiReplyTest(BotTestCase):
         self.assertIn(f'svc:{self.office.pk}', str(payload['reply_markup']))
 
 
+class NavigationTest(BotTestCase):
+    """Комфорт навигации: назад/меню на каждом шаге воронки, рестарт с
+    финала, повторное прохождение не дублирует уведомление менеджерам."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.lead = make_lead(name='Anna')
+        telegram_bot.handle_start(self.lead, chat_id=970)
+        self.lead.refresh_from_db()
+        self.service = Service.objects.create(
+            name='Biuro', slug='biuro-nav', base_price=300, price_per_room=0,
+            price_per_bathroom=0, base_duration_minutes=90, is_active=True,
+        )
+
+    def _last_payload(self) -> dict:
+        return self.bot_calls()[-1].kwargs['json']
+
+    def test_frequency_step_has_back_and_menu(self) -> None:
+        keyboard = telegram_bot.frequency_keyboard(self.lead)
+        flat = str(keyboard)
+        self.assertIn("'callback_data': 'back'", flat)
+        self.assertIn("'callback_data': 'menu'", flat)
+
+    def test_back_from_contact_returns_to_frequency(self) -> None:
+        telegram_bot.handle_callback(self.lead, f'svc:{self.service.pk}', message_id=10)
+        telegram_bot.handle_callback(self.lead, 'freq:weekly', message_id=10)
+        telegram_bot.handle_callback(self.lead, 'back', message_id=10)
+        payload = self._last_payload()
+        self.assertIn('Jak często', payload['text'])
+        self.lead.refresh_from_db()
+        self.assertEqual(self.lead.tg_state, 'frequency')
+
+    def test_back_twice_returns_to_services(self) -> None:
+        telegram_bot.handle_callback(self.lead, f'svc:{self.service.pk}', message_id=10)
+        telegram_bot.handle_callback(self.lead, 'back', message_id=10)
+        payload = self._last_payload()
+        # вернулись к приветствию с именем + кнопки услуг
+        self.assertIn('Anna', payload['text'])
+        self.assertIn(f'svc:{self.service.pk}', str(payload['reply_markup']))
+        self.lead.refresh_from_db()
+        self.assertEqual(self.lead.tg_state, '')
+
+    def test_menu_from_final_restarts_without_duplicate_notify(self) -> None:
+        telegram_bot.handle_callback(self.lead, f'svc:{self.service.pk}', message_id=10)
+        telegram_bot.handle_callback(self.lead, 'freq:skip', message_id=10)
+        telegram_bot.handle_callback(self.lead, 'call:yes', message_id=10)
+        self.assertEqual(self.company_notify.call_count, 1)
+        # финальное сообщение несёт кнопку рестарта
+        self.assertIn("'callback_data': 'menu'", str(self._last_payload()['reply_markup']))
+        # рестарт и повторное завершение — уведомление не дублируется
+        telegram_bot.handle_callback(self.lead, 'menu', message_id=99)
+        payload = self._last_payload()
+        self.assertIn(f'svc:{self.service.pk}', str(payload['reply_markup']))
+        self.lead.refresh_from_db()
+        self.assertEqual(self.lead.tg_state, '')
+        telegram_bot.handle_callback(self.lead, f'svc:{self.service.pk}', message_id=99)
+        telegram_bot.handle_callback(self.lead, 'call:yes', message_id=99)
+        self.assertEqual(self.company_notify.call_count, 1)
+
+
 WEBHOOK_SECRET = 'test-secret'
 
 
