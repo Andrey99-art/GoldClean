@@ -25,7 +25,9 @@ logger = logging.getLogger(__name__)
 TG_TIMEOUT_SECONDS = 10
 MAX_MESSAGE_LEN = 4096  # лимит Telegram на одно сообщение
 MAX_BUTTON_TEXT = 60  # практический предел читаемости кнопки
-THROTTLE_LIMIT_PER_MINUTE = 30  # защита webhook от зацикленного клиента
+# защита от зацикленного клиента; живой человек при активном тестировании
+# легко превысил 30/мин — молчаливый сброс выглядел как «бот умер»
+THROTTLE_LIMIT_PER_MINUTE = 60
 FREQUENCY_KEYS = ('one_time', 'weekly', 'bi_weekly', 'monthly')
 
 # Метки частоты для внутреннего уведомления (рабочий чат — русскоязычный)
@@ -89,6 +91,8 @@ COPY = {
                    'w Warszawie. Wybierz usługę poniżej, a przygotujemy dokładną wycenę.',
         'ask_phone': '📞 Proszę zostawić swój numer telefonu — oddzwonimy. '
                      'Po prostu napisz go w wiadomości.',
+        'slow_down': '✍️ Piszesz bardzo szybko! Odczekaj chwilę i napisz '
+                     'ponownie — zaraz odpowiemy.',
         'date_reply': 'Dostępne terminy wybierzesz w kalkulatorze — przycisk poniżej. '
                       'Możesz też poprosić o telefon.',
         'hours_reply': 'Zadzwoń do nas: +48 781 628 269.',
@@ -127,6 +131,8 @@ COPY = {
                    'an exact quote.',
         'ask_phone': '📞 Please leave your phone number — we will call you back. '
                      'Just type it as a message.',
+        'slow_down': '✍️ You are typing very fast! Give us a moment and '
+                     'try again — we will reply shortly.',
         'date_reply': 'You can pick an available date in the calculator — button below. '
                       'Or ask for a call.',
         'hours_reply': 'Call us: +48 781 628 269.',
@@ -164,6 +170,8 @@ COPY = {
                    'в Варшаве. Выберите услугу ниже, и мы подготовим точную цену.',
         'ask_phone': '📞 Оставьте, пожалуйста, ваш номер телефона — мы перезвоним. '
                      'Просто напишите его сообщением.',
+        'slow_down': '✍️ Вы пишете очень быстро! Подождите немного и '
+                     'напишите ещё раз — мы сразу ответим.',
         'date_reply': 'Свободные сроки выберете в калькуляторе — кнопка ниже. '
                       'Или попросите перезвонить.',
         'hours_reply': 'Позвоните нам: +48 781 628 269.',
@@ -201,6 +209,8 @@ COPY = {
                    'у Варшаві. Оберіть послугу нижче, і ми підготуємо точну ціну.',
         'ask_phone': '📞 Залиште, будь ласка, свій номер телефону — ми передзвонимо. '
                      'Просто напишіть його повідомленням.',
+        'slow_down': '✍️ Ви пишете дуже швидко! Зачекайте трохи і '
+                     'напишіть ще раз — ми одразу відповімо.',
         'date_reply': 'Вільні терміни оберете в калькуляторі — кнопка нижче. '
                       'Або попросіть передзвонити.',
         'hours_reply': 'Зателефонуйте нам: +48 781 628 269.',
@@ -302,9 +312,11 @@ def get_lead_by_token(token: str) -> Lead | None:
         return None
 
 
-def _throttled(chat_id: int) -> bool:
+def _throttled(chat_id: int, lead: Lead | None = None) -> bool:
     """Лимит на один чат: secret-token уже отсекает чужих, это защита
-    от зацикленного клиента и лишней нагрузки."""
+    от зацикленного клиента и лишней нагрузки. Молчать нельзя — клиент
+    видит пустоту и думает, что бот умер: поэтому одно предупреждение
+    в минуту + запись в лог."""
     cache = caches['ratelimit']
     key = f'tg-bot-throttle:{chat_id}'
     try:
@@ -312,7 +324,16 @@ def _throttled(chat_id: int) -> bool:
     except ValueError:
         cache.add(key, 1, 60)
         current = 1
-    return current > THROTTLE_LIMIT_PER_MINUTE
+    if current <= THROTTLE_LIMIT_PER_MINUTE:
+        return False
+    logger.warning('Чат %s: троттлинг %s действий/мин — сообщения сбрасываются',
+                   chat_id, current)
+    notified = cache.get(f'tg-throttle-notified:{chat_id}')
+    if not notified:
+        cache.add(f'tg-throttle-notified:{chat_id}', 1, 60)
+        language = lead.language if lead and lead.language in COPY else 'pl'
+        send_message(chat_id, COPY[language]['slow_down'])
+    return True
 
 
 def calculator_keyboard(lead: Lead) -> dict:
@@ -393,7 +414,7 @@ def _send_or_mark(lead: Lead, text: str, reply_markup: dict | None = None) -> No
 
 def handle_start(lead: Lead, chat_id: int) -> None:
     """Deep-link Start: биндим чат лида и здороваемся с кнопками услуг."""
-    if _throttled(chat_id):
+    if _throttled(chat_id, lead):
         return
     if lead.tg_chat_id and lead.tg_chat_id != chat_id:
         # Токен привязан к другому чату: не пересвязываем и не показываем
@@ -438,7 +459,7 @@ def _create_bot_lead(update: dict) -> Lead | None:
 
 def handle_callback(lead: Lead, data: str, message_id: int) -> None:
     """Шаги воронки: услуга → частота → предпочтение связи → итог."""
-    if not data or not lead.tg_chat_id or _throttled(lead.tg_chat_id):
+    if not data or not lead.tg_chat_id or _throttled(lead.tg_chat_id, lead):
         return
     copy = _copy(lead)
     choices = dict(lead.tg_choices or {})
@@ -556,7 +577,7 @@ def mirror_bot_reply(lead: Lead, reply_text: str) -> None:
 def handle_text(lead: Lead, text: str) -> None:
     """Свободный текст: мгновенный автоответ (ключевые намерения или дефолт)
     и пересылка менеджерам — лид не остаётся без ответа."""
-    if not lead.tg_chat_id or _throttled(lead.tg_chat_id):
+    if not lead.tg_chat_id or _throttled(lead.tg_chat_id, lead):
         return
     copy = _copy(lead)
     lowered = (text or '').lower()

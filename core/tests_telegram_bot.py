@@ -259,17 +259,38 @@ class TextHandlingTest(BotTestCase):
 
 
 class ThrottleTest(BotTestCase):
-    def test_updates_above_limit_are_dropped(self) -> None:
+    def test_updates_above_limit_are_dropped_with_one_notice(self) -> None:
         lead = make_lead()
         telegram_bot.handle_start(lead, chat_id=1000)
         calls_after_start = len(self.bot_calls())
-        # handle_start уже съел одну ячейку лимита: обработается LIMIT-1 текстов
+        # handle_start уже съел одну ячейку лимита: обработается LIMIT-1
+        # текстов, последний сбрасывается и шлёт ОДНО предупреждение
         for _ in range(telegram_bot.THROTTLE_LIMIT_PER_MINUTE):
             telegram_bot.handle_text(lead, 'jaka cena?')
         self.assertEqual(
             len(self.bot_calls()),
-            calls_after_start + telegram_bot.THROTTLE_LIMIT_PER_MINUTE - 1,
+            calls_after_start + telegram_bot.THROTTLE_LIMIT_PER_MINUTE,
         )
+        texts = [c.kwargs['json']['text'] for c in self.bot_calls()]
+        self.assertEqual(texts.count('✍️ Piszesz bardzo szybko! Odczekaj chwilę '
+                                     'i napisz ponownie — zaraz odpowiemy.'), 1)
+
+    def test_notice_is_sent_once_per_window(self) -> None:
+        lead = make_lead()
+        telegram_bot.handle_start(lead, chat_id=1001)
+        notices_before = [
+            c for c in self.bot_calls()
+            if 'Piszesz bardzo szybko' in c.kwargs['json']['text']
+        ]
+        self.assertEqual(len(notices_before), 0)
+        # гнали действия за лимит ещё трижды — предупреждение одно на окно
+        for _ in range(telegram_bot.THROTTLE_LIMIT_PER_MINUTE + 2):
+            telegram_bot.handle_text(lead, 'jaka cena?')
+        notices = [
+            c for c in self.bot_calls()
+            if 'Piszesz bardzo szybko' in c.kwargs['json']['text']
+        ]
+        self.assertEqual(len(notices), 1)
 
 
 class BlockedBotTest(BotTestCase):
