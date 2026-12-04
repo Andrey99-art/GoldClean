@@ -12,7 +12,7 @@ from django.core.management.base import CommandError
 from django.test import TestCase, override_settings
 
 from core import telegram_bot
-from core.models import Lead, SiteConfiguration
+from core.models import BotFaq, Lead, SiteConfiguration
 from products.models import Service
 
 
@@ -312,6 +312,58 @@ class EditFallbackTest(BotTestCase):
         telegram_bot.handle_callback(self.lead, f'svc:{self.service.pk}', message_id=99)
         # только сама правка, без дубля сообщения
         self.assertEqual(len(self.bot_calls()), calls_before + 1)
+
+
+class FaqAndSmarterRepliesTest(BotTestCase):
+    """Ответы Анны (BotFaq) главнее встроенных; цены знают названную услугу;
+    приветствие возвращает лида в воронку."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.lead = make_lead()
+        telegram_bot.handle_start(self.lead, chat_id=900)
+        self.lead.refresh_from_db()
+        self.office = Service.objects.create(
+            name='Biuro', slug='biuro-faq', base_price=200, price_per_room=0,
+            price_per_bathroom=0, base_duration_minutes=90, is_active=True,
+        )
+
+    def _last_payload(self) -> dict:
+        return self.bot_calls()[-1].kwargs['json']
+
+    def test_seeded_faqs_present(self) -> None:
+        # миграция-посев заполнила вопросы-ответы из фактов сайта
+        self.assertGreaterEqual(BotFaq.objects.filter(is_active=True).count(), 5)
+
+    def test_faq_answer_wins_and_falls_back_to_polish(self) -> None:
+        BotFaq.objects.create(
+            name='Цены Анны', patterns='cena, цена',
+            answer_pl='Mój własny cennik', answer_ru='',
+        )
+        self.lead.language = 'ru'
+        self.lead.save(update_fields=['language'])
+        telegram_bot.handle_text(self.lead, 'Jaka jest cena?')
+        # триггер сработал, пустой ru-ответ откатился к pl
+        self.assertIn('Mój własny cennik', self._last_payload()['text'])
+        # менеджеры всё равно видят сообщение
+        self.company_notify.assert_called_once()
+
+    def test_service_named_price_answer(self) -> None:
+        telegram_bot.handle_text(self.lead, 'Ile kosztuje biuro?')
+        # названная услуга → её базовая цена, факт из БД
+        self.assertIn('200', self._last_payload()['text'])
+        self.assertIn('Biuro', self._last_payload()['text'])
+
+    def test_unnamed_price_shows_min_base_price(self) -> None:
+        telegram_bot.handle_text(self.lead, 'Jaka cena?')
+        self.assertIn('200', self._last_payload()['text'])
+
+    def test_greeting_reopens_funnel(self) -> None:
+        telegram_bot.handle_text(self.lead, 'Dzień dobry!')
+        payload = self._last_payload()
+        self.assertIn('Wybierz usługę', payload['text'])
+        # кнопки услуг вернулись
+        self.assertIn(f'svc:{self.office.pk}', str(payload['reply_markup']))
 
 
 WEBHOOK_SECRET = 'test-secret'

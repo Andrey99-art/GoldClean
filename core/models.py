@@ -350,6 +350,41 @@ class PromoBanner(models.Model):
     is_visible.short_description = _("Currently Visible")
 
 
+class BotFaq(models.Model):
+    """Вопрос-ответ бота: триггеры Анны главнее встроенных намерений.
+    Ответы она правит сама в админке, без кода."""
+
+    name = models.CharField(
+        _('Название (для админки)'),
+        max_length=100,
+        help_text='Например: «Что входит в уборку»',
+    )
+    patterns = models.CharField(
+        _('Триггеры'),
+        max_length=255,
+        help_text='Слова или фразы через запятую, регистр не важен. '
+                  'Совпадение проверяется по вхождению в сообщение лида.',
+    )
+    answer_pl = models.TextField(_('Ответ (PL)'), help_text='Ответ лида на польском.')
+    answer_en = models.TextField(_('Ответ (EN)'), blank=True, help_text='Пусто → польский.')
+    answer_ru = models.TextField(_('Ответ (RU)'), blank=True, help_text='Пусто → польский.')
+    answer_uk = models.TextField(_('Ответ (UK)'), blank=True, help_text='Пусто → польский.')
+    is_active = models.BooleanField(_('Активен'), default=True)
+    order = models.PositiveIntegerField(
+        _('Приоритет'),
+        default=0,
+        help_text='Меньше число — проверяется раньше.',
+    )
+
+    class Meta:
+        verbose_name = _('Telegram-бот: вопрос-ответ')
+        verbose_name_plural = _('Telegram-бот: вопросы-ответы')
+        ordering = ['order', 'pk']
+
+    def __str__(self) -> str:
+        return self.name
+
+
 def _generate_tg_token() -> str:
     """Токен deep-link t.me/<bot>?start=<token>: 22 символа urlsafe,
     влезает в лимит start-параметра Telegram (64)."""

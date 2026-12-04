@@ -12,7 +12,7 @@ from modeltranslation.translator import translator
 from django.conf import settings
 from deep_translator import GoogleTranslator
 
-from .models import CleaningArea, FeaturePoint, SiteConfiguration, PromoBanner, Lead
+from .models import CleaningArea, FeaturePoint, SiteConfiguration, PromoBanner, Lead, BotFaq
 
 # Используем TranslationTabularInline для правильного отображения вкладок
 class FeaturePointInline(TranslationTabularInline):
@@ -367,3 +367,31 @@ class LeadAdmin(admin.ModelAdmin):
             'text-decoration:none;font-size:12px;white-space:nowrap;">+ Заказ</a>',
             obj.name or '', obj.phone or '', obj.email or ''
         )
+
+
+@admin.register(BotFaq)
+class BotFaqAdmin(admin.ModelAdmin):
+    """Вопрос-ответ бота: Анна добавляет свои ответы без программиста.
+    Совпадение с триггерами главнее встроенных намерений бота."""
+    list_display = ('name', 'patterns_short', 'is_active', 'order')
+    list_editable = ('is_active', 'order')
+    list_filter = ('is_active',)
+    search_fields = ('name', 'patterns')
+    ordering = ['order', 'pk']
+
+    fieldsets = (
+        ('❓ Вопрос', {
+            'fields': ('name', 'patterns', 'is_active', 'order'),
+            'description': 'Триггеры через запятую, регистр не важен: если '
+                           'какое-то слово из сообщения лида есть в триггерах, '
+                           'бот ответит текстом ниже (вместо встроенного ответа).',
+        }),
+        ('💬 Ответы', {
+            'fields': ('answer_pl', 'answer_en', 'answer_ru', 'answer_uk'),
+            'description': 'Пустой язык → польский текст.',
+        }),
+    )
+
+    @admin.display(description='Триггеры')
+    def patterns_short(self, obj) -> str:
+        return (obj.patterns[:60] + '…') if len(obj.patterns) > 60 else obj.patterns

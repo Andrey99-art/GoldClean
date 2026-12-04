@@ -11,7 +11,7 @@ from django.core.cache import caches
 from django.db.models import Min
 from django.utils import timezone, translation
 
-from core.models import Lead, SiteConfiguration
+from core.models import BotFaq, Lead, SiteConfiguration
 from core.telegram import _esc, send_telegram
 from products.models import Service
 
@@ -37,6 +37,10 @@ KEYWORD_INTENTS = {
     'price': ('cena', 'koszt', 'price', 'cost', 'цена', 'стоимость', 'ціна', 'вартість'),
     'date': ('termin', 'kiedy', 'date', 'when', 'дата', 'когда', 'коли'),
     'hours': ('godzin', 'hours', 'open', 'czynne', 'часы', 'години'),
+    # приветствие/благодарность: короткий ответ + возврат в воронку
+    'greet': ('cześć', 'czesc', 'dzień dobry', 'dobry wieczór', 'witaj', 'hej',
+              'hello', 'привет', 'здравств', 'добрый день', 'добрый вечер',
+              'привіт', 'добрий день', 'спасиб', 'dziękuj', 'thank', 'дякую'),
 }
 
 # UX-строки бота по языкам. Приветствие и автоответ редактируются
@@ -65,6 +69,9 @@ COPY = {
                           'Zadzwoń: +48 781 628 269.',
         'price_reply': 'Dokładną cenę policzysz w naszym kalkulatorze — przycisk poniżej.',
         'price_from': 'Ceny startują od {price} zł.\n',
+        'price_service': 'Usługa „{service}": ceny startują od {price} zł. '
+                         'Dokładną kwotę policzy kalkulator — przycisk poniżej.',
+        'greet_reply': 'Dzień dobry! W czym możemy pomóc? Wybierz usługę poniżej 👇',
         'date_reply': 'Dostępne terminy wybierzesz w kalkulatorze — przycisk poniżej. '
                       'Możesz też poprosić o telefon.',
         'hours_reply': 'Zadzwoń do nas: +48 781 628 269.',
@@ -90,6 +97,9 @@ COPY = {
                           'Call us: +48 781 628 269.',
         'price_reply': 'You can calculate the exact price in our calculator — button below.',
         'price_from': 'Prices start from {price} zł.\n',
+        'price_service': 'Service "{service}": prices start from {price} zł. '
+                         'The exact total comes from the calculator — button below.',
+        'greet_reply': 'Good afternoon! How can we help? Pick a service below 👇',
         'date_reply': 'You can pick an available date in the calculator — button below. '
                       'Or ask for a call.',
         'hours_reply': 'Call us: +48 781 628 269.',
@@ -115,6 +125,9 @@ COPY = {
                           'Позвоните: +48 781 628 269.',
         'price_reply': 'Точную цену рассчитает наш калькулятор — кнопка ниже.',
         'price_from': 'Цены начинаются от {price} zł.\n',
+        'price_service': 'Услуга «{service}»: цены начинаются от {price} zł. '
+                         'Точную сумму посчитает калькулятор — кнопка ниже.',
+        'greet_reply': 'Добрый день! Чем можем помочь? Выберите услугу ниже 👇',
         'date_reply': 'Свободные сроки выберете в калькуляторе — кнопка ниже. '
                       'Или попросите перезвонить.',
         'hours_reply': 'Позвоните нам: +48 781 628 269.',
@@ -140,6 +153,9 @@ COPY = {
                           'Зателефонуйте: +48 781 628 269.',
         'price_reply': 'Точну ціну розрахує наш калькулятор — кнопка нижче.',
         'price_from': 'Ціни починаються від {price} zł.\n',
+        'price_service': 'Послуга «{service}»: ціни починаються від {price} zł. '
+                         'Точну суму порахує калькулятор — кнопка нижче.',
+        'greet_reply': 'Добрий день! Чим можемо допомогти? Оберіть послугу нижче 👇',
         'date_reply': 'Вільні терміни оберете в калькуляторі — кнопка нижче. '
                       'Або попросіть передзвонити.',
         'hours_reply': 'Зателефонуйте нам: +48 781 628 269.',
@@ -377,25 +393,66 @@ def handle_text(lead: Lead, text: str) -> None:
         return
     copy = _copy(lead)
     lowered = (text or '').lower()
-    intent = next(
-        (name for name, words in KEYWORD_INTENTS.items() if any(w in lowered for w in words)),
-        None,
-    )
-    if intent == 'price':
-        # Минимальная базовая цена — факт из БД; выдумывать цены нельзя
-        base_min = Service.objects.filter(is_active=True).aggregate(
-            min_price=Min('base_price'))['min_price']
-        note = copy['price_from'].format(price=int(base_min)) if base_min is not None else ''
-        _send_or_mark(lead, note + copy['price_reply'], reply_markup=calculator_keyboard(lead))
-    elif intent == 'date':
-        _send_or_mark(lead, copy['date_reply'], reply_markup=calculator_keyboard(lead))
-    elif intent == 'hours':
-        _send_or_mark(lead, copy['hours_reply'], reply_markup=calculator_keyboard(lead))
+    # 1. Ответы Анны (BotFaq): её формулировки главнее встроенных намерений
+    faq_answer = _match_faq(lead, lowered)
+    if faq_answer:
+        _send_or_mark(lead, faq_answer, reply_markup=calculator_keyboard(lead))
     else:
-        config = SiteConfiguration.get_solo()
-        autoreply = getattr(config, f'tg_autoreply_{lead.language}', '') or config.tg_autoreply_pl
-        _send_or_mark(lead, autoreply, reply_markup=calculator_keyboard(lead))
+        intent = next(
+            (name for name, words in KEYWORD_INTENTS.items() if any(w in lowered for w in words)),
+            None,
+        )
+        if intent == 'price':
+            # Названную услугу узнаём по её имени; базовая цена — факт из БД,
+            # выдумывать суммы нельзя
+            service_line = _service_price_line(lead, lowered)
+            if service_line:
+                _send_or_mark(lead, service_line, reply_markup=calculator_keyboard(lead))
+            else:
+                base_min = Service.objects.filter(is_active=True).aggregate(
+                    min_price=Min('base_price'))['min_price']
+                note = (copy['price_from'].format(price=int(base_min))
+                        if base_min is not None else '')
+                _send_or_mark(lead, note + copy['price_reply'],
+                              reply_markup=calculator_keyboard(lead))
+        elif intent == 'date':
+            _send_or_mark(lead, copy['date_reply'], reply_markup=calculator_keyboard(lead))
+        elif intent == 'hours':
+            _send_or_mark(lead, copy['hours_reply'], reply_markup=calculator_keyboard(lead))
+        elif intent == 'greet':
+            # приветствие возвращает лида в воронку кнопками услуг
+            _send_or_mark(lead, copy['greet_reply'], reply_markup=service_keyboard(lead))
+        else:
+            config = SiteConfiguration.get_solo()
+            autoreply = getattr(config, f'tg_autoreply_{lead.language}', '') or config.tg_autoreply_pl
+            _send_or_mark(lead, autoreply, reply_markup=calculator_keyboard(lead))
     forward_lead_text(lead, text)
+
+
+def _match_faq(lead: Lead, lowered: str) -> str:
+    """Ответ Анны по триггерам BotFaq; приоритет над встроенными намерениями.
+    Пустая строка = совпадения нет."""
+    for faq in BotFaq.objects.filter(is_active=True).order_by('order', 'pk'):
+        for raw in faq.patterns.split(','):
+            pattern = raw.strip().lower()
+            if pattern and pattern in lowered:
+                answer = getattr(faq, f'answer_{lead.language}', '') or faq.answer_pl
+                if answer:
+                    return answer
+    return ''
+
+
+def _service_price_line(lead: Lead, lowered: str) -> str:
+    """Ищет в тексте название активной услуги (на языке лида) и отвечает её
+    базовой ценой. Пустая строка = услуга не названа."""
+    copy = _copy(lead)
+    with translation.override(lead.language):
+        for service in Service.objects.filter(is_active=True).order_by('order'):
+            name = str(service).strip().lower()
+            if name and name in lowered:
+                return copy['price_service'].format(
+                    service=_esc(str(service)), price=int(service.base_price))
+    return ''
 
 
 def forward_lead_text(lead: Lead, text: str) -> None:
