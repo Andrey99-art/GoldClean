@@ -5,6 +5,9 @@
 
 import logging
 
+import logging
+import re
+
 import requests
 from django.conf import settings
 from django.core.cache import caches
@@ -81,6 +84,11 @@ COPY = {
         # навигация: шаг назад и возврат в начало воронки
         'back': '◀ Wstecz',
         'menu': '🏠 Menu',
+        # open door: приветствие тем, кто пришёл без заявки (поиск/ссылка из био)
+        'welcome': 'Dzień dobry, {name}! Tu Gold Clean — profesjonalne sprzątanie '
+                   'w Warszawie. Wybierz usługę poniżej, a przygotujemy dokładną wycenę.',
+        'ask_phone': '📞 Proszę zostawić swój numer telefonu — oddzwonimy. '
+                     'Po prostu napisz go w wiadomości.',
         'date_reply': 'Dostępne terminy wybierzesz w kalkulatorze — przycisk poniżej. '
                       'Możesz też poprosić o telefon.',
         'hours_reply': 'Zadzwoń do nas: +48 781 628 269.',
@@ -114,6 +122,11 @@ COPY = {
         'ask_service': '🧹 Service',
         'back': '◀ Back',
         'menu': '🏠 Menu',
+        'welcome': 'Good afternoon, {name}! This is Gold Clean — professional '
+                   'cleaning in Warsaw. Pick a service below and we will prepare '
+                   'an exact quote.',
+        'ask_phone': '📞 Please leave your phone number — we will call you back. '
+                     'Just type it as a message.',
         'date_reply': 'You can pick an available date in the calculator — button below. '
                       'Or ask for a call.',
         'hours_reply': 'Call us: +48 781 628 269.',
@@ -147,6 +160,10 @@ COPY = {
         'ask_service': '🧹 Услуга',
         'back': '◀ Назад',
         'menu': '🏠 Меню',
+        'welcome': 'Добрый день, {name}! Это Gold Clean — профессиональная уборка '
+                   'в Варшаве. Выберите услугу ниже, и мы подготовим точную цену.',
+        'ask_phone': '📞 Оставьте, пожалуйста, ваш номер телефона — мы перезвоним. '
+                     'Просто напишите его сообщением.',
         'date_reply': 'Свободные сроки выберете в калькуляторе — кнопка ниже. '
                       'Или попросите перезвонить.',
         'hours_reply': 'Позвоните нам: +48 781 628 269.',
@@ -180,6 +197,10 @@ COPY = {
         'ask_service': '🧹 Послуга',
         'back': '◀ Назад',
         'menu': '🏠 Меню',
+        'welcome': 'Добрий день, {name}! Це Gold Clean — професійне прибирання '
+                   'у Варшаві. Оберіть послугу нижче, і ми підготуємо точну ціну.',
+        'ask_phone': '📞 Залиште, будь ласка, свій номер телефону — ми передзвонимо. '
+                     'Просто напишіть його повідомленням.',
         'date_reply': 'Вільні терміни оберете в калькуляторі — кнопка нижче. '
                       'Або попросіть передзвонити.',
         'hours_reply': 'Зателефонуйте нам: +48 781 628 269.',
@@ -387,10 +408,32 @@ def handle_start(lead: Lead, chat_id: int) -> None:
 
 
 def _greeting_text(lead: Lead) -> str:
-    """Приветствие по языку лида; нужно и при возврате в начало воронки."""
+    """Приветствие по языку лида; нужно и при возврате в начало воронки.
+    Клиентам без заявки (source='bot') — текст без «мы получили заявку»."""
+    if lead.source == 'bot':
+        return _copy(lead)['welcome'].replace('{name}', _esc(lead.name or ''))
     config = SiteConfiguration.get_solo()
     greeting = getattr(config, f'tg_greeting_{lead.language}', '') or config.tg_greeting_pl
     return greeting.replace('{name}', _esc(lead.name or ''))
+
+
+def _create_bot_lead(update: dict) -> Lead | None:
+    """Open door: человек открыл бота без заявки (поиск, ссылка из био,
+    пересланное имя) — заводим лёгкую карточку; имя и язык берём из его
+    Telegram-профиля. Телефон спросим в чате, когда попросит перезвонить."""
+    from_info = (update.get('message') or {}).get('from') or {}
+    name = ' '.join(
+        filter(None, [from_info.get('first_name'), from_info.get('last_name')])
+    ).strip()
+    if not name:
+        return None
+    language = (from_info.get('language_code') or 'pl').split('-')[0]
+    if language not in COPY:
+        language = 'pl'
+    return Lead.objects.create(
+        name=name, phone='', email='', source='bot', status='new',
+        language=language,
+    )
 
 
 def handle_callback(lead: Lead, data: str, message_id: int) -> None:
@@ -426,6 +469,19 @@ def handle_callback(lead: Lead, data: str, message_id: int) -> None:
                           reply_markup=contact_keyboard(lead))
 
     elif data in ('call:yes', 'other'):
+        if data == 'call:yes' and not lead.phone:
+            # Клиент без номера (open door): итог невозможен без телефона —
+            # спрашиваем в чате; карточка придёт менеджерам после ввода
+            lead.tg_state = 'await_phone'
+            lead.save(update_fields=['tg_state'])
+            _send_or_mark(lead, copy['ask_phone'])
+            note = (
+                '📞 <b>Лид #' + str(lead.pk) + ' просит перезвонить</b>\n\n'
+                '👤 ' + _esc(lead.name or '-') + ' — номера пока нет.\n'
+                '🤖 Бот спрашивает телефон в чате; карточка придёт после ввода.'
+            )
+            send_telegram(note)
+            return
         # Итог: уведомляем рабочий чат один раз за жизнь лида. Guard по
         # истории выбора, а не по состоянию — иначе возврат меню сделал бы
         # повторное прохождение воронки вторым уведомлением.
@@ -506,6 +562,23 @@ def handle_text(lead: Lead, text: str) -> None:
     lowered = (text or '').lower()
     # сначала вопрос: рабочий чат читается сверху вниз — вопрос, затем ответ
     forward_lead_text(lead, text)
+    if lead.tg_state == 'await_phone':
+        # бот ждёт номер (open-door клиент без телефона): похожее на номер
+        # сообщение сохраняем и завершаем воронку
+        normalized = re.sub(r'[\s\-()\.,]', '', (text or ''))
+        if re.fullmatch(r'\+?\d{7,15}', normalized):
+            choices = dict(lead.tg_choices or {})
+            if not choices.get('contact'):
+                choices['contact'] = 'call'
+            lead.phone = normalized[:20]
+            lead.tg_choices = choices
+            lead.tg_state = 'done'
+            lead.save(update_fields=['phone', 'tg_choices', 'tg_state'])
+            _reply_to_lead(lead, copy['final'], reply_markup=final_keyboard(lead))
+            notify_company_funnel(lead)
+            return
+        # не похоже на телефон — дальше обычная лестница ответов; состояние
+        # await_phone сохраняется, номер можно прислать следующим сообщением
     # 1. Ответы Анны (BotFaq): её формулировки главнее встроенных намерений
     faq_answer = _match_faq(lead, lowered)
     if faq_answer:
@@ -621,6 +694,14 @@ def handle_update(update: dict) -> None:
             # start бывает и без payload: бот открыли напрямую, не по ссылке
             parts = text.split(maxsplit=1)
             lead = get_lead_by_token(parts[1].strip() if len(parts) > 1 else '')
+            if lead is None:
+                # open door: уже известный чат → перезапуск воронки того же
+                # клиента; совсем новый человек → заводим лёгкую карточку
+                existing = _lead_by_chat(chat_id)
+                if existing is not None:
+                    lead = existing
+                else:
+                    lead = _create_bot_lead(update)
             if lead:
                 handle_start(lead, chat_id)
             elif not _throttled(chat_id):

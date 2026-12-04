@@ -435,6 +435,7 @@ class Lead(models.Model):
         ('website', _('Website')),
         ('instagram', _('Instagram')),
         ('facebook', _('Facebook')),
+        ('bot', _('Telegram bot (open door)')),
         ('other', _('Other')),
     ]
     

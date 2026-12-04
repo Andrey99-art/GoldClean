@@ -516,6 +516,83 @@ class NavigationTest(BotTestCase):
         self.assertEqual(self.company_notify.call_count, 1)
 
 
+class OpenDoorTest(BotTestCase):
+    """Open door: бот принимает любого, кто открыл его без заявки;
+    у клиента без номера бот спрашивает телефон в чате, карточка
+    менеджерам приходит после ввода номера."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.service = Service.objects.create(
+            name='Biuro', slug='biuro-open', base_price=280, price_per_room=0,
+            price_per_bathroom=0, base_duration_minutes=90, is_active=True,
+        )
+
+    def _start_update(self, chat_id: int, first_name: str = 'Maja',
+                      language: str = 'pl') -> dict:
+        return {'message': {
+            'chat': {'id': chat_id},
+            'text': '/start',
+            'from': {'first_name': first_name, 'language_code': language},
+        }}
+
+    def test_start_without_token_creates_bot_lead_in_profile_language(self) -> None:
+        telegram_bot.handle_update(self._start_update(601, 'Maja', 'ru'))
+        lead = Lead.objects.get(source='bot', tg_chat_id=601)
+        self.assertEqual(lead.name, 'Maja')
+        self.assertEqual(lead.language, 'ru')
+        # приветствие walk-in, без «мы получили заявку»
+        payload = self.bot_calls()[0].kwargs['json']
+        self.assertIn('Maja', payload['text'])
+        self.assertIn('inline_keyboard', payload['reply_markup'])
+
+    def test_repeated_start_reuses_the_same_card(self) -> None:
+        telegram_bot.handle_update(self._start_update(602, 'Maja'))
+        telegram_bot.handle_update(self._start_update(602, 'Maja'))
+        self.assertEqual(Lead.objects.filter(tg_chat_id=602).count(), 1)
+
+    def test_known_chat_without_token_reopens_own_funnel(self) -> None:
+        # клиент с заявкой открыл бота из поиска, без ссылки: узнаём по чату
+        lead = make_lead(name='Jan')
+        telegram_bot.handle_start(lead, chat_id=603)
+        telegram_bot.handle_update(self._start_update(603, 'Jan'))
+        self.assertEqual(Lead.objects.filter(tg_chat_id=603).count(), 1)
+        # и его перегостили по его карточке, не заведя дубль
+        self.assertEqual(Lead.objects.get(tg_chat_id=603).pk, lead.pk)
+
+    def test_phone_capture_completes_funnel(self) -> None:
+        telegram_bot.handle_update(self._start_update(604, 'Maja'))
+        lead = Lead.objects.get(tg_chat_id=604)
+        telegram_bot.handle_callback(lead, f'svc:{self.service.pk}', message_id=10)
+        telegram_bot.handle_callback(lead, 'freq:weekly', message_id=10)
+        # звонок без номера: бот просит телефон, менеджеры видят заметку
+        telegram_bot.handle_callback(lead, 'call:yes', message_id=10)
+        lead.refresh_from_db()
+        self.assertEqual(lead.tg_state, 'await_phone')
+        self.assertIn('номера пока нет', self.company_notify.call_args[0][0])
+        # сообщение с номером → телефон сохранён, воронка завершена, карточка пришла
+        telegram_bot.handle_text(lead, '600 100 200')
+        lead.refresh_from_db()
+        self.assertEqual(lead.phone, '600100200')
+        self.assertEqual(lead.tg_state, 'done')
+        self.assertIn('прошёл воронку', self.company_notify.call_args[0][0])
+
+    def test_non_phone_text_in_await_state_keeps_ladder(self) -> None:
+        telegram_bot.handle_update(self._start_update(605, 'Maja'))
+        lead = Lead.objects.get(tg_chat_id=605)
+        telegram_bot.handle_callback(lead, 'call:yes', message_id=10)
+        lead.refresh_from_db()
+        # вопрос вместо номера — обычный ответ про цену, состояние сохраняется
+        telegram_bot.handle_text(lead, 'jaka cena?')
+        lead.refresh_from_db()
+        self.assertEqual(lead.tg_state, 'await_phone')
+        self.assertIn('280', self.bot_calls()[-1].kwargs['json']['text'])
+        # номер следующим сообщением всё ещё принимается
+        telegram_bot.handle_text(lead, '+48 600 100 200')
+        lead.refresh_from_db()
+        self.assertEqual(lead.phone, '+48600100200')
+
+
 WEBHOOK_SECRET = 'test-secret'
 
 
@@ -568,13 +645,26 @@ class WebhookTest(BotTestCase):
         self.assertEqual(self.lead.tg_chat_id, 555)
         self.assertIn('Jan', self.bot_calls()[0].kwargs['json']['text'])
 
-    def test_start_with_unknown_token_gets_neutral_reply(self) -> None:
-        update = {'message': {'chat': {'id': 666}, 'text': '/start no-such-token'}}
+    def test_start_with_unknown_token_creates_walk_in_lead(self) -> None:
+        # устаревшая/чужая ссылка не разворачивает человека: заводим карточку
+        update = {'message': {'chat': {'id': 666}, 'text': '/start no-such-token',
+                              'from': {'first_name': 'Maja', 'language_code': 'pl'}}}
+        response = self._post_update(update)
+        self.assertEqual(response.status_code, 200)
+        lead = Lead.objects.get(source='bot', tg_chat_id=666)
+        text = self.bot_calls()[0].kwargs['json']['text']
+        self.assertIn('Maja', text)
+        self.assertNotIn('Jan', text)
+
+    def test_start_without_profile_name_gets_neutral_reply(self) -> None:
+        # вырожденный случай: Telegram не отдал имя профиля
+        update = {'message': {'chat': {'id': 667}, 'text': '/start',
+                              'from': {}}}
         response = self._post_update(update)
         self.assertEqual(response.status_code, 200)
         text = self.bot_calls()[0].kwargs['json']['text']
         self.assertIn('goldclean2026.pl', text)
-        self.assertNotIn('Jan', text)
+        self.assertFalse(Lead.objects.filter(tg_chat_id=667).exists())
 
     def test_unknown_text_chat_gets_neutral_reply(self) -> None:
         update = {'message': {'chat': {'id': 777}, 'text': 'hello?'}}

@@ -11,6 +11,7 @@ from modeltranslation.admin import TabbedTranslationAdmin, TranslationTabularInl
 from modeltranslation.translator import translator
 
 from core.utils import admin_path
+from core.outreach import build_telegram_url
 from django.conf import settings
 from deep_translator import GoogleTranslator
 
@@ -238,7 +239,8 @@ class LeadAdmin(admin.ModelAdmin):
     list_filter = ['status', 'processing_status', 'order_status', 'source', 'platform', 'created_at']
     search_fields = ['name', 'phone', 'email', 'message', 'service_name', 'campaign']
     readonly_fields = ['created_at', 'updated_at', 'ip_address', 'user_agent', 'sheets_row_id',
-                       'tg_token', 'tg_chat_id', 'tg_opted_in_at', 'tg_choices', 'tg_state']
+                       'tg_token', 'tg_chat_id', 'tg_opted_in_at', 'tg_choices', 'tg_state',
+                       'telegram_link_btn']
     ordering = ['-created_at']
     date_hierarchy = 'created_at'
     list_per_page = 25
@@ -254,7 +256,8 @@ class LeadAdmin(admin.ModelAdmin):
             'fields': ('status', 'processing_status', 'order_status', 'processing_time', 'admin_notes', 'converted_user')
         }),
         ('🤖 Telegram', {
-            'fields': ('language', 'tg_token', 'tg_chat_id', 'tg_opted_in_at', 'tg_choices', 'tg_state'),
+            'fields': ('language', 'telegram_link_btn', 'tg_token', 'tg_chat_id',
+                       'tg_opted_in_at', 'tg_choices', 'tg_state'),
             'classes': ('collapse',)
         }),
         ('📢 Рекламная информация', {
@@ -292,6 +295,22 @@ class LeadAdmin(admin.ModelAdmin):
     def tg_opted_in(self, obj):
         # Флажок в списке: зашёл ли лид в бота (сигнал горячести лида)
         return obj.tg_opted_in_at is not None
+
+    @admin.display(description='Ссылка на бота')
+    def telegram_link_btn(self, obj):
+        """Личная ссылка лида — Анна вставляет её в переписку в любом
+        мессенджере (Instagram/WhatsApp/Facebook), клиент нажимает и
+        попадает в бота со своей историей."""
+        url = build_telegram_url(obj)
+        if not url:
+            return 'Не задан TELEGRAM_BOT_USERNAME в .env'
+        return format_html(
+            '<input type="button" value="Скопировать Telegram-ссылку" '
+            'style="background:#B89E40;color:white;padding:6px 14px;border:none;'
+            'border-radius:4px;cursor:pointer;font-weight:500;" '
+            "onclick=\"prompt('Ссылка на бота для этого лида (Ctrl+C):', '{}')\">",
+            url,
+        )
     
     # === ЭКСПОРТ В EXCEL ===
     @admin.action(description='📥 Экспорт в Excel')

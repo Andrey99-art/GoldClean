@@ -427,3 +427,26 @@ class AdminHardeningTest(TestCase):
             with mock.patch('core.telegram_bot.send_telegram') as notify:
                 forward_lead_text(lead, 'witam')
                 self.assertIn('/gc-manage/core/lead/', notify.call_args[0][0])
+
+
+class LeadAdminCopyLinkTest(TestCase):
+    """Кнопка на карточке лида: личная ссылка бота — Анна вставляет её
+    в переписку в любом мессенджере (Instagram/WhatsApp/Facebook)."""
+
+    @override_settings(TELEGRAM_BOT_USERNAME='goldclean_test_bot')
+    def test_button_carries_personal_bot_url(self) -> None:
+        from django.contrib import admin as django_admin
+        from core.admin import LeadAdmin
+        lead = Lead.objects.create(name='Jan', phone='+48123123123',
+                                   email='jan@example.com')
+        html = LeadAdmin(Lead, django_admin.site).telegram_link_btn(lead)
+        self.assertIn(f'https://t.me/goldclean_test_bot?start={lead.tg_token}', html)
+        self.assertIn('prompt', html)
+
+    def test_button_shows_hint_without_bot_username(self) -> None:
+        from django.contrib import admin as django_admin
+        from core.admin import LeadAdmin
+        lead = Lead.objects.create(name='Jan', phone='+48123123123',
+                                   email='jan@example.com')
+        html = LeadAdmin(Lead, django_admin.site).telegram_link_btn(lead)
+        self.assertIn('TELEGRAM_BOT_USERNAME', html)
