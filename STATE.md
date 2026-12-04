@@ -1,6 +1,6 @@
 # STATE
 
-Updated: 2026-12-04 (FAQ, атрибуция и защита админки задеплоены и проверены; очередь = PSI/CSP/og-image)
+Updated: 2026-12-05 (весь стек бота в проде: воронка+навигация, FAQ+ИИ, зеркало, open door, аккаунт Анны, троттлинг; за владельцем — ворота и 2 шага Анны; очередь = Mini App, PSI/CSP/og-image)
 
 ## Goal
 Live multilingual Django site for Gold Clean (Warsaw cleaning service); security, SEO and performance hardening + opt-in Telegram lead bot on main, deployed by the owner (push → server pull → compose).
