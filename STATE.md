@@ -21,7 +21,7 @@ Live multilingual Django site for Gold Clean (Warsaw cleaning service); security
 - Homepage media ~1 MB; SSL Labs **A+**; SecurityHeaders **B** (до включения CSP_ENFORCE).
 
 ## Next
-0. **OWNER: push `799428f` → server `git pull` → `docker compose up -d --build web`** — FAQ-автоответы и атрибуция (миграции `0019–0020` применятся в entrypoint; без новых env/секретов). Проверка: лид пишет «jaka cena za biuro?» → ответ с ценой biuro; «witam» → кнопки услуг; свой заказ из кнопки «Kalkulator» → карточка лида получает сумму.
+0. **OWNER: push `799428f..e7e4880` → server `git pull` → `docker compose restart web`** (⚠️ без `--build`: код смонтирован в контейнер, requirements не менялся — рестарта хватает, миграции `0019–0020` применит entrypoint; билд на маленьком VPS держим только для изменений зависимостей). Проверка: `docker compose logs web --tail 20 | grep -E 'Applying core.001[9]|Applying core.0020|Gunicorn'`, затем лид пишет «jaka cena za biuro?» → ответ с ценой biuro; «witam» → кнопки услуг; «mycie okien» → ответ Анны из посева.
 1. PSI mobile `?v=8` на `https://goldclean2026.pl/pl/?v=8` → ожидания: Accessibility > 84, Agentic 3/3, Best Practices 100; снять **LCP breakdown** (элемент + фазы) — вход для последнего рывка LCP.
 2. CSP: `docker compose logs web 2>&1 | grep 'CSP violation'` → при чистом логе `CSP_ENFORCE=True` в серверном `.env` + `docker compose up -d web` → SecurityHeaders A.
 3. DNS: `CAA 0 issue "letsencrypt.org"`; решение по HSTS preload (выключено осознанно).
@@ -31,6 +31,7 @@ Live multilingual Django site for Gold Clean (Warsaw cleaning service); security
 7. Telegram Mini App (web_app-кнопка + префилл услуги из воронки) — через ~3–7 дней реальной работы бота, по статистике конверсии воронки.
 
 ## Open (blockers, questions, known bugs)
+- **Инцидент 2026-12-04:** сервер ~час полностью не отвечал (SSH/80/443/ping молчали со всех сетей), восстановлен ребутом из панели провайдера; контейнеры поднялись сами (`restart: unless-stopped`), сайт 200, бот цел. Причина не установлена — проверить график RAM в панели: если память была прижата билдом — перевести деплои кода на `restart web` (без build), если нет — инцидент хостера, при повторе тикет в поддержку с IP.
 - Тексты бота (приветствие/автоответ) — черновики; владелец правит в админке без кода (Site Configuration → Telegram-бот лидов). Instagram-лиды не получают ссылку ретроактивно — только новые заезды синка.
 - LCP-элемент не идентифицирован (PSI breakdown не снят); CSP report-only; Hardenize: нет CAA/DNSSEC, SPF/DMARC (домен почту не шлёт).
 - `makemessages` локально требует `--ignore=./venv --ignore=./venv/*` (в дереве untracked Windows-venv); `compilemessages` заходит в venv — безвредно.
