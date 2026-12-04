@@ -249,5 +249,6 @@ ADMIN_URL_PATH = _sanitize_admin_path(os.environ.get('ADMIN_URL_PATH', 'admin'))
 # Любой сбой/квота → бот молча отвечает умным дефолтом, бизнес не теряет.
 TG_AI_REPLY_ENABLED = os.environ.get('TG_AI_REPLY_ENABLED', '0') == '1'
 TG_AI_API_KEY = os.environ.get('TG_AI_API_KEY', '')
-# имя модели можно сменить в .env без кода (если Google сменит линейку)
-TG_AI_MODEL = os.environ.get('TG_AI_MODEL', 'gemini-2.5-flash')
+# имя модели можно сменить в .env без кода; 2026-12-05 Google закрыл
+# gemini-2.5-flash для новых пользователей и указал замену
+TG_AI_MODEL = os.environ.get('TG_AI_MODEL', 'gemini-3.5-flash-lite')

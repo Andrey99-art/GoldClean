@@ -230,8 +230,10 @@ class TextHandlingTest(BotTestCase):
         self.assertIn('90', payload['text'])
         button = payload['reply_markup']['inline_keyboard'][0][0]
         self.assertTrue(button['url'].endswith('#calculator-section'))
-        # копия сообщения уходит менеджерам
-        self.company_notify.assert_called_once()
+        # менеджеры видят и вопрос, и ответ бота (зеркало диалога)
+        self.assertEqual(self.company_notify.call_count, 2)
+        self.assertIn('пишет в боте', self.company_notify.call_args_list[0][0][0])
+        self.assertIn('Бот ответил', self.company_notify.call_args_list[1][0][0])
 
     def test_date_and_hours_keywords(self) -> None:
         telegram_bot.handle_text(self.lead, 'kiedy termin?')
@@ -248,9 +250,12 @@ class TextHandlingTest(BotTestCase):
 
     def test_user_text_is_escaped_in_forward(self) -> None:
         telegram_bot.handle_text(self.lead, '<script>alert(1)</script>')
-        forwarded = self.company_notify.call_args[0][0]
+        # первый вызов — пересылка сообщения лида, второй — зеркало ответа
+        forwarded = self.company_notify.call_args_list[0][0][0]
         self.assertNotIn('<script>', forwarded)
         self.assertIn('&lt;script&gt;', forwarded)
+        for call in self.company_notify.call_args_list:
+            self.assertNotIn('<script>', call[0][0])
 
 
 class ThrottleTest(BotTestCase):
@@ -345,8 +350,10 @@ class FaqAndSmarterRepliesTest(BotTestCase):
         telegram_bot.handle_text(self.lead, 'Jaka jest cena?')
         # триггер сработал, пустой ru-ответ откатился к pl
         self.assertIn('Mój własny cennik', self._last_payload()['text'])
-        # менеджеры всё равно видят сообщение
-        self.company_notify.assert_called_once()
+        # менеджеры видят и вопрос, и зеркальный ответ Анны
+        self.assertEqual(self.company_notify.call_count, 2)
+        self.assertIn('Mój własny cennik',
+                      self.company_notify.call_args_list[1][0][0])
 
     def test_service_named_price_answer(self) -> None:
         telegram_bot.handle_text(self.lead, 'Ile kosztuje biuro?')
@@ -409,8 +416,10 @@ class AiReplyTest(BotTestCase):
         self.assertIn('250', prompt)
         self.assertNotIn('jan@example.com', prompt)
         self.assertNotIn('+48123123123', prompt)
-        # копия сообщения всё равно уходит менеджерам
-        self.company_notify.assert_called_once()
+        # менеджеры видят и вопрос, и ответ ИИ (зеркало диалога)
+        self.assertEqual(self.company_notify.call_count, 2)
+        self.assertIn('Odpowiedź z faktów.',
+                      self.company_notify.call_args_list[1][0][0])
 
     def test_ai_failure_falls_back_to_buttons(self) -> None:
         with mock.patch('core.ai_reply.requests.post',
@@ -461,6 +470,14 @@ class NavigationTest(BotTestCase):
         flat = str(keyboard)
         self.assertIn("'callback_data': 'back'", flat)
         self.assertIn("'callback_data': 'menu'", flat)
+
+    def test_funnel_callbacks_are_not_mirrored(self) -> None:
+        # кнопочные шаги воронки не дублируются в рабочий чат —
+        # там итоговая карточка, а зеркало только у текстовых ответов
+        before = self.company_notify.call_count
+        telegram_bot.handle_callback(self.lead, f'svc:{self.service.pk}', message_id=10)
+        telegram_bot.handle_callback(self.lead, 'freq:weekly', message_id=10)
+        self.assertEqual(self.company_notify.call_count, before)
 
     def test_back_from_contact_returns_to_frequency(self) -> None:
         telegram_bot.handle_callback(self.lead, f'svc:{self.service.pk}', message_id=10)

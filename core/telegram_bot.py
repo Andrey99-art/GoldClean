@@ -479,6 +479,24 @@ def handle_callback(lead: Lead, data: str, message_id: int) -> None:
         _send_or_mark(lead, copy['greet_reply'], reply_markup=service_keyboard(lead))
 
 
+def _reply_to_lead(lead: Lead, text: str, reply_markup: dict | None = None) -> None:
+    """Ответ лиду + зеркало в рабочий чат: Анна читает диалог как ленту —
+    сообщение лида пересылается рядом (forward_lead_text)."""
+    _send_or_mark(lead, text, reply_markup)
+    mirror_bot_reply(lead, text)
+
+
+def mirror_bot_reply(lead: Lead, reply_text: str) -> None:
+    """Зеркало ответа бота в рабочий чат, чтобы менеджер видел диалог целиком."""
+    crm = 'https://goldclean2026.pl' + admin_path(f'core/lead/{lead.pk}/change/')
+    msg = (
+        '🤖 <b>Бот ответил лиду #' + str(lead.pk) + '</b>\n\n'
+        + _esc(reply_text) + '\n\n'
+        + '👉 <a href="' + crm + '">Открыть в CRM</a>'
+    )
+    send_telegram(msg)
+
+
 def handle_text(lead: Lead, text: str) -> None:
     """Свободный текст: мгновенный автоответ (ключевые намерения или дефолт)
     и пересылка менеджерам — лид не остаётся без ответа."""
@@ -486,10 +504,12 @@ def handle_text(lead: Lead, text: str) -> None:
         return
     copy = _copy(lead)
     lowered = (text or '').lower()
+    # сначала вопрос: рабочий чат читается сверху вниз — вопрос, затем ответ
+    forward_lead_text(lead, text)
     # 1. Ответы Анны (BotFaq): её формулировки главнее встроенных намерений
     faq_answer = _match_faq(lead, lowered)
     if faq_answer:
-        _send_or_mark(lead, faq_answer, reply_markup=calculator_keyboard(lead))
+        _reply_to_lead(lead, faq_answer, reply_markup=calculator_keyboard(lead))
     else:
         intent = next(
             (name for name, words in KEYWORD_INTENTS.items() if any(w in lowered for w in words)),
@@ -500,32 +520,31 @@ def handle_text(lead: Lead, text: str) -> None:
             # выдумывать суммы нельзя
             service_line = _service_price_line(lead, lowered)
             if service_line:
-                _send_or_mark(lead, service_line, reply_markup=calculator_keyboard(lead))
+                _reply_to_lead(lead, service_line, reply_markup=calculator_keyboard(lead))
             else:
                 base_min = Service.objects.filter(is_active=True).aggregate(
                     min_price=Min('base_price'))['min_price']
                 note = (copy['price_from'].format(price=int(base_min))
                         if base_min is not None else '')
-                _send_or_mark(lead, note + copy['price_reply'],
-                              reply_markup=calculator_keyboard(lead))
+                _reply_to_lead(lead, note + copy['price_reply'],
+                               reply_markup=calculator_keyboard(lead))
         elif intent == 'date':
-            _send_or_mark(lead, copy['date_reply'], reply_markup=calculator_keyboard(lead))
+            _reply_to_lead(lead, copy['date_reply'], reply_markup=calculator_keyboard(lead))
         elif intent == 'hours':
-            _send_or_mark(lead, copy['hours_reply'], reply_markup=calculator_keyboard(lead))
+            _reply_to_lead(lead, copy['hours_reply'], reply_markup=calculator_keyboard(lead))
         elif intent == 'greet':
             # приветствие возвращает лида в воронку кнопками услуг
-            _send_or_mark(lead, copy['greet_reply'], reply_markup=service_keyboard(lead))
+            _reply_to_lead(lead, copy['greet_reply'], reply_markup=service_keyboard(lead))
         else:
             # Длинный хвост: ИИ отвечает только по фактам сайта; любой
             # сбой/выключенность → умный дефолт с кнопками-подсказками
             ai_answer = ai_reply(lead, text)
             if ai_answer:
-                _send_or_mark(lead, ai_answer, reply_markup=calculator_keyboard(lead))
+                _reply_to_lead(lead, ai_answer, reply_markup=calculator_keyboard(lead))
             else:
                 config = SiteConfiguration.get_solo()
                 autoreply = getattr(config, f'tg_autoreply_{lead.language}', '') or config.tg_autoreply_pl
-                _send_or_mark(lead, autoreply, reply_markup=fallback_keyboard(lead))
-    forward_lead_text(lead, text)
+                _reply_to_lead(lead, autoreply, reply_markup=fallback_keyboard(lead))
 
 
 def _match_faq(lead: Lead, lowered: str) -> str:
