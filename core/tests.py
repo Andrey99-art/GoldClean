@@ -5,10 +5,12 @@
 import json
 import re
 from decimal import Decimal
+from io import StringIO
 from unittest import mock
 
 from django.core import mail
 from django.core.cache import caches
+from django.core.management import call_command
 from django.test import RequestFactory, TestCase, override_settings
 from django.utils import translation
 
@@ -450,3 +452,52 @@ class LeadAdminCopyLinkTest(TestCase):
                                    email='jan@example.com')
         html = LeadAdmin(Lead, django_admin.site).telegram_link_btn(lead)
         self.assertIn('TELEGRAM_BOT_USERNAME', html)
+
+
+class StaffAccountTest(TestCase):
+    """Аккаунт Анны: staff без суперпользователя, ровно рабочий набор прав,
+    повторный запуск обновляет права и не ломает пароль."""
+
+    def _create_anna(self) -> None:
+        with mock.patch('core.management.commands.create_staff_user.getpass') as gp:
+            gp.getpass.side_effect = ['anna-pass-2026', 'anna-pass-2026']
+            call_command('create_staff_user', '--username=anna',
+                         stdout=StringIO())
+
+    def test_account_created_with_exact_permissions(self) -> None:
+        from django.contrib.auth import authenticate, get_user_model
+        self._create_anna()
+        user = get_user_model().objects.get(username='anna')
+        self.assertTrue(user.is_staff)
+        self.assertFalse(user.is_superuser)
+        self.assertEqual(user.user_permissions.count(), 12)
+        self.assertTrue(user.has_perm('core.change_botfaq'))
+        self.assertTrue(user.has_perm('core.change_siteconfiguration'))
+        self.assertTrue(user.has_perm('orders.change_order'))
+        # пароль реально работает
+        self.assertIsNotNone(authenticate(username='anna', password='anna-pass-2026'))
+        # и не даёт суперпользовательских прав
+        self.assertFalse(user.has_perm('auth.change_user'))
+
+    def test_rerun_refreshes_permissions_keeps_password(self) -> None:
+        from django.contrib.auth import authenticate, get_user_model
+        self._create_anna()
+        # снаружи кто-то добавил лишнее право и снял рабочее
+        user = get_user_model().objects.get(username='anna')
+        extra = get_user_model().objects.get(username='anna')
+        from django.contrib.auth.models import Permission
+        stray = Permission.objects.get(codename='delete_lead')
+        user.user_permissions.add(stray)
+        user.user_permissions.remove(
+            Permission.objects.get(content_type__app_label='core', codename='view_lead'))
+
+        with mock.patch('core.management.commands.create_staff_user.getpass') as gp:
+            gp.getpass.side_effect = ['x', 'x']
+            call_command('create_staff_user', '--username=anna',
+                         stdout=StringIO())
+        user.refresh_from_db()
+        # набор вернулся к рабочему, пароль прежний
+        self.assertEqual(user.user_permissions.count(), 12)
+        self.assertTrue(user.has_perm('core.change_botfaq'))
+        self.assertFalse(user.has_perm('core.delete_lead'))
+        self.assertIsNotNone(authenticate(username='anna', password='anna-pass-2026'))
