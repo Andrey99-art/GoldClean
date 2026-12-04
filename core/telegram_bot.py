@@ -11,6 +11,7 @@ from django.core.cache import caches
 from django.db.models import Min
 from django.utils import timezone, translation
 
+from core.ai_reply import ai_reply
 from core.models import BotFaq, Lead, SiteConfiguration
 from core.telegram import _esc, send_telegram
 from core.utils import admin_path
@@ -73,6 +74,10 @@ COPY = {
         'price_service': 'Usługa „{service}": ceny startują od {price} zł. '
                          'Dokładną kwotę policzy kalkulator — przycisk poniżej.',
         'greet_reply': 'Dzień dobry! W czym możemy pomóc? Wybierz usługę poniżej 👇',
+        # кнопки-подсказки после нераспознанного сообщения
+        'ask_price': '💰 Ceny',
+        'ask_date': '📅 Termin',
+        'ask_service': '🧹 Usługa',
         'date_reply': 'Dostępne terminy wybierzesz w kalkulatorze — przycisk poniżej. '
                       'Możesz też poprosić o telefon.',
         'hours_reply': 'Zadzwoń do nas: +48 781 628 269.',
@@ -101,6 +106,9 @@ COPY = {
         'price_service': 'Service "{service}": prices start from {price} zł. '
                          'The exact total comes from the calculator — button below.',
         'greet_reply': 'Good afternoon! How can we help? Pick a service below 👇',
+        'ask_price': '💰 Prices',
+        'ask_date': '📅 Availability',
+        'ask_service': '🧹 Service',
         'date_reply': 'You can pick an available date in the calculator — button below. '
                       'Or ask for a call.',
         'hours_reply': 'Call us: +48 781 628 269.',
@@ -129,6 +137,9 @@ COPY = {
         'price_service': 'Услуга «{service}»: цены начинаются от {price} zł. '
                          'Точную сумму посчитает калькулятор — кнопка ниже.',
         'greet_reply': 'Добрый день! Чем можем помочь? Выберите услугу ниже 👇',
+        'ask_price': '💰 Цены',
+        'ask_date': '📅 Срок',
+        'ask_service': '🧹 Услуга',
         'date_reply': 'Свободные сроки выберете в калькуляторе — кнопка ниже. '
                       'Или попросите перезвонить.',
         'hours_reply': 'Позвоните нам: +48 781 628 269.',
@@ -157,6 +168,9 @@ COPY = {
         'price_service': 'Послуга «{service}»: ціни починаються від {price} zł. '
                          'Точну суму порахує калькулятор — кнопка нижче.',
         'greet_reply': 'Добрий день! Чим можемо допомогти? Оберіть послугу нижче 👇',
+        'ask_price': '💰 Ціни',
+        'ask_date': '📅 Термін',
+        'ask_service': '🧹 Послуга',
         'date_reply': 'Вільні терміни оберете в калькуляторі — кнопка нижче. '
                       'Або попросіть передзвонити.',
         'hours_reply': 'Зателефонуйте нам: +48 781 628 269.',
@@ -310,6 +324,18 @@ def contact_keyboard(lead: Lead) -> dict:
     ]}
 
 
+def fallback_keyboard(lead: Lead) -> dict:
+    """Кнопки-подсказки после нераспознанного сообщения: лид сам
+    выбирает тему, не дожидаясь менеджера."""
+    copy = _copy(lead)
+    return {'inline_keyboard': [
+        [{'text': copy['ask_price'], 'callback_data': 'ask:price'},
+         {'text': copy['ask_date'], 'callback_data': 'ask:date'}],
+        [{'text': copy['ask_service'], 'callback_data': 'ask:service'},
+         {'text': copy['calculator'], 'url': calculator_url(lead)}],
+    ]}
+
+
 def _send_or_mark(lead: Lead, text: str, reply_markup: dict | None = None) -> None:
     """Отправка в чат лида: после блокировки бота не долбим API зря."""
     if lead.tg_state == 'blocked' or not lead.tg_chat_id:
@@ -386,6 +412,22 @@ def handle_callback(lead: Lead, data: str, message_id: int) -> None:
     elif data == 'contact:text':
         _send_or_mark(lead, copy['await_text'])
 
+    elif data == 'ask:price':
+        # быстрый выбор темы с кнопки-подсказки: минимум цены из БД
+        base_min = Service.objects.filter(is_active=True).aggregate(
+            min_price=Min('base_price'))['min_price']
+        note = (copy['price_from'].format(price=int(base_min))
+                if base_min is not None else '')
+        _send_or_mark(lead, note + copy['price_reply'],
+                      reply_markup=calculator_keyboard(lead))
+
+    elif data == 'ask:date':
+        _send_or_mark(lead, copy['date_reply'], reply_markup=calculator_keyboard(lead))
+
+    elif data == 'ask:service':
+        # возврат в воронку кнопками услуг
+        _send_or_mark(lead, copy['greet_reply'], reply_markup=service_keyboard(lead))
+
 
 def handle_text(lead: Lead, text: str) -> None:
     """Свободный текст: мгновенный автоответ (ключевые намерения или дефолт)
@@ -424,9 +466,15 @@ def handle_text(lead: Lead, text: str) -> None:
             # приветствие возвращает лида в воронку кнопками услуг
             _send_or_mark(lead, copy['greet_reply'], reply_markup=service_keyboard(lead))
         else:
-            config = SiteConfiguration.get_solo()
-            autoreply = getattr(config, f'tg_autoreply_{lead.language}', '') or config.tg_autoreply_pl
-            _send_or_mark(lead, autoreply, reply_markup=calculator_keyboard(lead))
+            # Длинный хвост: ИИ отвечает только по фактам сайта; любой
+            # сбой/выключенность → умный дефолт с кнопками-подсказками
+            ai_answer = ai_reply(lead, text)
+            if ai_answer:
+                _send_or_mark(lead, ai_answer, reply_markup=calculator_keyboard(lead))
+            else:
+                config = SiteConfiguration.get_solo()
+                autoreply = getattr(config, f'tg_autoreply_{lead.language}', '') or config.tg_autoreply_pl
+                _send_or_mark(lead, autoreply, reply_markup=fallback_keyboard(lead))
     forward_lead_text(lead, text)
 
 

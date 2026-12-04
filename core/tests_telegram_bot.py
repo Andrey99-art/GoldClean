@@ -366,6 +366,79 @@ class FaqAndSmarterRepliesTest(BotTestCase):
         self.assertIn(f'svc:{self.office.pk}', str(payload['reply_markup']))
 
 
+@override_settings(TG_AI_REPLY_ENABLED=True, TG_AI_API_KEY='test-ai-key',
+                   TG_AI_MODEL='gemini-test')
+class AiReplyTest(BotTestCase):
+    """Длинный хвост: ИИ отвечает только по фактам сайта; любой сбой →
+    умный дефолт с кнопками-подсказками, лид не остаётся без ответа."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.lead = make_lead()
+        telegram_bot.handle_start(self.lead, chat_id=950)
+        self.lead.refresh_from_db()
+        self.office = Service.objects.create(
+            name='Biuro', slug='biuro-ai', base_price=250, price_per_room=0,
+            price_per_bathroom=0, base_duration_minutes=90, is_active=True,
+        )
+
+    def _gemini_ok(self, text: str) -> mock.Mock:
+        response = mock.Mock()
+        response.ok = True
+        response.status_code = 200
+        response.json.return_value = {
+            'candidates': [{'content': {'parts': [{'text': text}]}}],
+        }
+        return response
+
+    def test_ai_answer_sent_with_facts_only_prompt(self) -> None:
+        with mock.patch('core.ai_reply.requests.post',
+                        return_value=self._gemini_ok('Odpowiedź z faktów.')) as ai_post:
+            telegram_bot.handle_text(self.lead, 'Czy sprzątacie biura w weekend?')
+        # ai_reply и telegram_bot делят один requests-модуль: во время патча
+        # сообщения бота записываются в ЭТОТ мок — вытягиваем их оттуда
+        chat_payloads = [c.kwargs['json'] for c in ai_post.call_args_list
+                         if c.kwargs['json'].get('chat_id') == 950]
+        self.assertTrue(chat_payloads)
+        self.assertIn('Odpowiedź z faktów.', chat_payloads[-1]['text'])
+        prompt_calls = [c for c in ai_post.call_args_list
+                        if 'generativelanguage' in c.args[0]]
+        prompt = prompt_calls[0].kwargs['json']['system_instruction']['parts'][0]['text']
+        # промпт несёт факты (услуга+цена), но НЕ персональные данные лида
+        self.assertIn('Biuro', prompt)
+        self.assertIn('250', prompt)
+        self.assertNotIn('jan@example.com', prompt)
+        self.assertNotIn('+48123123123', prompt)
+        # копия сообщения всё равно уходит менеджерам
+        self.company_notify.assert_called_once()
+
+    def test_ai_failure_falls_back_to_buttons(self) -> None:
+        with mock.patch('core.ai_reply.requests.post',
+                        return_value=error_response(429, {'error': {'message': 'quota'}})) as ai_post:
+            telegram_bot.handle_text(self.lead, 'абракадабра совсем новая тема')
+        chat_payloads = [c.kwargs['json'] for c in ai_post.call_args_list
+                         if c.kwargs['json'].get('chat_id') == 950]
+        self.assertTrue(chat_payloads)
+        # дефолт с кнопками-подсказками: лид сам выбирает тему
+        self.assertIn('ask:price', str(chat_payloads[-1]['reply_markup']))
+
+    @override_settings(TG_AI_REPLY_ENABLED=False)
+    def test_ai_disabled_means_default_with_buttons(self) -> None:
+        telegram_bot.handle_text(self.lead, 'совсем другая тема')
+        payload = self.bot_calls()[-1].kwargs['json']
+        self.assertIn('ask:service', str(payload['reply_markup']))
+
+    def test_ask_price_button_answers_min_price(self) -> None:
+        telegram_bot.handle_callback(self.lead, 'ask:price', message_id=10)
+        payload = self.bot_calls()[-1].kwargs['json']
+        self.assertIn('250', payload['text'])
+
+    def test_ask_service_button_reopens_funnel(self) -> None:
+        telegram_bot.handle_callback(self.lead, 'ask:service', message_id=10)
+        payload = self.bot_calls()[-1].kwargs['json']
+        self.assertIn(f'svc:{self.office.pk}', str(payload['reply_markup']))
+
+
 WEBHOOK_SECRET = 'test-secret'
 
 
