@@ -3,6 +3,8 @@
 # подтверждения и кнопка в success-попапе, плюс атрибуция заказов.
 # Бот не может писать первым, поэтому канал всегда opt-in.
 
+import logging
+
 from django.conf import settings
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.mail import send_mail
@@ -15,6 +17,8 @@ from core.models import Lead
 from core.telegram import _esc, send_telegram
 from core.utils import admin_path
 from orders.models import Order
+
+logger = logging.getLogger(__name__)
 
 
 def build_telegram_url(lead: Lead) -> str:
@@ -58,13 +62,17 @@ def send_lead_optin_email(lead: Lead) -> None:
             'Gold Clean Team',
             '+48 781 628 269',
         ]
-    send_mail(
+    sent = send_mail(
         subject=subject,
         message='\n'.join(lines),
         from_email=settings.DEFAULT_FROM_EMAIL,
         recipient_list=[lead.email],
         fail_silently=True,
     )
+    if not sent:
+        # fail_silently прячет даже падение SMTP — без лога сбой невидим
+        logger.warning('Лид %s: письмо подтверждения на %s не ушло (SMTP?)',
+                       lead.pk, lead.email)
 
 
 def maybe_send_instagram_optin_email(lead: Lead) -> None:
