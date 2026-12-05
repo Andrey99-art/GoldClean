@@ -18,6 +18,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/tsparticles@3.1.0/tsparticles.bundle.min.js"
         integrity="sha384-O0MSGzXcx2OjzCPL5JCbZmD7ZuyxDDwsyl0gXjjFXtR+s1QasnfUiponCeqCVig4" crossorigin="anonymous"></script>
 {% if site_config.is_new_year_theme %}<link rel="stylesheet" href="{% static 'css/new-year-globe.css' %}">{% endif %}
+{% if site_config.is_new_year_theme %}<script defer src="{% static 'js/new-year-globe-tilt.js' %}"></script>{% endif %}
 {% endblock %}
 
 {% block content %}

@@ -135,6 +135,29 @@
 }
 
 /* ============================================
+   ХЕДЕР: ШИРОКИЙ LOCKUP НЕ ДОЛЖЕН ЛОМАТЬ МЕНЮ
+   Контейнер шире, ссылки компактнее, лого с золотым свечением.
+   Файл грузится после theme.css — переопределения выигрывают каскад.
+   ============================================ */
+.header-main-bar .container {
+    max-width: 1400px;
+}
+
+.header-nav-desktop .nav-link {
+    padding: 0.75rem 0.8rem;
+    font-size: 0.95rem;
+}
+
+.header-logo-desktop {
+    max-height: 120px;
+    filter: drop-shadow(0 0 6px color-mix(in srgb, var(--primary-gold) 35%, transparent));
+}
+
+.header-logo-mobile {
+    filter: drop-shadow(0 0 5px color-mix(in srgb, var(--primary-gold) 35%, transparent));
+}
+
+/* ============================================
    REDUCED MOTION (accessibility)
    ============================================ */
 @media (prefers-reduced-motion: reduce) {
