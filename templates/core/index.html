@@ -87,6 +87,40 @@
     </a>
 </section>
 
+{% if site_config.is_new_year_theme %}
+<!-- ======================================================= -->
+<!--          НОВОГОДНЯЯ 3D-ОТКРЫТКА «СНЕЖНЫЙ ШАР» 2027        -->
+<!--          Под hero: праздничный крючок + CTA в калькулятор -->
+<!-- ======================================================= -->
+<div class="ny-globe-section">
+    <div class="container-xxl">
+        <div class="ny-globe">
+            <div class="ny-globe-card">
+                <img class="ny-globe-scene" src="{% static 'images/new-year-scene-2027.webp' %}"
+                     alt="{% trans 'Gold Clean winter 2027 scene: a lynx asleep on snow beside the golden logo' %}"
+                     width="1200" height="678" loading="lazy" decoding="async">
+                <div class="ny-globe-snow" aria-hidden="true">
+                    <div class="snowflake snowflake--far">❄</div>
+                    <div class="snowflake snowflake--mid">❅</div>
+                    <div class="snowflake snowflake--near">❆</div>
+                    <div class="snowflake snowflake--far">❄</div>
+                    <div class="snowflake snowflake--mid snowflake--gold">❅</div>
+                    <div class="snowflake snowflake--near">❆</div>
+                    <div class="sparkle">✦</div>
+                    <div class="sparkle">✦</div>
+                </div>
+                <div class="ny-globe-glass" aria-hidden="true"></div>
+            </div>
+        </div>
+        <div class="ny-globe-cta">
+            <a href="#calculator-section" class="btn btn-gold ny-globe-btn">
+                {% if LANGUAGE_CODE == "pl" %}Zamów teraz{% elif LANGUAGE_CODE == "ru" %}Заказать сейчас{% elif LANGUAGE_CODE == "uk" %}Замовити зараз{% else %}Order now{% endif %}
+            </a>
+        </div>
+    </div>
+</div>
+{% endif %}
+
 <!-- ======================================================= -->
 <!--      КАЛЬКУЛЯТОР - ELEGANT LIGHT THEME                  -->
 <!-- ======================================================= -->
@@ -386,34 +420,6 @@
         </div>
     </form>
 </div>
-
-{% if site_config.is_new_year_theme %}
-<!-- ======================================================= -->
-<!--          НОВОГОДНЯЯ 3D-ОТКРЫТКА «СНЕЖНЫЙ ШАР» 2027        -->
-<!-- ======================================================= -->
-<div class="ny-globe-section">
-    <div class="container-xxl">
-        <div class="ny-globe">
-            <div class="ny-globe-card">
-                <img class="ny-globe-scene" src="{% static 'images/new-year-scene-2027.webp' %}"
-                     alt="{% trans 'Gold Clean winter 2027 scene: a lynx asleep on snow beside the golden logo' %}"
-                     width="1200" height="678" loading="lazy" decoding="async">
-                <div class="ny-globe-snow" aria-hidden="true">
-                    <div class="snowflake snowflake--far">❄</div>
-                    <div class="snowflake snowflake--mid">❅</div>
-                    <div class="snowflake snowflake--near">❆</div>
-                    <div class="snowflake snowflake--far">❄</div>
-                    <div class="snowflake snowflake--mid snowflake--gold">❅</div>
-                    <div class="snowflake snowflake--near">❆</div>
-                    <div class="sparkle">✦</div>
-                    <div class="sparkle">✦</div>
-                </div>
-                <div class="ny-globe-glass" aria-hidden="true"></div>
-            </div>
-        </div>
-    </div>
-</div>
-{% endif %}
 
 <!-- ======================================================= -->
 <!--          STICKY FOOTER (Desktop & Mobile)               -->

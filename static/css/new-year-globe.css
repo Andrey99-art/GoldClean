@@ -9,14 +9,27 @@
 */
 
 .ny-globe-section {
-    padding: 3rem 0;
+    padding: 2rem 0;
 }
 
-/* Перспектива задаётся родителем, чтобы наклон выглядел объёмно */
+/* Перспектива задаётся родителем, чтобы наклон выглядел объёмно.
+   560px — компактная карточка под hero: калькулятор почти не сдвигается. */
 .ny-globe {
     perspective: 1200px;
-    max-width: 720px;
+    max-width: 560px;
     margin: 0 auto;
+}
+
+/* CTA под карточкой: href=#calculator-section ловит существующий smooth-scroll */
+.ny-globe-cta {
+    text-align: center;
+    margin-top: 1.25rem;
+}
+
+.ny-globe-btn {
+    min-height: 48px;
+    padding: 0.75rem 2.5rem;
+    font-weight: 600;
 }
 
 .ny-globe-card {
