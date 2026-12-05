@@ -1,0 +1,114 @@
+/*
+==========================================================================
+   NEW YEAR GLOBE 2027 — 3D-открытка «снежный шар»
+   Сцена new-year-scene-2027.webp в стеклянной карточке: CSS-3D наклон
+   при hover, блик стекла, золотой ободок, снег внутри карточки.
+   Без JS и без новых библиотек: только compositor-дешёвые transform.
+   Подключается page-scoped в index.html под тем же тумблером темы.
+==========================================================================
+*/
+
+.ny-globe-section {
+    padding: 3rem 0;
+}
+
+/* Перспектива задаётся родителем, чтобы наклон выглядел объёмно */
+.ny-globe {
+    perspective: 1200px;
+    max-width: 720px;
+    margin: 0 auto;
+}
+
+.ny-globe-card {
+    position: relative;
+    border-radius: 28px;
+    overflow: hidden;
+    transform-style: preserve-3d;
+    /* Лёгкий постоянный наклон — карточка «живая» даже без hover (touch) */
+    transform: rotateX(6deg) rotateY(-8deg);
+    transition: transform 0.7s cubic-bezier(0.2, 0.6, 0.2, 1), box-shadow 0.7s;
+    box-shadow: 0 24px 60px rgba(20, 20, 40, 0.25),
+                0 0 0 1px color-mix(in srgb, var(--primary-gold) 55%, transparent);
+}
+
+.ny-globe:hover .ny-globe-card,
+.ny-globe:focus-within .ny-globe-card {
+    transform: rotateX(0deg) rotateY(0deg) translateZ(24px);
+    box-shadow: 0 32px 80px rgba(20, 20, 40, 0.32),
+                0 0 0 1px color-mix(in srgb, var(--primary-gold) 70%, transparent),
+                0 0 40px color-mix(in srgb, var(--hover-gold) 25%, transparent);
+}
+
+.ny-globe-scene {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+/* ============================================
+   СНЕГ ВНУТРИ КАРТОЧКИ (переиспользует snowfall из new-year-theme.css)
+   ============================================ */
+.ny-globe-snow {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    border-radius: inherit;
+}
+
+/* Свои позиции: глобальные nth-child правила снежинок дают левую половину */
+.ny-globe-snow .snowflake:nth-child(1) { left: 6%; }
+.ny-globe-snow .snowflake:nth-child(2) { left: 22%; }
+.ny-globe-snow .snowflake:nth-child(3) { left: 38%; }
+.ny-globe-snow .snowflake:nth-child(4) { left: 55%; }
+.ny-globe-snow .snowflake:nth-child(5) { left: 70%; }
+.ny-globe-snow .snowflake:nth-child(6) { left: 86%; }
+
+/* Искорки — дети 7–8 внутри карточного снега */
+.ny-globe-snow .sparkle:nth-child(7) { left: 18%; top: 14%; animation-duration: 4s; }
+.ny-globe-snow .sparkle:nth-child(8) { left: 74%; top: 22%; animation-duration: 5s; animation-delay: 1.6s; }
+
+/* ============================================
+   БЛИК СТЕКЛА ПОВЕРХ СЦЕНЫ
+   ============================================ */
+.ny-globe-glass {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    background: linear-gradient(115deg,
+                rgba(255, 255, 255, 0.28) 0%,
+                rgba(255, 255, 255, 0.08) 28%,
+                transparent 46%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+/* ============================================
+   МОБИЛЬНЫЕ: МЕНЬШЕ НАКЛОН И ТЕНИ
+   ============================================ */
+@media (max-width: 768px) {
+    .ny-globe-section {
+        padding: 2rem 0;
+    }
+
+    .ny-globe-card {
+        transform: rotateX(4deg) rotateY(-4deg);
+        box-shadow: 0 16px 40px rgba(20, 20, 40, 0.22),
+                    0 0 0 1px color-mix(in srgb, var(--primary-gold) 55%, transparent);
+    }
+}
+
+/* ============================================
+   REDUCED MOTION (accessibility)
+   ============================================ */
+@media (prefers-reduced-motion: reduce) {
+    .ny-globe-card {
+        transition: none;
+        transform: none;
+    }
+
+    .ny-globe:hover .ny-globe-card,
+    .ny-globe:focus-within .ny-globe-card {
+        transform: none;
+    }
+}

@@ -74,22 +74,25 @@
 </head>
 <body>
 {% if site_config.is_new_year_theme %}
-<!-- Snowflakes Animation -->
+<!-- Snowflakes Animation: слои глубины far/mid/near + золотые искорки (new-year-theme.css) -->
 <div class="snowflakes" aria-hidden="true">
-    <div class="snowflake">❄</div>
-    <div class="snowflake">❅</div>
-    <div class="snowflake">❆</div>
-    <div class="snowflake">❄</div>
-    <div class="snowflake">❅</div>
-    <div class="snowflake">❆</div>
-    <div class="snowflake">❄</div>
-    <div class="snowflake">❅</div>
-    <div class="snowflake">❆</div>
-    <div class="snowflake">❄</div>
-    <div class="snowflake">❅</div>
-    <div class="snowflake">❆</div>
-    <div class="snowflake">❄</div>
-    <div class="snowflake">❅</div>
+    <div class="snowflake snowflake--far">❄</div>
+    <div class="snowflake snowflake--mid">❅</div>
+    <div class="snowflake snowflake--near">❆</div>
+    <div class="snowflake snowflake--far">❄</div>
+    <div class="snowflake snowflake--mid">❅</div>
+    <div class="snowflake snowflake--near snowflake--gold">❆</div>
+    <div class="snowflake snowflake--far">❄</div>
+    <div class="snowflake snowflake--mid">❅</div>
+    <div class="snowflake snowflake--near">❆</div>
+    <div class="snowflake snowflake--far">❄</div>
+    <div class="snowflake snowflake--mid snowflake--gold">❅</div>
+    <div class="snowflake snowflake--near">❆</div>
+    <div class="snowflake snowflake--far">❄</div>
+    <div class="snowflake snowflake--mid">❅</div>
+    <div class="sparkle">✦</div>
+    <div class="sparkle">✦</div>
+    <div class="sparkle">✦</div>
 </div>
 {% endif %}
 <!-- GTM noscript-iframe удалён: его нельзя поставить под согласие (JS отключён) -->
