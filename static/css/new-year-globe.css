@@ -99,6 +99,25 @@
 }
 
 /* ============================================
+   TOUCH-УСТРОЙСТВА: БЕЗ HOVER НАКЛОН ВЫГЛЯДИТ КАК ГЛЮК — ПЛОСКАЯ КАРТОЧКА
+   ============================================ */
+@media (hover: none) {
+    .ny-globe-card {
+        transform: none;
+    }
+}
+
+@media (max-width: 576px) {
+    .ny-globe-card {
+        border-radius: 20px;
+    }
+
+    .ny-globe-section {
+        padding: 1.5rem 0;
+    }
+}
+
+/* ============================================
    REDUCED MOTION (accessibility)
    ============================================ */
 @media (prefers-reduced-motion: reduce) {
