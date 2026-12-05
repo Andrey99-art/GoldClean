@@ -37,11 +37,18 @@
     border-radius: 28px;
     overflow: hidden;
     transform-style: preserve-3d;
+    /* Перетаскивание: вертикальный скролл страницы на touch сохранён */
+    touch-action: pan-y;
+    cursor: grab;
     /* Лёгкий постоянный наклон — карточка «живая» даже без hover (touch) */
     transform: rotateX(6deg) rotateY(-8deg);
     transition: transform 0.7s cubic-bezier(0.2, 0.6, 0.2, 1), box-shadow 0.7s;
     box-shadow: 0 24px 60px rgba(20, 20, 40, 0.25),
                 0 0 0 1px color-mix(in srgb, var(--primary-gold) 55%, transparent);
+}
+
+.ny-globe-card:active {
+    cursor: grabbing;
 }
 
 .ny-globe:hover .ny-globe-card,
