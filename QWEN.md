@@ -41,6 +41,7 @@ Current phase: deployed and actively adding features.
 - The owner also edits code directly on the server (`/root/goldclean`, pushes via PAT to GoldClean.git): before trusting local state, ask whether the server has newer changes; sync = server commit+push, then local stash → pull → pop.
 - Git: work directly on `main`, commit accepted steps, **never push automatically**.
 - Visual/UI changes are verified by the owner in a real browser before committing — always name the URLs to check.
+- One experience per surface: when a preview route is superseded by the real integration, alias it (302) in the same commit — never leave both live.
 
 ## Agents (`.qwen/agents/`)
 - `backend-dev`: Django models/views/forms/pricing/migrations/tests in the apps
