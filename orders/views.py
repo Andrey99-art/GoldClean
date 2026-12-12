@@ -181,6 +181,15 @@ def _process_order_details_from_summary(order, summary):
 def order_create(request: HttpRequest) -> HttpResponse:
     summary = request.session.get('order_summary')
     if not summary:
+        # Пришли с карты на /emblem/: город запоминаем и ведём прямо к калькулятору
+        city_name = request.GET.get('city')
+        if city_name:
+            request.session['map_city'] = str(city_name)[:100]
+            messages.info(
+                request,
+                _("Town selected: %(city)s. Calculate your price.") % {'city': city_name},
+            )
+            return redirect(reverse('index') + '#calculator-section')
         messages.error(request, _("Your session has expired. Please calculate the cost again."))
         return redirect('index')
     try:
@@ -237,6 +246,7 @@ def order_create(request: HttpRequest) -> HttpResponse:
 
             if 'order_summary' in request.session:
                 del request.session['order_summary']
+            request.session.pop('map_city', None)
             
             # Telegram уведомление (после полного сохранения)
             try:
@@ -272,10 +282,16 @@ def order_create(request: HttpRequest) -> HttpResponse:
                     if 'is-invalid' not in current_classes:
                         form.fields[field].widget.attrs['class'] = f"{current_classes} is-invalid"
             
-    else: 
+    else:
         initial_data = {}
         if request.user.is_authenticated and user_profile:
             initial_data = {'customer_name': request.user.get_full_name() or request.user.username, 'customer_email': request.user.email}
+        # Город, выбранный на карте /emblem/: из ссылки или из сохранённой сессии
+        map_city = request.GET.get('city') or request.session.get('map_city')
+        if map_city:
+            city = cities.filter(name__iexact=str(map_city)[:100]).first()
+            if city:
+                initial_data['city'] = city
         form = OrderCreateForm(initial=initial_data)
     
     penalty_balance = user_profile.penalty_balance if user_profile else Decimal('0.00')

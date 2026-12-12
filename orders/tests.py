@@ -264,3 +264,33 @@ class LeadAttributionTest(TestCase):
             self.assertEqual(self.lead.order_status, 'not_ordered')
             self.assertIsNone(self.lead.order_amount)
             notify.assert_not_called()
+
+
+class MapCityPreselectTest(TestCase):
+    """Карта на /emblem/: выбранный город доходит до формы заказа —
+    через ссылку или через сессию, если посетитель ещё не считал цену."""
+
+    def setUp(self):
+        self.city = City.objects.create(name="Warsaw", delivery_charge=Decimal('10.00'))
+        self.service = Service.objects.create(
+            name="Standard Cleaning", slug="std-map",
+            base_price=Decimal('100.00'), price_per_room=Decimal('20.00'),
+            price_per_bathroom=Decimal('30.00'), base_duration_minutes=60, is_active=True,
+        )
+
+    def test_city_from_map_preselects_order_form(self) -> None:
+        # без калькулятора город запоминается, а посетителя ведут прямо к калькулятору
+        resp = self.client.get(reverse('orders:order_create'), {'city': 'warsaw'})
+        self.assertRedirects(resp, reverse('index') + '#calculator-section')
+        self.assertEqual(self.client.session['map_city'], 'warsaw')
+
+        # после калькулятора форма открывается с уже выбранным городом
+        self.client.post(
+            reverse('calculate_price'),
+            data={'service_id': self.service.id, 'rooms': 1, 'bathrooms': 1,
+                  'frequency': 'one_time'},
+            content_type='application/json',
+        )
+        resp = self.client.get(reverse('orders:order_create'))
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, f'<option value="{self.city.id}" selected')

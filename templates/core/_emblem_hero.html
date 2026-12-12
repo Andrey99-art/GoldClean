@@ -1,0 +1,157 @@
+{% comment %}
+Shared 3D hero: logo medallion (act 1) + Warsaw map (act 2).
+Used standalone by core/emblem.html and embedded at the top of core/index.html
+(with hero_embedded=True, which drops the overlay nav and points the CTA at the
+on-page calculator).
+{% endcomment %}
+{% load static %}
+{% load i18n %}
+<section class="emblem-stage" id="emblem-stage" aria-label="{% trans 'Gold Clean emblem' %}"
+         data-embedded="{% if hero_embedded %}1{% else %}0{% endif %}"
+         data-tex-logo="{% static 'images/textures/logo-emblem.png' %}"
+         data-order-url="{% url 'orders:order_create' %}"
+         data-submit-url="{% url 'submit_lead_form' %}"
+         data-calc-url="{% url 'calculate_price' %}"
+         data-cities="{{ cities_json }}">
+    <canvas id="emblem-canvas" aria-hidden="true"></canvas>
+    {# cinematic dip: full-viewport black drawn over the scene as the act ends #}
+    <div class="emblem-dip" id="emblem-dip" aria-hidden="true"></div>
+    {# self-revealing intro so a first-time visitor understands the flow #}
+    <div class="emblem-intro" aria-hidden="true">
+        <span>{% trans "Pick your town." %}</span>
+        <span>{% trans "See your price." %}</span>
+        <span>{% trans "Book in a minute." %}</span>
+    </div>
+    <div class="emblem-city-tip" id="emblem-city-tip" aria-hidden="true"></div>
+
+    <div class="emblem-town-card" id="emblem-town-card">
+        <button type="button" class="emblem-town-close" id="emblem-town-close"
+                aria-label="{% trans 'Close' %}">&times;</button>
+        <p class="emblem-town-name" id="emblem-town-name"></p>
+        <p class="emblem-town-charge" id="emblem-town-charge"></p>
+        <div class="emblem-town-actions">
+            <button type="button" class="btn btn-gold" id="emblem-town-calc">{% trans "Calculate my price" %}</button>
+            <button type="button" class="btn emblem-town-quote" id="emblem-town-quote">{% trans "Quick quote" %}</button>
+        </div>
+    </div>
+
+    <div class="emblem-quote emblem-calc" id="emblem-calc">
+        <button type="button" class="emblem-town-close" id="emblem-calc-close"
+                aria-label="{% trans 'Close' %}">&times;</button>
+        <h2>{% trans "Price in 30 seconds" %}</h2>
+        <p class="emblem-quote-sub">{% trans "Pick your service and see the price instantly." %}</p>
+
+        <div class="emblem-calc-services" role="radiogroup" aria-label="{% trans 'Service' %}">
+            {% for s in calc_services %}
+                <label class="emblem-calc-service">
+                    <input type="radio" name="calc_service" value="{{ s.id }}"
+                           data-sqm="{% if s.is_sqm_based %}1{% else %}0{% endif %}" {% if forloop.first %}checked{% endif %}>
+                    <span class="emblem-calc-service-name">{{ s.name }}</span>
+                    <span class="emblem-calc-service-price">{% trans "from" %} {{ s.base_price|floatformat:0 }} zł</span>
+                </label>
+            {% empty %}
+                <p class="emblem-calc-empty">{% trans "No services available yet" %}</p>
+            {% endfor %}
+        </div>
+
+        <div class="emblem-calc-freq" role="radiogroup" aria-label="{% trans 'Frequency' %}">
+            <label><input type="radio" name="calc_freq" value="one_time" checked><span>{% trans "One-time" %}</span></label>
+            {% if calc_authenticated %}
+                <label><input type="radio" name="calc_freq" value="weekly"><span>{% trans "Weekly" %}</span></label>
+                <label><input type="radio" name="calc_freq" value="bi_weekly"><span>{% trans "Every 2 weeks" %}</span></label>
+                <label><input type="radio" name="calc_freq" value="monthly"><span>{% trans "Monthly" %}</span></label>
+            {% endif %}
+        </div>
+        {% if not calc_authenticated %}
+            <div class="emblem-calc-auth">
+                <p>{% trans "Weekly and monthly discounts are available for registered clients." %}</p>
+                <div class="emblem-calc-auth-actions">
+                    <a class="btn btn-gold" href="{% url 'register' %}?next={{ request.path }}">{% trans "Create an account" %}</a>
+                    <a class="btn btn-outline-gold" href="{% url 'login' %}?next={{ request.path }}">{% trans "Log in" %}</a>
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="emblem-calc-counters">
+            <div class="emblem-counter" id="emblem-calc-rooms-wrap" data-min="1" data-max="10">
+                <span class="emblem-counter-label">{% trans "Rooms" %}</span>
+                <div class="emblem-stepper">
+                    <button type="button" data-step="-1" aria-label="{% trans 'Fewer rooms' %}">&minus;</button>
+                    <output id="emblem-calc-rooms">1</output>
+                    <button type="button" data-step="1" aria-label="{% trans 'More rooms' %}">+</button>
+                </div>
+            </div>
+            <div class="emblem-counter" id="emblem-calc-bath-wrap" data-min="1" data-max="10">
+                <span class="emblem-counter-label">{% trans "Bathrooms" %}</span>
+                <div class="emblem-stepper">
+                    <button type="button" data-step="-1" aria-label="{% trans 'Fewer bathrooms' %}">&minus;</button>
+                    <output id="emblem-calc-bath">1</output>
+                    <button type="button" data-step="1" aria-label="{% trans 'More bathrooms' %}">+</button>
+                </div>
+            </div>
+            <div class="emblem-counter" id="emblem-calc-sqm-wrap" data-min="10" data-max="500" data-step-size="5" hidden>
+                <span class="emblem-counter-label">{% trans "Area, m²" %}</span>
+                <div class="emblem-stepper">
+                    <button type="button" data-step="-5" aria-label="{% trans 'Less area' %}">&minus;</button>
+                    <output id="emblem-calc-sqm">40</output>
+                    <button type="button" data-step="5" aria-label="{% trans 'More area' %}">+</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="emblem-calc-pricebox">
+            <span class="emblem-calc-sum" id="emblem-calc-sum">&mdash;</span>
+            <span class="emblem-calc-breakdown" id="emblem-calc-breakdown"></span>
+        </div>
+        <p class="emblem-quote-msg" id="emblem-calc-msg" role="status"></p>
+        <button type="button" class="btn btn-gold" id="emblem-calc-book" disabled>{% trans "Book this price" %}</button>
+    </div>
+
+    <form class="emblem-quote" id="emblem-quote" novalidate
+          data-msg-ok="{% trans 'Thank you! We will contact you shortly.' %}"
+          data-msg-err="{% trans 'Something went wrong. Please try again.' %}">
+        {% csrf_token %}
+        <button type="button" class="emblem-town-close" id="emblem-quote-close"
+                aria-label="{% trans 'Close' %}">&times;</button>
+        <h2>{% trans "Quick quote in 1 minute" %}</h2>
+        <p class="emblem-quote-sub">{% trans "Leave your details — we will call you back with a price." %}</p>
+        <div class="emblem-quote-grid">
+            <input type="text" name="name" maxlength="100" placeholder="{% trans 'Your name' %}" required autocomplete="name">
+            <input type="tel" name="phone" maxlength="20" placeholder="{% trans 'Phone' %}" required autocomplete="tel">
+            <input type="email" name="email" maxlength="254" placeholder="{% trans 'Email' %}" required autocomplete="email">
+            <input type="text" name="town" id="emblem-quote-town" maxlength="100" placeholder="{% trans 'Town' %}" autocomplete="address-level2">
+        </div>
+        <p class="emblem-quote-msg" id="emblem-quote-msg" role="status"></p>
+        <button type="submit" class="btn btn-gold">{% trans "Send request" %}</button>
+    </form>
+    {# Static fallback for no-JS / reduced-motion / no-WebGL: the real logo. #}
+    <img class="emblem-fallback" src="{% static 'images/textures/logo-emblem.png' %}"
+         alt="{% trans 'Gold Clean logo' %}">
+
+    {% if not hero_embedded %}
+        <div class="emblem-nav">
+            <a class="brand" href="{% url 'index' %}">GOLD&nbsp;CLEAN</a>
+            <nav aria-label="{% trans 'Main navigation' %}">
+                <a href="{% url 'services' %}">{% trans "Services" %}</a>
+                <a href="{% url 'pricing' %}">{% trans "Pricing" %}</a>
+                <a href="{% url 'orders:order_create' %}">{% trans "Book" %}</a>
+                <a href="{% url 'immersive_3d' %}">{% trans "3D tour" %}</a>
+            </nav>
+        </div>
+    {% endif %}
+
+    <p class="emblem-hint">{% trans "Drag to spin · scroll to explore Warsaw" %}</p>
+
+    <div class="emblem-copy emblem-copy-1" id="emblem-copy-1">
+        <h1>{% trans "A perfectly clean home." %}</h1>
+        <p>{% trans "Premium home and office cleaning in Warsaw. Sparkling results, eco-friendly products, a guaranteed finish — booked online in one minute." %}</p>
+        <a class="btn btn-gold"
+           href="{% if hero_embedded %}#calculator-section{% else %}{% url 'index' %}#calculator-section{% endif %}">{% trans "Calculate my price" %}</a>
+    </div>
+
+    <div class="emblem-copy emblem-copy-2" id="emblem-copy-2">
+        <h2>{% trans "Based in Warsaw." %}</h2>
+        <p>{% trans "Our city on the map — every gold dot is a town we serve. Pick yours and book in one minute." %}</p>
+        <a class="btn btn-gold" href="{% url 'orders:order_create' %}">{% trans "Book a cleaning" %}</a>
+    </div>
+</section>

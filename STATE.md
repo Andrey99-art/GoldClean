@@ -1,42 +1,42 @@
 # STATE
 
-Updated: 2026-12-05 19:54 (New Year 2027 round live: layered snow, lynx logo, 3D card under hero with CTA and full manipulation; queue = PSI ?v=9, CSP, translations)
+Updated: 2026-12-13 02:03 (3D homepage round finished locally — ALL UNCOMMITTED; gate = browser walkthrough → commit → deploy → PSI ?v=10 vs 95/2.3 s)
 
 ## Goal
 Live multilingual Django site for Gold Clean (Warsaw cleaning service); security, SEO and performance hardening + opt-in Telegram lead bot; owner deploys (push → server pull → compose restart).
 
 ## Done (latest first, at most 8)
-- **641c1cd DEPLOYED 2026-12-05:** card manipulation — drag ±48/32 px, tilt ±8°, gyro ±6°, total ±10°, double-tap reset; touch-action pan-y keeps page scroll; transform-only (CLS 0).
-- **2cb2b46 DEPLOYED:** card under hero, compact 560 px + gold CTA → #calculator-section (existing smooth-scroll; ribbon 4-lang strings, zero new .po).
-- **1abf4d1 DEPLOYED:** gyro tilt on touch (iOS tap-permission); logo re-keyed thresh=12 (white patch gone); header one-row nav (container 1400, compact links, gold drop-shadow).
-- **5d30713 + 7508abc DEPLOYED:** globe scene = alt generation (114 KB webp); header logo = keyed transparent lynx lockup 573×320 (Santa hat removed), img attrs 573×320.
-- **f0b0f1a + cb98868 DEPLOYED:** New Year 2027 refresh — 3-layer snow + gold flakes/sparkles (static/css/new-year-theme.css), 3D globe card (new-year-globe.css + index.html), flat card on touch, alt-string i18n pl/ru/uk; 114 tests.
-- **Bot stack DEPLOYED 2026-12-05 (bbedd56..58be085):** funnel+navigation, FAQ+Gemini facts-only, dialog mirror, open-door leads, Anna account command, throttling 60/min with one warning; IG-email diagnosis: Meta form lost Email question 23.09.2026 — Anna fixes.
-- **74c6c73 + audit step 2 (674325f..f77b76c) DEPLOYED:** admin path from env + login throttle; rate limits, SRI, JSON-LD, sitemap real domain, robots/llms fixes.
-- **16ec955 + 9a2f789 + b9a916d/5ac6d37 + 99cb8b5/6088dfa DEPLOYED 2026-12-02:** a11y 84, fonts one link, page-scoped libs, WebP icons/uploads (media 3.4 MB → ~1 MB).
+- **UNCOMMITTED 2026-12-13 — 3D homepage round (working tree, ~25 files):** full-screen gold medallion + real-Warsaw-map act on `/pl/` via shared `templates/core/_emblem_hero.html`; cinematic dip → classic hero hand-off (hero visible-by-default); full-screen chrome hide + hysteresis; self-revealing intro; town cards with DB charges; in-page mini-calculator; quick quote; `/emblem/` → 302 `/pl/`; `/3d/` POV walk-through kept; check clean, 117 tests OK.
+- **UNCOMMITTED pricing rules:** recurring discounts = registered-only, enforced in `core/views.calculate_price` (2 tests); map town → order form preselect via `?city=` + session `map_city` (`orders/views.py`, 1 test).
+- **dfa17d5:** STATE.md handoff (previous round).
+- **641c1cd DEPLOYED:** card manipulation — drag ±48/32 px, tilt ±8°, gyro ±6°, double-tap reset.
+- **2cb2b46 DEPLOYED:** card under hero, gold CTA → #calculator-section.
+- **1abf4d1 DEPLOYED:** gyro tilt on touch; logo re-keyed; header one-row nav.
+- **5d30713 + 7508abc DEPLOYED:** alt globe scene; transparent keyed lynx logo.
+- **f0b0f1a + cb98868 DEPLOYED:** New Year 2027 refresh — snow layers + 3D globe card; 114 tests.
 
 ## Metrics
-- PageSpeed mobile: Performance 72, LCP 7.9 s (element unidentified), CLS 0; desktop 80. Card now under hero → LCP candidate, ?v=9 owed.
-- SSL Labs A+; SecurityHeaders B (until CSP_ENFORCE). Homepage media ~1 MB + card 114 KB lazy.
+- Local: `manage.py check` clean; 117 tests OK; `/pl/`, `/3d/`, order flow 200 (curl); dip math proven in node.
+- Baseline to beat after deploy: PSI mobile 95 / LCP 2.3 s, LCP = `h1.hero-title` (2026-12-12, ?v=9).
+- SSL Labs A+; SecurityHeaders B (until CSP_ENFORCE).
 
 ## Next
-1. PSI mobile `https://goldclean2026.pl/pl/?v=9`: record Performance/LCP vs 72/7.9 s + LCP element; if regressed → `fetchpriority="low"` on .ny-globe-scene (templates/core/index.html) or smaller crop or position revert.
-2. CSP: server `docker compose logs web 2>&1 | grep 'CSP violation'` → clean → `CSP_ENFORCE=True` in server .env + `docker compose restart web` → SecurityHeaders A.
-3. Translation pass: fill msgstr in locale/{pl,ru,uk}/LC_MESSAGES/django.po (bot fields + new strings); `makemessages -a --ignore=./venv --ignore=./venv/*` then compilemessages.
+1. Browser walkthrough of the local build (no deploy needed): `http://localhost:8001/pl/` hard reload — coin → intro lines → map → dip → classic hero; click a town → mini-calculator live price → Book; guest sees One-time only, logged-in sees 4 pills; then `/3d/`. Report any misbehaviour with F12 console text.
+2. Commit the round (STATE.md + the ~25 files, or STATE.md alone — owner's call), then deploy: push → server pull → `docker compose restart web` (entrypoint re-collects static; verify hashed `three.module.min.js` and `/pl/` 200).
+3. After deploy: PSI mobile `?v=10` vs 95/2.3 s; fix regressions (knobs: dip `(raw-1.05)/0.35`, intro `gcIntro` timings). Then translation pass for new strings.
 
 ## Open
-- Untracked spares (intentional): static/images/new-year-logo-source.png, new-year-scene-2027-alt.png.
-- Owner queue: og-image.jpg 1200×630; .env.bak* in .gitignore; hero button rename (ZŁÓŻ ZAMÓWIENIE → UMÓW SPRZĄTANIE); Anna fixes Meta Email question; CAA record; Mini App after 3–7 days of bot stats.
-- 📌 Owner-planned cool animation on .ny-globe-card; mid-width 992–1399 px nav wrap pre-existing.
-- Server incident 2026-12-04 (~1 h down, provider reboot) cause unknown — check RAM graph; code deploys use restart web.
-- makemessages needs --ignore=./venv locally; LCP element unknown; CSP report-only; no CAA/DNSSEC/SPF/DMARC.
+- ALL 3D-round work uncommitted (see git status; ~8 modified + ~15 new files incl. `static/js/emblem.js`, `static/css/emblem.css`, `static/models/`, `static/js/vendor/`, `static/video/tv-loop.mp4`).
+- `/3d/` tour media unlicensed/low-res: Alamy-watermarked `warsaw-view.jpg`, low-res painting/medallion/logo (153×159) — replace with licensed high-res before public reliance; TV clip licence unclear.
+- Homepage calculator still shows frequency pills to guests (server prices them one-time) — align UI like the 3D drawer.
+- New strings (intro, town card, drawer, quote form) lack pl/ru/uk msgstr.
+- Owner queue: og-image.jpg; .env.bak* gitignore; CAA record; Anna fixes Meta Email; Mini App after bot stats; server incident 2026-12-04 cause unknown.
 
 ## Decisions (why, at most 8)
-- Owner deploys: assistant commits only; push/pull/restart by owner; packages pull-safe.
-- Theme = "elegant 2027 refresh", no zodiac main theme (Polish audience; lunar Goat starts 06.02.2027); lynx = Witcher 4 easter egg (School of the Lynx, Ciri, release 2028).
-- Full-bleed 16:9 scene art lives in framed globe card; header = transparent keyed lockup (CSS max-height+width:auto keeps aspect).
-- White-bg keying = corner floodfill thresh=12 (thresh=0 left off-white patch); assets verified by pixel metadata only, never opened.
-- Card CTA reuses calculator anchor + ribbon 4-lang strings: no second order path, no new .po.
-- Manipulation clamps ±48/32 px, ±8° drag / ±6° gyro / ±10° total; pan-y keeps scroll; double-tap resets.
-- Bot opt-in deep-link; language = form language; texts editable in SiteConfiguration; one funnel notification per lead.
+- Homepage = full-screen 3D act first (owner: ~98% order there), then dip into the kept classic site; `/emblem/` is a 302 alias so every entry ends in the real site.
+- Recurring discounts registered-only: enforced server-side, not just hidden — hand-crafted `frequency=weekly` from a guest still totals one-time.
+- Map towns = DB `City` rows (28, Warsaw metro) with `delivery_charge`; click → order flow preselects city via session; map coords hand-maintained in `static/js/emblem.js` (`CITY_COORDS`).
+- Mini-calculator reuses `/calculate/` (seeds `order_summary`) + dojazd from `City`; services listed from active `Service` rows — client adds services in admin, nothing hard-coded.
+- Hand-off geometry: canvas `position:fixed` (never sticky), dip + reveal driven from the scroll handler with hysteresis (`0.9/1.1`), dip gated to the embedded variant; following section visible-by-default, entrance animation-only.
+- Real boundaries via geoBoundaries (Warsaw ADM2 simplified, decimated 173 pts, baked into JS); owner-supplied media keyed white→alpha via Pillow corner-floodfill.
 - Russian comments/commits, English chat; Python type annotations; WebP on create only; CSP report-only → enforce via env.

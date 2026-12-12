@@ -18,6 +18,7 @@ from core.models import Lead, SiteConfiguration
 from core.outreach import maybe_send_instagram_optin_email
 from core.ratelimit_keys import client_ip
 from core.telegram_bot import forward_lead_text
+from django.contrib.auth.models import User
 from products.models import Service
 
 RATELIMIT_TEST_SETTINGS = dict(
@@ -61,6 +62,36 @@ class RateLimitTest(TestCase):
             self.assertEqual(response.status_code, 200)
         response = self.client.post('/pl/calculate/', payload, content_type='application/json')
         self.assertEqual(response.status_code, 429)
+
+
+@override_settings(**RATELIMIT_TEST_SETTINGS)
+class SubscriptionDiscountAuthTest(TestCase):
+    """Скидки за регулярность — только для зарегистрированных клиентов;
+    аноним платит как за разовый визит, даже если прислал frequency=weekly."""
+
+    def setUp(self) -> None:
+        caches['ratelimit'].clear()
+        self.service = Service.objects.create(
+            name='Standard', slug='std-disc', base_price=100, price_per_room=10,
+            price_per_bathroom=10, base_duration_minutes=60, is_active=True,
+        )
+
+    def _total(self, frequency: str) -> float:
+        response = self.client.post(
+            '/pl/calculate/',
+            json.dumps({'service_id': self.service.id, 'rooms': 1, 'bathrooms': 1, 'frequency': frequency}),
+            content_type='application/json',
+        )
+        self.assertEqual(response.status_code, 200)
+        return response.json()['total_price']
+
+    def test_anonymous_gets_no_subscription_discount(self) -> None:
+        self.assertEqual(self._total('one_time'), self._total('weekly'))
+
+    def test_registered_client_gets_subscription_discount(self) -> None:
+        User.objects.create_user(username='client', password='secret123')
+        self.client.login(username='client', password='secret123')
+        self.assertLess(self._total('weekly'), self._total('one_time'))
 
 
 class ClientIpKeyTest(TestCase):

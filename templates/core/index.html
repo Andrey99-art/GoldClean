@@ -6,7 +6,10 @@
 {% block meta_description %}{% trans "Professional cleaning of apartments, houses and offices in Warsaw. We offer standard, deep, and post-renovation cleaning. Book online in 1 minute!" %}{% endblock %}
 
 {% block extra_head %}
-<link rel="preload" as="image" href="{% static 'images/hero-banner.webp' %}" fetchpriority="high">
+<script type="importmap">
+{"imports": {"three": "{% static 'js/vendor/three/three.module.min.js' %}"}}
+</script>
+<link rel="stylesheet" href="{% static 'css/emblem.css' %}">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox@3.3.0/dist/css/glightbox.min.css"
       integrity="sha384-GPAzSuZc0kFvdIev6wm9zg8gnafE8tLso7rsAYQfc9hAdWCpOcpcNI5W9lWkYcsd" crossorigin="anonymous">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@9.4.1/swiper-bundle.min.css"
@@ -24,27 +27,26 @@
 {% block content %}
 {% if jsonld %}<script type="application/ld+json">{{ jsonld|safe }}</script>{% endif %}
 
+<!-- 3D HERO (shared with /emblem/) -->
+{% include 'core/_emblem_hero.html' with hero_embedded=True %}
+
 <!-- ======================================================= -->
-<!--                    HERO SECTION                         -->
+<!--              CLASSIC HERO (after the 3D act)            -->
 <!-- ======================================================= -->
 <section class="hero-section" id="hero-section">
-    <!-- Background Image -->
     <div class="hero-background"></div>
-    
-    <!-- Dark Overlay -->
     <div class="hero-overlay"></div>
-    
-    <!-- Content -->
+    <div class="hero-veil" aria-hidden="true"></div>
+
     <div class="hero-content">
-        <h1 class="hero-title">
+        <h2 class="hero-title">
             {% trans "Sprzątanie dla domu i biznesu w Warszawie" %}
-        </h1>
-        
+        </h2>
+
         <p class="hero-subtitle">
             {% trans "Dlaczego warto wybrać Gold Clean?" %}
         </p>
-        
-        <!-- Benefits -->
+
         <div class="hero-benefits">
             <div class="hero-benefit">
                 <div class="hero-benefit-icon">
@@ -52,21 +54,21 @@
                 </div>
                 <span class="hero-benefit-text">{% trans "Doświadczony, sprawdzony personel" %}</span>
             </div>
-            
+
             <div class="hero-benefit">
                 <div class="hero-benefit-icon">
                     <i class="bi bi-droplet-half"></i>
                 </div>
                 <span class="hero-benefit-text">{% trans "Ekologiczne i bezpieczne środki czystości" %}</span>
             </div>
-            
+
             <div class="hero-benefit">
                 <div class="hero-benefit-icon">
                     <i class="bi bi-cash-coin"></i>
                 </div>
                 <span class="hero-benefit-text">{% trans "Przejrzyste ceny i szybkie terminy" %}</span>
             </div>
-            
+
             <div class="hero-benefit">
                 <div class="hero-benefit-icon">
                     <i class="bi bi-shield-check"></i>
@@ -74,14 +76,12 @@
                 <span class="hero-benefit-text">{% trans "Wszystkie ryzyka ubezpieczamy. Efekt gwarantujemy" %}</span>
             </div>
         </div>
-        
-        <!-- CTA Button -->
+
         <button type="button" class="hero-cta" id="heroCtaButton">
             {% trans "ZŁÓŻ ZAMÓWIENIE" %}
         </button>
     </div>
-    
-    <!-- Scroll Indicator -->
+
     <a href="#calculator-section" class="hero-scroll-indicator" aria-label="{% trans 'Scroll to calculator' %}">
         <i class="bi bi-chevron-double-down"></i>
     </a>
@@ -120,6 +120,7 @@
     </div>
 </div>
 {% endif %}
+
 
 <!-- ======================================================= -->
 <!--      КАЛЬКУЛЯТОР - ELEGANT LIGHT THEME                  -->
@@ -620,23 +621,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    // Скролл к центру Hero секции (где кнопка)
-    const heroSection = document.getElementById('hero-section');
-    if (heroSection && window.location.hash === '') {
-        setTimeout(function() {
-            const heroHeight = heroSection.offsetHeight;
-            const windowHeight = window.innerHeight;
-            const scrollTo = heroSection.offsetTop + (heroHeight / 2) - (windowHeight / 2);
-            window.scrollTo({
-                top: Math.max(0, scrollTo),
-                behavior: 'auto'
-            });
-        }, 100);
-    }
-});
-</script>
+<script type="module" src="{% static 'js/emblem.js' %}"></script>
 <!-- Hero CTA Button - открывает pop-up -->
 <script>
 document.addEventListener('DOMContentLoaded', function() {

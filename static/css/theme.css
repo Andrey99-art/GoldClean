@@ -1569,6 +1569,19 @@ footer.header-footer-bg {
     background-image: none !important;
 }
 
+/* Header single-row alignment (owner 2026-12-12): Bootstrap .nav wraps by default
+   and the flex row squeezed the account buttons onto two lines. */
+.header-logo-link, .header-account { flex-shrink: 0; }
+.header-account { display: flex; align-items: center; gap: .5rem; }
+.header-account .btn { margin-right: 0; }
+.header-nav-desktop { flex: 1 1 auto; min-width: 0; }
+.header-nav-desktop .nav { flex-wrap: nowrap; justify-content: center; gap: .25rem; }
+.header-nav-desktop .nav-link { white-space: nowrap; }
+@media (min-width: 1200px) and (max-width: 1399px) {
+    .header-main-bar .header-nav-desktop .nav-link { padding: .5rem .45rem; font-size: .85rem; }
+    .header-logo-desktop { max-height: 90px; }
+}
+
 footer.header-footer-bg a,
 footer.header-footer-bg .nav-link {
     color: #333333 !important;

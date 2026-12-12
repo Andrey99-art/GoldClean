@@ -5,6 +5,8 @@ from . import views
 
 urlpatterns = [
     path('', views.index, name='index'),
+    path('3d/', views.immersive_3d, name='immersive_3d'),
+    path('emblem/', views.emblem, name='emblem'),
     path('kitchen-cleaning/', views.kitchen_cleaning_view, name='kitchen_cleaning'),
     path('start-order-from-list/', views.start_order_from_list, name='start_order_from_list'),
     path('calculate/', views.calculate_price, name='calculate_price'),

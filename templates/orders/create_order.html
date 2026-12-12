@@ -105,7 +105,7 @@
                             class="form-select form-select-lg {% if form.city.errors %}is-invalid{% endif %}" 
                             data-base-price="{{ summary.total_price }}">
                         {% for city in cities %}
-                            <option value="{{ city.pk }}" data-charge="{{ city.delivery_charge }}">
+                            <option value="{{ city.pk }}"{% if form.city.value and city.pk == form.city.value %} selected{% endif %} data-charge="{{ city.delivery_charge }}">
                                 {{ city.name }} 
                                 {% if city.delivery_charge > 0 %}
                                     (+{{ city.delivery_charge|floatformat:2 }} zł)

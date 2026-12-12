@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load i18n %}
+
+{% block title %}{% trans "3D home tour" %} | Gold Clean{% endblock %}
+{% block meta_description %}{% trans "Walk through a perfectly clean Warsaw home in first-person 3D: living room, kitchen and bathroom. Book cleaning online in 1 minute." %}{% endblock %}
+
+{% block extra_head %}
+<script type="importmap">
+{"imports": {"three": "{% static 'js/vendor/three/three.module.min.js' %}"}}
+</script>
+<link rel="stylesheet" href="{% static 'css/immersive.css' %}">
+{% endblock %}
+
+{% block content %}
+{# Progressive enhancement: stacked readable HTML by default (no-JS / reduced-motion /
+   no-WebGL). immersive.js adds .is-immersive + body.immersive-page for the POV stage. #}
+<div class="immersive-stage" id="immersive-stage"
+     data-model="{% static 'models/goldclean-diorama.glb' %}"
+     data-tex-painting="{% static 'images/textures/painting-living.jpg' %}"
+     data-tex-medallion="{% static 'images/textures/medallion-lynx.png' %}"
+     data-tex-warsaw="{% static 'images/textures/warsaw-view.jpg' %}"
+     data-tex-video="{% static 'video/tv-loop.mp4' %}">
+    <canvas id="immersive-canvas" aria-hidden="true"></canvas>
+    <div class="immersive-poster" id="immersive-poster" aria-hidden="true"
+         style="background-image:url('{% static 'images/diorama-poster.webp' %}')"></div>
+
+    <p class="immersive-hint">{% trans "Drag to look · WASD / arrows to walk · click a gold dot to enter a room" %}</p>
+
+    <nav class="immersive-nav" aria-label="{% trans 'Rooms of the home' %}">
+        <button type="button" data-room="entry" class="is-active">{% trans "Entrance" %}</button>
+        <button type="button" data-room="living">{% trans "Living room" %}</button>
+        <button type="button" data-room="kitchen">{% trans "Kitchen" %}</button>
+        <button type="button" data-room="bath">{% trans "Bathroom" %}</button>
+    </nav>
+
+    <div class="immersive-cta">
+        <button type="button" data-action="tour">{% trans "Auto tour" %}</button>
+        <a class="btn btn-gold" href="{% url 'index' %}#calculator-section">{% trans "Book / price" %}</a>
+        <a class="immersive-exit" href="{% url 'index' %}">{% trans "Exit tour" %}</a>
+    </div>
+
+    <div class="immersive-dpad" aria-label="{% trans 'Move' %}">
+        <button type="button" data-move="f" aria-label="{% trans 'Walk forward' %}">▲</button>
+        <button type="button" data-move="l" aria-label="{% trans 'Walk left' %}">◀</button>
+        <button type="button" data-move="b" aria-label="{% trans 'Walk back' %}">▼</button>
+        <button type="button" data-move="r" aria-label="{% trans 'Walk right' %}">▶</button>
+    </div>
+
+    <div class="immersive-panels">
+        <section class="immersive-panel" data-room="entry">
+            <h1>{% trans "Walk through a perfectly clean home" %}</h1>
+            <p>{% trans "You are standing in the entrance. Look around, walk with WASD or the arrows, or jump straight to a room. Every surface you see is part of our standard, deep and post-renovation cleaning." %}</p>
+            <a class="btn btn-gold" href="{% url 'index' %}#calculator-section">{% trans "Calculate my price" %}</a>
+        </section>
+        <section class="immersive-panel" data-room="living">
+            <h2>{% trans "Living room" %}</h2>
+            <p>{% trans "Sofas, carpets, floors, windows and every shelf — dust-free and disinfected. We move carefully around your furniture and put everything back." %}</p>
+            <a class="btn btn-gold" href="{% url 'services' %}">{% trans "See living-room cleaning" %}</a>
+        </section>
+        <section class="immersive-panel" data-room="kitchen">
+            <h2>{% trans "Kitchen" %}</h2>
+            <p>{% trans "Degreased counters, cabinets, appliances and tiles. Eco-friendly products safe for food surfaces, with a guaranteed finish." %}</p>
+            <a class="btn btn-gold" href="{% url 'kitchen_cleaning' %}">{% trans "See kitchen cleaning" %}</a>
+        </section>
+        <section class="immersive-panel" data-room="bath">
+            <h2>{% trans "Bathroom" %}</h2>
+            <p>{% trans "Limescale-free tiles, sanitised toilet, tub and sink, streak-free mirror and chrome. Hospital-grade hygiene for the room that needs it most." %}</p>
+            <a class="btn btn-gold" href="{% url 'orders:order_create' %}">{% trans "Book a cleaning" %}</a>
+        </section>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="{% static 'js/immersive.js' %}"></script>
+{% endblock %}

@@ -30,7 +30,7 @@ from django.utils.translation import gettext_lazy as _
 
 from gallery.models import GalleryImage
 from accounts.models import Profile
-from orders.models import Order
+from orders.models import Order, City
 from products.models import AdditionalService, KitchenCleaningFeature, Service
 from reviews.models import Review
 
@@ -305,6 +305,25 @@ def _create_or_update_order_summary(request, **kwargs):
     request.session['order_summary'] = summary_data
 
 
+def _add_emblem_context(request: HttpRequest, context: dict) -> dict:
+    """Города с доплатой, услуги и признак авторизации для 3D-героя
+    (общего для главной и /emblem/)."""
+    context['cities_json'] = json.dumps(
+        [
+            {'name': name, 'charge': float(charge)}
+            for name, charge in City.objects.order_by('name').values_list('name', 'delivery_charge')
+        ],
+        ensure_ascii=False,
+    )
+    context['calc_services'] = [
+        {'id': s.id, 'name': s.name, 'is_sqm_based': s.is_sqm_based, 'base_price': float(s.base_price)}
+        for s in Service.objects.filter(is_active=True)
+    ]
+    # Скидки за регулярность — только для авторизованных клиентов
+    context['calc_authenticated'] = request.user.is_authenticated
+    return context
+
+
 def index(request: HttpRequest) -> HttpResponse:
     """
     Отображает главную страницу со всеми необходимыми данными.
@@ -336,7 +355,20 @@ def index(request: HttpRequest) -> HttpResponse:
         'cleaning_areas': cleaning_areas,
         'jsonld': localbusiness_jsonld(main_services),
     }
+    context = _add_emblem_context(request, context)
     return render(request, 'core/index.html', context)
+
+
+def immersive_3d(request: HttpRequest) -> HttpResponse:
+    """Full-page interactive 3D tour; separate route so the homepage stays untouched."""
+    return render(request, 'core/immersive.html', _get_base_context_data())
+
+
+def emblem(request: HttpRequest) -> HttpResponse:
+    """The 3D experience now lives on the homepage (3D act -> normal site).
+    Keep /emblem/ as an alias so old links land on the hybrid, not a dead-end
+    standalone page whose only content after the act is a footer."""
+    return redirect('index')
 
 
 @ratelimit(key=client_ip, rate='30/m', method='POST', block=False)
@@ -431,7 +463,13 @@ def calculate_price(request):
 
             # Скидка за подписку
             discount_map = {'weekly': DISCOUNT_WEEKLY, 'bi_weekly': DISCOUNT_BI_WEEKLY, 'monthly': DISCOUNT_MONTHLY}
-            subscription_discount = discount_map.get(frequency, Decimal('0.00'))
+            # Бизнес-правило: скидки за регулярность доступны только
+            # зарегистрированным клиентам; аноним всегда платит как за разовый визит
+            subscription_discount = (
+                discount_map.get(frequency, Decimal('0.00'))
+                if request.user.is_authenticated
+                else Decimal('0.00')
+            )
             
             # Скидка для новых клиентов (25%)
             DISCOUNT_NEW_CLIENT = Decimal('0.25')
