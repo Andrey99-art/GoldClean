@@ -1,56 +1,42 @@
 # STATE
 
-Updated: 2026-12-05 (весь стек бота в проде: воронка+навигация, FAQ+ИИ, зеркало, open door, аккаунт Анны, троттлинг; за владельцем — ворота и 2 шага Анны; очередь = Mini App, PSI/CSP/og-image)
+Updated: 2026-12-05 19:54 (New Year 2027 round live: layered snow, lynx logo, 3D card under hero with CTA and full manipulation; queue = PSI ?v=9, CSP, translations)
 
 ## Goal
-Live multilingual Django site for Gold Clean (Warsaw cleaning service); security, SEO and performance hardening + opt-in Telegram lead bot on main, deployed by the owner (push → server pull → compose).
+Live multilingual Django site for Gold Clean (Warsaw cleaning service); security, SEO and performance hardening + opt-in Telegram lead bot; owner deploys (push → server pull → compose restart).
 
 ## Done (latest first, at most 8)
-- **Аккаунт Анны `bbedd56` DEPLOYED 2026-12-05:** `create_staff_user` — интерактивный пароль (без истории шелла), staff без суперпользователя, ровно 12 прав; идемпотентен. Запуск за владельцем: `docker compose exec -it web python manage.py create_staff_user`.
-- **Троттлинг `58be085` DEPLOYED 2026-12-05:** 60 действий/мин на чат; при превышении бот шлёт ОДНО «✍️ пишете слишком быстро» в минуту и пишет warning в лог — молчаливых сбросов больше нет.
-- **Видимость писем + чистка телефонов `402dd4a` + `4db6e77` DEPLOYED 2026-12-05:** не ушедшее письмо подтверждения пишется в лог; синк срезает точку интеграции (`.+48…`), 78 строк почищены. **Диагноз IG-email закрыт:** письмо не уходило, потому что после 23.09.2026 форма лида потеряла вопрос Email (в БД 241/472 с почтой, последняя — 23.09; хвост листа пуст, синк читает верно, SMTP жив) — Анна чинит вопрос Email в текущей форме Meta; после этого письма потекут автоматически. 231 лид без адреса доступны по телефону и кнопке копирования ссылки.
-- **Open-door бот + кнопка ссылки лида `e9d02b5` DEPLOYED 2026-12-05:** /start без заявки заводит карточку `source='bot'` (имя и язык из Telegram-профиля, дублей нет); без номера при «перезвонить» бот спрашивает телефон в чате; на карточке лида — «Скопировать Telegram-ссылку» для DM в любых соцсетях. Миграция `0021` применена.
-- **Зеркало диалога + gemini-3.5-flash-lite `c4a83f8` DEPLOYED 2026-12-05:** рабочий чат читает переписку сверху вниз (вопрос → ответ бота); дефолт модели — gemini-3.5-flash-lite (2.5-flash закрыт Google).
-- **Навигация воронки `4bcebff` DEPLOYED 2026-12-05:** `[◀ Назад][🏠 Меню]` на шагах частоты/контакта и `[🏠 Меню]` на финале; владельцем подтверждено вживую.
-- **ИИ-автоответ `c8b8c33` DEPLOYED 2026-12-05:** длинный хвост — Gemini Flash по фактическому тарифу AI Studio (REST, ноль пакетов), отвечает только по фактам из БД; сбой/квота → умный дефолт с кнопками; суточный лимит 100; kill-switch `TG_AI_REPLY_ENABLED`. Владелец добавил ключ и задеплоил; живой тест ответа за владельцем.
-- **Защита админки `74c6c73` DEPLOYED 2026-12-04:** путь панели из env `ADMIN_URL_PATH` (проверено снаружи: старый `/admin/` → 404, сайт 200, кнопка TG на месте), все ссылки через `core.utils.admin_path`, `AdminLoginThrottleMiddleware` — 10 POST логина / 5 мин на IP (429 сверх). 92 теста зелёные.
-- **FAQ-автоответы `799428f` DEPLOYED 2026-12-04:** `BotFaq` (триггеры + ответы pl/en/ru/uk, правятся Анной в админке; её ответы главнее встроенных) + посев из фактов сайта (отмена 50 zł, скидки 20/15/10 + нов. клиенты, оплата наличными/картой, окна отдельной услугой, выезд по городу). Цена знает названную услугу, приветствие возвращает в воронку.
-- **Атрибуция заказов `049f051` DEPLOYED 2026-12-04:** `?lead=<токен>` в ссылке калькулятора → сессия → заказ отмечает карточку лида (`order_status`, `order_amount`) + заметка «Лид стал заказом на N zł» в рабочий чат.
-- **Lead bot DEPLOYED and verified `542d938..31eee8f` (2026-12-03):** сервер fast-forward `16ec955..31eee8f`, миграции `0016–0018` OK — 486 существующих лидов получили токены (0 без токена); `setup_telegram_webhook` → pending 0; живые ворота владельца пройдены на всех языках: hero-кнопка → лид-попап → кнопка Telegram → Start → воронка → один итог в рабочем чате; автоответы и пересылка работают. Полировочные коммиты в том же деплое: `bd30982` (answerCallbackQuery до обработки), `31eee8f` (эмодзи-иконки шагов).
-- **Бонус-фикс при деплое:** серверный `.env` держал обрезанный `TELEGRAM_BOT_TOKEN` (35-символьный хвост без префикса `id:` — getMe отвечал 404, уведомления сайта молча падали) — полный токен восстановлен из BotFather, уведомления в рабочий чат возобновились. Проверка токена теперь: `len=46` + `getMe` → 200.
-- `16ec955` a11y: aria-label, тёмный текст на золотых CTA, зоны нажатия карусели. В проде с 2026-12-02.
-- `9a2f789` robots без Llms-Txt, llms.txt как Markdown, CSP для шрифтов Google.
-- `b9a916d` + `5ac6d37` один `<link>` Google Fonts; page-scoped flatpickr/glightbox/swiper/tsparticles.
-- `99cb8b5` + `6088dfa` WebP для иконок и загрузок, preload hero (media 3 466 KB → ~1 MB).
-- Audit step 2 (`674325f..f77b76c`): rate limits, env-секреты, validation/escaping, webhook dedupe, SRI, JSON-LD, sitemap на реальном домене.
+- **641c1cd DEPLOYED 2026-12-05:** card manipulation — drag ±48/32 px, tilt ±8°, gyro ±6°, total ±10°, double-tap reset; touch-action pan-y keeps page scroll; transform-only (CLS 0).
+- **2cb2b46 DEPLOYED:** card under hero, compact 560 px + gold CTA → #calculator-section (existing smooth-scroll; ribbon 4-lang strings, zero new .po).
+- **1abf4d1 DEPLOYED:** gyro tilt on touch (iOS tap-permission); logo re-keyed thresh=12 (white patch gone); header one-row nav (container 1400, compact links, gold drop-shadow).
+- **5d30713 + 7508abc DEPLOYED:** globe scene = alt generation (114 KB webp); header logo = keyed transparent lynx lockup 573×320 (Santa hat removed), img attrs 573×320.
+- **f0b0f1a + cb98868 DEPLOYED:** New Year 2027 refresh — 3-layer snow + gold flakes/sparkles (static/css/new-year-theme.css), 3D globe card (new-year-globe.css + index.html), flat card on touch, alt-string i18n pl/ru/uk; 114 tests.
+- **Bot stack DEPLOYED 2026-12-05 (bbedd56..58be085):** funnel+navigation, FAQ+Gemini facts-only, dialog mirror, open-door leads, Anna account command, throttling 60/min with one warning; IG-email diagnosis: Meta form lost Email question 23.09.2026 — Anna fixes.
+- **74c6c73 + audit step 2 (674325f..f77b76c) DEPLOYED:** admin path from env + login throttle; rate limits, SRI, JSON-LD, sitemap real domain, robots/llms fixes.
+- **16ec955 + 9a2f789 + b9a916d/5ac6d37 + 99cb8b5/6088dfa DEPLOYED 2026-12-02:** a11y 84, fonts one link, page-scoped libs, WebP icons/uploads (media 3.4 MB → ~1 MB).
 
 ## Metrics
-- PageSpeed mobile: Performance **72**, LCP **7.9 s** (элемент LCP не идентифицирован), FCP ~2.2 s, CLS 0; desktop 80.
-- Homepage media ~1 MB; SSL Labs **A+**; SecurityHeaders **B** (до включения CSP_ENFORCE).
+- PageSpeed mobile: Performance 72, LCP 7.9 s (element unidentified), CLS 0; desktop 80. Card now under hero → LCP candidate, ?v=9 owed.
+- SSL Labs A+; SecurityHeaders B (until CSP_ENFORCE). Homepage media ~1 MB + card 114 KB lazy.
 
 ## Next
-0. **Живые ворота последнего деплоя (владелец):** после тихой минуты `/start` возвращает приветствие (или честное «✍️ пишете слишком быстро» при штурме); вопрос в боте → в рабочем чате пара «пишет» → «Бот ответил»; с чужого аккаунта `/start` без ссылки → карточка «bot» + приветствие; «Просим перезвонить» без номера → бот спросит телефон в чате; создать аккаунт Анны: `docker compose exec -it web python manage.py create_staff_user`; Анна чинит Email-вопрос в текущей форме Meta.
-1. PSI mobile `?v=8` на `https://goldclean2026.pl/pl/?v=8` → ожидания: Accessibility > 84, Agentic 3/3, Best Practices 100; снять **LCP breakdown** (элемент + фазы) — вход для последнего рывка LCP.
-2. CSP: `docker compose logs web 2>&1 | grep 'CSP violation'` → при чистом логе `CSP_ENFORCE=True` в серверном `.env` + `docker compose up -d web` → SecurityHeaders A.
-3. DNS: `CAA 0 issue "letsencrypt.org"`; решение по HSTS preload (выключено осознанно).
-4. OWNER: `static/images/og-image.jpg` (1200×630, промпт в AUDIT_STEP2 WP9.5b) → дефолт og_image.
-5. Переводческий проход: msgstr выросли после makemessages (поля бота + 2 новые строки) — pl/ru/uk.
-6. Housekeeping: `.env.bak*` в `.gitignore`; hero-кнопка «ZŁÓŻ ZAMÓWIENIE» открывает лид-попап, а не заказ — переименовать (напр. UMÓW SPRZĄTANIE); старые `.jpeg`/`.png` в media/ и static/images.
-7. Telegram Mini App (web_app-кнопка + префилл услуги из воронки) — через ~3–7 дней реальной работы бота, по статистике конверсии воронки.
+1. PSI mobile `https://goldclean2026.pl/pl/?v=9`: record Performance/LCP vs 72/7.9 s + LCP element; if regressed → `fetchpriority="low"` on .ny-globe-scene (templates/core/index.html) or smaller crop or position revert.
+2. CSP: server `docker compose logs web 2>&1 | grep 'CSP violation'` → clean → `CSP_ENFORCE=True` in server .env + `docker compose restart web` → SecurityHeaders A.
+3. Translation pass: fill msgstr in locale/{pl,ru,uk}/LC_MESSAGES/django.po (bot fields + new strings); `makemessages -a --ignore=./venv --ignore=./venv/*` then compilemessages.
 
-## Open (blockers, questions, known bugs)
-- **Инцидент 2026-12-04:** сервер ~час полностью не отвечал (SSH/80/443/ping молчали со всех сетей), восстановлен ребутом из панели провайдера; контейнеры поднялись сами (`restart: unless-stopped`), сайт 200, бот цел. Причина не установлена — проверить график RAM в панели: если память была прижата билдом — перевести деплои кода на `restart web` (без build), если нет — инцидент хостера, при повторе тикет в поддержку с IP.
-- Тексты бота (приветствие/автоответ) — черновики; владелец правит в админке без кода (Site Configuration → Telegram-бот лидов). Instagram-лиды не получают ссылку ретроактивно — только новые заезды синка.
-- LCP-элемент не идентифицирован (PSI breakdown не снят); CSP report-only; Hardenize: нет CAA/DNSSEC, SPF/DMARC (домен почту не шлёт).
-- `makemessages` локально требует `--ignore=./venv --ignore=./venv/*` (в дереве untracked Windows-venv); `compilemessages` заходит в venv — безвредно.
-- Серверные `.env.bak.2026-12-01` и nginx `goldclean.bak.*` существуют (вне git).
+## Open
+- Untracked spares (intentional): static/images/new-year-logo-source.png, new-year-scene-2027-alt.png.
+- Owner queue: og-image.jpg 1200×630; .env.bak* in .gitignore; hero button rename (ZŁÓŻ ZAMÓWIENIE → UMÓW SPRZĄTANIE); Anna fixes Meta Email question; CAA record; Mini App after 3–7 days of bot stats.
+- 📌 Owner-planned cool animation on .ny-globe-card; mid-width 992–1399 px nav wrap pre-existing.
+- Server incident 2026-12-04 (~1 h down, provider reboot) cause unknown — check RAM graph; code deploys use restart web.
+- makemessages needs --ignore=./venv locally; LCP element unknown; CSP report-only; no CAA/DNSSEC/SPF/DMARC.
 
 ## Decisions (why, at most 8)
-- Owner deploys: assistant commits only; push/pull/restart run by the owner.
-- Бот лидов — **opt-in** (deep-link): бот не может писать на телефон первым; SMS-шлюз и userbot отклонены (деньги/бан), LLM — цена и галлюцинации. Полный заказ живёт в калькуляторе сайта, в чате только квалификация.
-- Язык лида = язык страницы заявки (Instagram → pl); тексты бота редактируются в `SiteConfiguration` без кода.
-- Уведомление о пройденной воронке — один раз на лида (guard по `tg_state`); пересланный чат не перепривязывается (анти-пересылка токена).
-- Rate limits на DB cache alias; webhook отвечает Telegram всегда 200 (иначе ретраи); секрет в заголовке `hmac.compare_digest`; answerCallbackQuery до обработки.
-- Images: WebP on create only; `compress_media` для старых; manifest hashing prod-only; SRI на CDN.
-- CSP report-only first, enforce via env после чистых логов.
-- Python functions touched get type annotations (owner rule); comments and commit messages in Russian, chat in English.
+- Owner deploys: assistant commits only; push/pull/restart by owner; packages pull-safe.
+- Theme = "elegant 2027 refresh", no zodiac main theme (Polish audience; lunar Goat starts 06.02.2027); lynx = Witcher 4 easter egg (School of the Lynx, Ciri, release 2028).
+- Full-bleed 16:9 scene art lives in framed globe card; header = transparent keyed lockup (CSS max-height+width:auto keeps aspect).
+- White-bg keying = corner floodfill thresh=12 (thresh=0 left off-white patch); assets verified by pixel metadata only, never opened.
+- Card CTA reuses calculator anchor + ribbon 4-lang strings: no second order path, no new .po.
+- Manipulation clamps ±48/32 px, ±8° drag / ±6° gyro / ±10° total; pan-y keeps scroll; double-tap resets.
+- Bot opt-in deep-link; language = form language; texts editable in SiteConfiguration; one funnel notification per lead.
+- Russian comments/commits, English chat; Python type annotations; WebP on create only; CSP report-only → enforce via env.
