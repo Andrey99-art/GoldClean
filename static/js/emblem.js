@@ -1,22 +1,26 @@
-// Full-page hero: the Gold Clean logo medallion (act 1) and a gold-edged map of
-// Warsaw with the Vistula, district sparkles and every served town from the DB
+// Full-page hero: the Blender-authored Gold Clean 3D logo with the broom/spray
+// cleaning loop (act 1) and a gold-edged map of Warsaw and its powiats,
+// district sparkles and every served town from the DB
 // (act 2), driven by scroll. Progressive enhancement: only runs with WebGL +
 // motion allowed; else the static logo shows. City outline is stylized.
 import * as THREE from 'three';
 import { RoomEnvironment } from './vendor/three/environments/RoomEnvironment.js';
+import { GLTFLoader } from './vendor/three/loaders/GLTFLoader.js';
+import { METRO_OUTLINE } from './metro-outline.js';
 
 const MAX_DPR = 2;
 const GOLD = 0xD4BC5E;
 const PARTICLES = 220;
-const SPIN = 0.3;
+const SWAY = 0.4;
 const BOB = 0.1;
-const COIN_R = 1.5;
-const COIN_H = 0.16;
+const SPRAY_MAX = 750;
+const SPRAY_RATE = 700;
+// Bottle tilt window inside the 18 s Blender loop — mist only in this window.
+const SPRAY_START = 13.1;
+const SPRAY_END = 15.2;
 
 // Real Warsaw city boundary (geoBoundaries POL ADM2, simplified + decimated).
 const WARSAW_CITY = [[20.915,52.354],[20.912,52.353],[20.925,52.340],[20.925,52.329],[20.922,52.324],[20.913,52.322],[20.911,52.324],[20.908,52.322],[20.907,52.323],[20.895,52.321],[20.888,52.313],[20.876,52.315],[20.881,52.309],[20.876,52.299],[20.876,52.280],[20.881,52.280],[20.879,52.265],[20.864,52.250],[20.891,52.247],[20.894,52.242],[20.890,52.232],[20.880,52.232],[20.873,52.229],[20.873,52.226],[20.875,52.225],[20.875,52.217],[20.872,52.215],[20.871,52.209],[20.855,52.206],[20.852,52.201],[20.853,52.197],[20.857,52.191],[20.856,52.188],[20.867,52.191],[20.867,52.182],[20.898,52.183],[20.899,52.184],[20.915,52.186],[20.911,52.180],[20.919,52.177],[20.919,52.171],[20.925,52.168],[20.924,52.166],[20.938,52.160],[20.954,52.156],[20.954,52.153],[20.958,52.150],[20.978,52.143],[20.985,52.139],[20.980,52.133],[20.980,52.128],[20.983,52.124],[20.989,52.124],[20.985,52.120],[20.986,52.118],[20.987,52.116],[20.984,52.112],[20.987,52.111],[20.984,52.106],[20.987,52.105],[20.987,52.104],[21.018,52.104],[21.019,52.106],[21.036,52.106],[21.044,52.113],[21.080,52.098],[21.089,52.104],[21.104,52.106],[21.100,52.108],[21.110,52.113],[21.109,52.114],[21.116,52.119],[21.123,52.120],[21.127,52.126],[21.130,52.127],[21.132,52.123],[21.135,52.123],[21.140,52.133],[21.150,52.140],[21.154,52.140],[21.153,52.143],[21.165,52.145],[21.176,52.147],[21.176,52.148],[21.188,52.151],[21.189,52.149],[21.215,52.152],[21.235,52.159],[21.249,52.153],[21.247,52.152],[21.256,52.147],[21.262,52.152],[21.254,52.157],[21.260,52.162],[21.263,52.167],[21.271,52.169],[21.268,52.170],[21.267,52.173],[21.271,52.172],[21.270,52.174],[21.260,52.183],[21.265,52.186],[21.240,52.196],[21.243,52.199],[21.251,52.202],[21.249,52.204],[21.249,52.207],[21.254,52.209],[21.262,52.210],[21.250,52.223],[21.250,52.232],[21.254,52.235],[21.255,52.239],[21.249,52.237],[21.239,52.236],[21.238,52.245],[21.254,52.246],[21.255,52.253],[21.252,52.253],[21.250,52.263],[21.190,52.256],[21.179,52.257],[21.184,52.260],[21.185,52.266],[21.171,52.277],[21.172,52.289],[21.169,52.291],[21.164,52.290],[21.161,52.286],[21.149,52.279],[21.105,52.274],[21.100,52.285],[21.099,52.286],[21.096,52.286],[21.084,52.303],[21.086,52.303],[21.078,52.322],[21.090,52.324],[21.085,52.337],[21.082,52.337],[21.081,52.343],[21.086,52.344],[21.082,52.354],[21.079,52.354],[21.074,52.367],[21.061,52.366],[21.061,52.363],[21.054,52.363],[21.049,52.362],[21.049,52.364],[21.045,52.364],[21.031,52.362],[21.028,52.365],[21.023,52.357],[21.014,52.356],[21.009,52.357],[21.006,52.364],[20.995,52.362],[20.992,52.363],[20.978,52.359],[20.971,52.359],[20.966,52.368],[20.954,52.368],[20.952,52.366],[20.944,52.366],[20.939,52.362],[20.935,52.363],[20.939,52.358],[20.934,52.360],[20.931,52.358],[20.924,52.360],[20.923,52.357],[20.915,52.354]];
-// Vistula through the city, south -> north.
-const VISTULA = [[21.08, 52.10], [21.06, 52.17], [21.03, 52.23], [21.05, 52.29], [21.10, 52.335]];
 // Decorative district sparkles (not clickable — the DB has one Warszawa row).
 const DISTRICTS = [
     ['Śródmieście', 21.01, 52.229], ['Mokotów', 21.02, 52.19], ['Wola', 20.97, 52.23],
@@ -68,10 +72,18 @@ const calcMsg = document.getElementById('emblem-calc-msg');
 const calcBook = document.getElementById('emblem-calc-book');
 let footerVisible = false;
 let pickedCity = null;
+let selectedCity = null, selRing = null, warsawCityRef = null;
+let wipeNow = 0;
 let calcTimer = null;
 let calcPrice = null;
 const tip = document.getElementById('emblem-city-tip');
-const dip = document.getElementById('emblem-dip');
+const mapLabel = document.getElementById('emblem-map-label');
+const pickerEl = document.getElementById('emblem-picker');
+const pickerInput = document.getElementById('emblem-picker-input');
+const pickerList = document.getElementById('emblem-picker-list');
+const pickerMsg = document.getElementById('emblem-picker-msg');
+const geoBtn = document.getElementById('emblem-geo');
+const wipeEl = document.getElementById('emblem-wipe');
 const heroEl = document.querySelector('.hero-section');
 // Embedded in the homepage the site chrome stays; standalone /emblem/ hides it.
 const embedded = stage.dataset.embedded === '1';
@@ -108,10 +120,10 @@ if (stage && canvas && !reducedMotion && webglAvailable()) {
     window.addEventListener('load', init, { once: true });
 }
 
-let renderer, scene, camera, clock, coin, map, glow, motes;
+let renderer, scene, camera, clock, coin, map, glow, motes, mixer, spray;
 let running = true;
 let scrollT = 0;
-let spinVel = SPIN, dragging = false, dragMoved = false, lastX = 0, lastY = 0;
+let spinVel = 0, dragYaw = 0, dragging = false, dragMoved = false, lastX = 0, lastY = 0;
 const mouse = { x: 0, y: 0 };
 const tilt = { x: 0, y: 0 };
 const rings = [];
@@ -182,34 +194,118 @@ function collectMats(root, list) {
     });
 }
 
-function buildMedallion(logoTex) {
+function buildLogo(gltf) {
     const group = new THREE.Group();
-    const disc = new THREE.Mesh(
-        new THREE.CylinderGeometry(COIN_R, COIN_R, COIN_H, 64),
-        new THREE.MeshStandardMaterial({ color: 0xf2ead8, metalness: 0.35, roughness: 0.4 }),
-    );
-    disc.rotation.x = Math.PI / 2;
-    group.add(disc);
-    group.add(new THREE.Mesh(
-        new THREE.TorusGeometry(COIN_R, 0.07, 16, 72),
-        new THREE.MeshStandardMaterial({ color: GOLD, metalness: 1, roughness: 0.25 }),
-    ));
-    if (logoTex) {
-        const face = new THREE.MeshBasicMaterial({ map: logoTex, transparent: true });
-        const geo = new THREE.PlaneGeometry(2.5, 2.6);
-        const front = new THREE.Mesh(geo, face);
-        front.position.z = COIN_H / 2 + 0.01;
-        group.add(front);
-        const back = new THREE.Mesh(geo, face);
-        back.position.z = -(COIN_H / 2 + 0.01);
-        back.rotation.y = Math.PI;
-        group.add(back);
-    }
+    const model = gltf.scene;
+    group.add(model);
+    // The GLB carries one 8 s clip per animated node; one mixer plays them
+    // together, so the broom sweep, the spray and the sparkles stay in sync.
+    mixer = new THREE.AnimationMixer(model);
+    gltf.animations.forEach((clip) => mixer.clipAction(clip).play());
+    const box = new THREE.Box3().setFromObject(model);
+    group.userData.model = model;
+    group.userData.size = box.getSize(new THREE.Vector3());
+    group.userData.center = box.getCenter(new THREE.Vector3());
+    group.userData.loopDur = Math.max(...gltf.animations.map((c) => c.duration));
     return group;
+}
+
+// Fit the logo into the camera frustum: phones are narrow, so scale to the
+// smaller of the visible width/height and centre the composition at z=0.
+function fitLogo() {
+    if (!coin) return;
+    const { model, size, center } = coin.userData;
+    const visH = 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const visW = visH * camera.aspect;
+    const s = Math.min(visH * 0.6 / size.y, visW * 0.85 / size.x);
+    model.scale.setScalar(s);
+    model.position.set(-center.x * s, -center.y * s, -center.z * s);
+}
+
+// Real spray is an aerosol, not drops: one Points cloud (single draw call),
+// additive colour fading to black = invisible dead particles.
+function buildSpray(parent) {
+    const geo = new THREE.BufferGeometry();
+    const pos = new Float32Array(SPRAY_MAX * 3);
+    const col = new Float32Array(SPRAY_MAX * 3);
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));
+    geo.setAttribute('color', new THREE.BufferAttribute(col, 3).setUsage(THREE.DynamicDrawUsage));
+    const points = new THREE.Points(geo, new THREE.PointsMaterial({
+        map: bubbleTexture(), size: 0.045, transparent: true, opacity: 0.55,
+        vertexColors: true, blending: THREE.AdditiveBlending,
+        depthWrite: false, sizeAttenuation: true,
+    }));
+    points.frustumCulled = false;
+    parent.add(points);
+    return {
+        points, pos, col,
+        vel: new Float32Array(SPRAY_MAX * 3),
+        life: new Float32Array(SPRAY_MAX),
+        maxLife: new Float32Array(SPRAY_MAX),
+        cursor: 0, debt: 0,
+        nozzle: parent.userData.model.getObjectByName('Bottle_nozzle'),
+        loopDur: parent.userData.loopDur,
+    };
+}
+
+function updateSpray(dt) {
+    const s = spray;
+    const t = mixer.time % s.loopDur;
+    if (t > SPRAY_START && t < SPRAY_END && s.nozzle) {
+        s.debt += dt * SPRAY_RATE;
+        const origin = coin.worldToLocal(s.nozzle.getWorldPosition(new THREE.Vector3()));
+        while (s.debt >= 1) {
+            s.debt -= 1;
+            const i = s.cursor;
+            s.cursor = (s.cursor + 1) % SPRAY_MAX;
+            s.pos.set([origin.x, origin.y, origin.z], i * 3);
+            const spread = 0.45;
+            s.vel[i * 3] = -4.5 - Math.random() * 1.5 + (Math.random() - 0.5) * spread;
+            s.vel[i * 3 + 1] = -0.5 + (Math.random() - 0.5) * spread;
+            s.vel[i * 3 + 2] = (Math.random() - 0.5) * spread * 0.6;
+            s.life[i] = s.maxLife[i] = 0.6 + Math.random() * 0.4;
+        }
+    } else {
+        s.debt = 0;
+    }
+    for (let i = 0; i < SPRAY_MAX; i++) {
+        if (s.life[i] <= 0) continue;
+        s.life[i] -= dt;
+        const drag = Math.max(0, 1 - dt * 2.0);
+        s.vel[i * 3] *= drag;
+        s.vel[i * 3 + 1] = s.vel[i * 3 + 1] * drag - dt * 0.25;
+        s.vel[i * 3 + 2] *= drag;
+        s.pos[i * 3] += s.vel[i * 3] * dt;
+        s.pos[i * 3 + 1] += s.vel[i * 3 + 1] * dt;
+        s.pos[i * 3 + 2] += s.vel[i * 3 + 2] * dt;
+        const a = Math.max(0, s.life[i] / s.maxLife[i]) * 0.55;
+        s.col[i * 3] = a;
+        s.col[i * 3 + 1] = a * 0.98;
+        s.col[i * 3 + 2] = a * 0.9;
+    }
+    s.points.geometry.attributes.position.needsUpdate = true;
+    s.points.geometry.attributes.color.needsUpdate = true;
 }
 
 function buildWarsawMap() {
     const group = new THREE.Group();
+    // outer powiats first: every served town sits inside a real boundary
+    METRO_OUTLINE.forEach(({ rings }) => {
+        rings.forEach((ring) => {
+            const slab = new THREE.Mesh(
+                new THREE.ExtrudeGeometry(new THREE.Shape(ring.map(([lon, lat]) => m2(lon, lat))), { depth: 0.18, bevelEnabled: false }),
+                new THREE.MeshStandardMaterial({ color: 0x100e0b, metalness: 0.2, roughness: 0.6 }),
+            );
+            slab.position.z = -0.06;
+            group.add(slab);
+            const edges = new THREE.LineSegments(
+                new THREE.EdgesGeometry(slab.geometry, 25),
+                new THREE.LineBasicMaterial({ color: GOLD, transparent: true, opacity: 0.45 }),
+            );
+            edges.position.z = -0.06;
+            group.add(edges);
+        });
+    });
     const shape = new THREE.Shape(WARSAW_CITY.map(([lon, lat]) => m2(lon, lat)));
     const slab = new THREE.Mesh(
         new THREE.ExtrudeGeometry(shape, { depth: 0.3, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 2 }),
@@ -220,18 +316,6 @@ function buildWarsawMap() {
         new THREE.EdgesGeometry(slab.geometry, 25),
         new THREE.LineBasicMaterial({ color: GOLD, transparent: true, opacity: 0.85 }),
     ));
-    // the Vistula winding through the city
-    const river = new THREE.Mesh(
-        new THREE.TubeGeometry(
-            new THREE.CatmullRomCurve3(VISTULA.map(([lon, lat]) => {
-                const p = m2(lon, lat);
-                return new THREE.Vector3(p.x, p.y, 0.32);
-            })),
-            32, 0.022, 6, false,
-        ),
-        new THREE.MeshBasicMaterial({ color: 0x6a8ca8, transparent: true, opacity: 0.85 }),
-    );
-    group.add(river);
     const warsawCity = CITIES.find((c) => c.isWarsaw) || CITIES[0];
     const warsaw = warsawCity ? m2(warsawCity.lon, warsawCity.lat) : new THREE.Vector2(0.3, 0.15);
     for (let i = 0; i < 3; i++) {
@@ -261,6 +345,7 @@ function buildWarsawMap() {
         const p = m2(lon, lat);
         const dot = new THREE.Mesh(dotGeo, new THREE.MeshStandardMaterial({ color: GOLD, metalness: 1, roughness: 0.3, transparent: true }));
         dot.position.set(p.x, p.y, 0.36);
+        city.node = dot;   // for the selection ring + the dot-following label
         if (isWarsaw) dot.scale.setScalar(2.1);
         group.add(dot);
         if (isWarsaw) beacon = dot;
@@ -271,12 +356,14 @@ function buildWarsawMap() {
         group.add(hit);
         hitDots.push(hit);
     });
-    const beam = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.012, 0.012, 0.55, 8),
-        new THREE.MeshBasicMaterial({ color: GOLD, transparent: true, opacity: 0.8 }),
+    // pulses around the town picked from the picker, GPS or a tap
+    selRing = new THREE.Mesh(
+        new THREE.RingGeometry(0.12, 0.15, 48),
+        new THREE.MeshBasicMaterial({ color: GOLD, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false }),
     );
-    beam.position.set(warsaw.x, warsaw.y, 0.62);
-    group.add(beam);
+    selRing.visible = false;
+    group.add(selRing);
+    warsawCityRef = warsawCity || null;
     group.position.y = -0.25;
     return group;
 }
@@ -294,6 +381,85 @@ function csrfToken() {
     return el ? el.value : '';
 }
 
+// Picker + GPS select the same town as a dot tap: pulse its dot and open the card.
+function selectCity(city) {
+    selectedCity = city;
+    if (pickerInput) pickerInput.value = city.name;
+    if (pickerList) pickerList.hidden = true;
+    if (pickerMsg) pickerMsg.textContent = '';
+    openTownCard(city);
+}
+
+// Diacritic-insensitive match: "ozarow" finds "Ożarów Mazowiecki".
+function normTxt(s) { return s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, ''); }
+function onPickerInput() {
+    const q = normTxt(pickerInput.value.trim());
+    pickerMsg.textContent = '';
+    pickerList.replaceChildren();
+    if (!q) { pickerList.hidden = true; return; }
+    const matches = CITIES.filter((c) => normTxt(c.name).includes(q))
+        .sort((a, b) => {
+            const ap = normTxt(a.name).startsWith(q), bp = normTxt(b.name).startsWith(q);
+            return ap === bp ? a.name.localeCompare(b.name) : (ap ? -1 : 1);
+        })
+        .slice(0, 6);
+    if (!matches.length) { pickerList.hidden = true; return; }
+    matches.forEach((c) => {
+        const li = document.createElement('li');
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const name = document.createElement('span');
+        name.textContent = c.name;
+        const charge = document.createElement('span');
+        charge.textContent = c.charge > 0 ? `+${c.charge.toFixed(2)} zł` : '0 zł';
+        btn.append(name, charge);
+        btn.addEventListener('click', () => selectCity(c));
+        li.appendChild(btn);
+        pickerList.appendChild(li);
+    });
+    pickerList.hidden = false;
+}
+
+function useMyLocation() {
+    if (!navigator.geolocation) {
+        pickerMsg.textContent = pickerEl.dataset.msgUnsupported;
+        return;
+    }
+    geoBtn.disabled = true;
+    navigator.geolocation.getCurrentPosition((pos) => {
+        geoBtn.disabled = false;
+        const { latitude: la, longitude: lo } = pos.coords;
+        let best = null, bestD = Infinity;
+        CITIES.forEach((c) => {
+            const dx = (c.lon - lo) * Math.cos(la * Math.PI / 180) * 111;
+            const dy = (c.lat - la) * 111;
+            const d = dx * dx + dy * dy;
+            if (d < bestD) { bestD = d; best = c; }
+        });
+        // >60 km away is outside the metro: a wrong auto-pick would mislead.
+        if (best && Math.sqrt(bestD) <= 60) selectCity(best);
+        else pickerMsg.textContent = pickerEl.dataset.msgFar;
+    }, () => {
+        geoBtn.disabled = false;
+        pickerMsg.textContent = pickerEl.dataset.msgDenied;
+    }, { timeout: 9000, maximumAge: 300000 });
+}
+
+const _labelV = new THREE.Vector3();
+function updateMapLabel(k, hideOverlay) {
+    if (!mapLabel) return;
+    // default label on the capital teaches "dots = towns" before any tap
+    const city = selectedCity || warsawCityRef;
+    if (!city || !city.node || k < 0.45 || hideOverlay || wipeNow > 0) { mapLabel.style.display = 'none'; return; }
+    city.node.getWorldPosition(_labelV);
+    _labelV.project(camera);
+    if (_labelV.z > 1) { mapLabel.style.display = 'none'; return; }
+    mapLabel.style.display = 'block';
+    mapLabel.textContent = city.charge > 0 ? `${city.name} · +${city.charge.toFixed(2)} zł` : city.name;
+    mapLabel.style.left = `${(_labelV.x * 0.5 + 0.5) * window.innerWidth}px`;
+    mapLabel.style.top = `${(-_labelV.y * 0.5 + 0.5) * window.innerHeight}px`;
+}
+
 function checkedService() {
     return document.querySelector('input[name="calc_service"]:checked');
 }
@@ -301,6 +467,24 @@ function checkedService() {
 function checkedFreq() {
     const el = document.querySelector('input[name="calc_freq"]:checked');
     return el ? el.value : 'one_time';
+}
+
+// Extras for /calculate/: quantity steppers count when >0, checkboxes when ticked.
+function collectExtras() {
+    const extras = [];
+    if (!calcDrawer) return extras;
+    calcDrawer.querySelectorAll('.emblem-extra').forEach((row) => {
+        const id = Number(row.dataset.id);
+        const out = row.querySelector('output');
+        const check = row.querySelector('.emblem-extra-check');
+        if (out) {
+            const qty = parseInt(out.textContent, 10) || 0;
+            if (qty > 0) extras.push({ id, quantity: qty });
+        } else if (check && check.checked) {
+            extras.push({ id, quantity: 1 });
+        }
+    });
+    return extras;
 }
 
 function syncCalcFields() {
@@ -334,7 +518,7 @@ async function fetchPrice() {
     const svc = checkedService();
     if (!svc || !svc.value) return;
     const isSqm = svc.dataset.sqm === '1';
-    const payload = { service_id: Number(svc.value), frequency: checkedFreq() };
+    const payload = { service_id: Number(svc.value), frequency: checkedFreq(), additional_services: collectExtras() };
     if (isSqm) {
         payload.sqm = parseInt(calcSqm.textContent, 10) || 40;
     } else {
@@ -495,7 +679,10 @@ function onPointerUp(e) {
     dragging = false;
     if (!dragMoved && scrollT >= 0.5) {
         const city = cityAt(e);
-        if (city) openTownCard(city);
+        if (city) {
+            selectedCity = city;
+            openTownCard(city);
+        }
     }
 }
 
@@ -503,26 +690,35 @@ function onScroll() {
     const dist = stage.clientHeight - window.innerHeight;
     const raw = dist > 0 ? (window.scrollY - stage.offsetTop) / dist : 0;
     scrollT = Math.min(1, Math.max(0, raw));
-    // The canvas is FIXED (not sticky), so it no longer slides away over the
-    // next section; fade it out right where the act ends, behind the dip. Then
-    // the dip can clear quickly over the stage's own dark background and the
-    // (still black-veiled) hero — a short black beat instead of a whole screen.
-    const canvasFade = 1 - Math.min(1, Math.max(0, (raw - 0.98) / 0.07));
-    canvas.style.opacity = String(canvasFade);
-    canvas.style.pointerEvents = canvasFade > 0.01 ? 'auto' : 'none';
-    // The dip is a HOMEPAGE hand-off device only: the standalone /emblem/ page
-    // ends a footer-height past the act, so a 0.35-viewport ramp-out there can
-    // never finish and would leave the footer under a black sheet.
-    const dipIn = embedded ? Math.min(1, Math.max(0, (scrollT - 0.78) / 0.22)) : 0;
-    const dipOut = embedded ? Math.min(1, Math.max(0, (raw - 1.05) / 0.35)) : 1;
-    if (dip) dip.style.opacity = String(dipIn * (1 - dipOut));
-    // the classic hero develops out of black once the act is over
-    if (heroEl) heroEl.classList.toggle('is-entered', raw > 1.02);
-    // full-screen 3D: hide site chrome while the act is active, restore it at the
-    // dip. Hysteresis (0.9 / 1.1) avoids flicker from the header-height layout shift.
+    // The canvas is FIXED (not sticky), so it never slides over the next
+    // section. On the homepage the cleaning wipe is SLAVED TO THE HERO'S REAL
+    // TOP EDGE: the foam band rides exactly where the classic site enters the
+    // viewport, so below the band there is always real content — the stage's
+    // dark background can never show through. Driven HERE (scroll handler).
     if (embedded) {
+        const vh = window.innerHeight;
+        const heroTop = heroEl ? heroEl.getBoundingClientRect().top : vh;
+        const wipe = Math.min(1, Math.max(0, 1 - heroTop / vh));
+        wipeNow = wipe;
+        canvas.style.clipPath = wipe > 0 ? `inset(0 0 ${wipe * 100}% 0)` : '';
+        canvas.style.opacity = '1';
+        canvas.style.pointerEvents = wipe >= 1 ? 'none' : 'auto';
+        if (wipeEl) {
+            wipeEl.style.top = `${heroTop}px`;
+            wipeEl.style.opacity = heroTop > vh ? '0' : String(Math.min(1, Math.max(0, heroTop / 120)));
+        }
+        if (heroEl) heroEl.classList.toggle('is-entered', heroTop < vh * 0.95);
+        // no town UI may follow the visitor out of the map act
+        if (tip) tip.style.display = 'none';
+        if (heroTop < vh || raw < 0.35) closeTownCard();
+        // chrome returns only when the classic site nearly fills the viewport
         if (raw < 0.9) document.body.classList.add('home-3d');
-        else if (raw > 1.1) document.body.classList.remove('home-3d');
+        else if (wipe > 0.9) document.body.classList.remove('home-3d');
+    } else {
+        const canvasFade = 1 - Math.min(1, Math.max(0, (raw - 0.98) / 0.07));
+        canvas.style.opacity = String(canvasFade);
+        canvas.style.pointerEvents = canvasFade > 0.01 ? 'auto' : 'none';
+        if (heroEl) heroEl.classList.toggle('is-entered', raw > 1.02);
     }
     // the self-revealing intro is for the opening moment only
     if (raw > 0.4) document.body.classList.add('intro-done');
@@ -532,6 +728,7 @@ function onResize() {
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+    fitLogo();
     onScroll();
 }
 function setRunning(v) { running = v; }
@@ -544,8 +741,12 @@ function animate() {
     const t = clock.elapsedTime;
     const k = scrollT * scrollT * (3 - 2 * scrollT);
 
-    spinVel += (SPIN - spinVel) * 0.02;
-    coin.rotation.y += spinVel * dt;
+    spinVel *= 0.98;
+    dragYaw = Math.max(-1.2, Math.min(1.2, dragYaw + spinVel * dt));
+    // Sway instead of a full spin: the letters must stay readable.
+    coin.rotation.y = Math.sin(t * 0.45) * SWAY + dragYaw;
+    if (mixer) mixer.update(dt);
+    if (spray) updateSpray(dt);
     coin.position.y = Math.sin(t * 0.8) * BOB + k * 3.6;
     coin.scale.setScalar(Math.max(0.001, 1 - k * 0.9));
     coin.visible = k < 0.97;
@@ -554,9 +755,11 @@ function animate() {
     glow.material.opacity = (1 - k) * 0.9;
 
     map.visible = k > 0.03;
+    // dolly into the city as the act ends — the wipe then cleans the lens
+    camera.position.z = 6 - k * 1.2;
     map.rotation.x = -1.15 + Math.sin(t * 0.25) * 0.03 + (1 - k) * -0.4;
     map.rotation.y = Math.sin(t * 0.15) * 0.1;
-    // slight push-in at the end so the dip reads as moving INTO the scene
+    // slight push-in at the end so the wipe reads as moving INTO the scene
     map.scale.setScalar(0.6 + 0.5 * k + 0.18 * k * k);
     map.position.y = -0.25 + (1 - k) * -0.7;
     fade(mapMats, k);
@@ -579,6 +782,15 @@ function animate() {
     if (copy1) { copy1.style.opacity = hideOverlay ? '0' : String(Math.max(0, 1 - k * 2)); copy1.style.visibility = hideOverlay ? 'hidden' : ''; }
     if (copy2) { copy2.style.opacity = hideOverlay ? '0' : String(Math.max(0, k * 2 - 0.9)); copy2.style.visibility = hideOverlay ? 'hidden' : ''; }
     if (hint) hint.style.opacity = hideOverlay ? '0' : '1';
+    if (pickerEl) pickerEl.classList.toggle('is-on', k > 0.45 && !hideOverlay);
+    if (selRing) {
+        selRing.visible = !!selectedCity && k > 0.45;
+        if (selectedCity) {
+            selRing.position.set(selectedCity.node.position.x, selectedCity.node.position.y, 0.37);
+            selRing.scale.setScalar(1 + 0.25 * Math.sin(t * 4));
+        }
+    }
+    updateMapLabel(k, hideOverlay);
 
     renderer.render(scene, camera);
 }
@@ -599,8 +811,9 @@ function init() {
     raycaster = new THREE.Raycaster();
     pointer = new THREE.Vector2();
 
-    const start = (logoTex) => {
-        coin = buildMedallion(logoTex);
+    const start = (gltf) => {
+        coin = buildLogo(gltf);
+        spray = buildSpray(coin);
         collectMats(coin, coinMats);
         coinMats.forEach((m) => { m.userData.base = m.opacity ?? 1; });
         scene.add(coin);
@@ -627,12 +840,15 @@ function init() {
         onResize();
         stage.classList.add('is-live');
         canvas.addEventListener('pointerdown', onPointerDown);
+        canvas.addEventListener('pointerleave', () => { if (tip) tip.style.display = 'none'; });
         window.addEventListener('pointermove', onPointerMove);
         window.addEventListener('pointerup', onPointerUp);
         window.addEventListener('scroll', onScroll, { passive: true });
         window.addEventListener('resize', onResize);
         // town card + quick-quote wiring
         if (townClose) townClose.addEventListener('click', closeTownCard);
+        if (pickerInput) pickerInput.addEventListener('input', onPickerInput);
+        if (geoBtn) geoBtn.addEventListener('click', useMyLocation);
         if (quoteClose) quoteClose.addEventListener('click', closeQuote);
         if (townQuoteBtn) {
             townQuoteBtn.addEventListener('click', () => openQuote(pickedCity ? pickedCity.name : ''));
@@ -643,6 +859,19 @@ function init() {
         }
         if (calcClose) calcClose.addEventListener('click', closeCalc);
         if (calcBook) calcBook.addEventListener('click', bookFromCalc);
+        if (calcDrawer) {
+            calcDrawer.querySelectorAll('.emblem-extra').forEach((row) => {
+                row.querySelectorAll('button[data-extra-step]').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        const out = row.querySelector('output');
+                        out.textContent = String(Math.min(20, Math.max(0, (parseInt(out.textContent, 10) || 0) + Number(btn.dataset.extraStep))));
+                        requestPrice();
+                    });
+                });
+                const check = row.querySelector('.emblem-extra-check');
+                if (check) check.addEventListener('change', requestPrice);
+            });
+        }
         document.querySelectorAll('input[name="calc_service"]').forEach((el) => {
             el.addEventListener('change', () => { syncCalcFields(); requestPrice(); });
         });
@@ -676,14 +905,11 @@ function init() {
         animate();
     };
 
-    const url = stage.dataset.texLogo;
-    if (url) {
-        new THREE.TextureLoader().load(url, (tex) => {
-            tex.colorSpace = THREE.SRGBColorSpace;
-            tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-            start(tex);
-        }, undefined, () => start(null));
-    } else {
-        start(null);
+    const modelUrl = stage.dataset.modelLogo;
+    if (modelUrl) {
+        new GLTFLoader().load(modelUrl, start, undefined, (err) => {
+            // no is-live class on failure -> the static logo fallback stays
+            console.warn('3D logo failed to load', err);
+        });
     }
 }

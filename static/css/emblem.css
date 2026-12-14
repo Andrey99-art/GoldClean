@@ -73,7 +73,7 @@ body:has(.emblem-stage[data-embedded="1"]) { overflow-x: clip; }
     margin: -2rem calc(50% - 50vw) 0;
 }
 /* full-screen 3D: while the act is active, hide ALL site chrome so the scene
-   owns the viewport; chrome returns at the black dip (hidden behind black) */
+   owns the viewport; chrome returns as the cleaning wipe completes */
 body.home-3d header,
 body.home-3d .promo-ribbon,
 body.home-3d .navbar,
@@ -136,16 +136,57 @@ body.home-3d-off .emblem-intro { display: none; }
     .emblem-intro { display: none; }
 }
 
-/* cinematic transition: the 3D act sinks into black, then the classic hero
-   emerges — but the hero is ALWAYS visible under the dip; the entrance is
-   animation-only polish so a missed class can never leave the site hidden */
-.emblem-dip {
+/* cleaning wipe: a foam band with a gold squeegee blade rides up the viewport
+   while the fixed canvas is clip-wiped away underneath — the classic site is
+   revealed CLEAN, no black dip. The hero is ALWAYS visible underneath; its
+   entrance is animation-only polish so a missed class can never hide it */
+.emblem-wipe {
     position: fixed;
-    inset: 0;
-    background: #050505;
+    left: -2%;
+    width: 104%;
+    top: 100vh;
+    height: 150px;
+    transform: translateY(-75px);
     opacity: 0;
     pointer-events: none;
     z-index: 9;
+}
+.emblem-wipe::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle at 6% 52%, rgba(255,255,255,.95) 0 12px, rgba(255,255,255,0) 13px),
+        radial-gradient(circle at 14% 40%, rgba(255,255,255,.85) 0 20px, rgba(255,255,255,0) 21px),
+        radial-gradient(circle at 22% 62%, rgba(232,222,190,.9) 0 10px, rgba(232,222,190,0) 11px),
+        radial-gradient(circle at 30% 45%, rgba(255,255,255,.9) 0 16px, rgba(255,255,255,0) 17px),
+        radial-gradient(circle at 39% 58%, rgba(255,255,255,.8) 0 22px, rgba(255,255,255,0) 23px),
+        radial-gradient(circle at 47% 42%, rgba(232,222,190,.85) 0 12px, rgba(232,222,190,0) 13px),
+        radial-gradient(circle at 55% 55%, rgba(255,255,255,.95) 0 17px, rgba(255,255,255,0) 18px),
+        radial-gradient(circle at 63% 44%, rgba(255,255,255,.85) 0 11px, rgba(255,255,255,0) 12px),
+        radial-gradient(circle at 71% 60%, rgba(255,255,255,.9) 0 21px, rgba(255,255,255,0) 22px),
+        radial-gradient(circle at 80% 46%, rgba(232,222,190,.9) 0 13px, rgba(232,222,190,0) 14px),
+        radial-gradient(circle at 88% 56%, rgba(255,255,255,.9) 0 16px, rgba(255,255,255,0) 17px),
+        radial-gradient(circle at 95% 48%, rgba(255,255,255,.85) 0 11px, rgba(255,255,255,0) 12px),
+        linear-gradient(to bottom, rgba(255,255,255,0), rgba(240,244,248,.5) 45%, rgba(240,244,248,.5) 55%, rgba(255,255,255,0));
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent);
+    animation: gcFoamDrift 1.6s ease-in-out infinite alternate;
+}
+.emblem-wipe::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; top: 50%;
+    height: 3px; margin-top: -1px;
+    background: linear-gradient(90deg, transparent, #D4BC5E 12%, #ffe9a8 50%, #D4BC5E 88%, transparent);
+    box-shadow: 0 0 16px rgba(212, 188, 94, .8);
+}
+@keyframes gcFoamDrift {
+    from { transform: translateX(-1.2%); }
+    to { transform: translateX(1.2%); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .emblem-wipe::before { animation: none; }
 }
 .hero-veil { display: none; }
 body.hero-anim .hero-section.is-entered .hero-content {
@@ -523,3 +564,135 @@ body.emblem-page .emblem-footer::before {
     .emblem-nav nav { gap: .8rem; }
     .emblem-nav nav a { font-size: .72rem; }
 }
+
+/* act 2: town picker, geolocation and the dot-following town label */
+.emblem-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.emblem-map-label {
+    display: none;
+    position: fixed;
+    z-index: 4;
+    transform: translate(-50%, -135%);
+    padding: .3rem .75rem;
+    border-radius: 999px;
+    background: rgba(18, 16, 12, .88);
+    border: 1px solid rgba(212, 188, 94, .45);
+    color: #f4efe4;
+    font-size: .85rem;
+    white-space: nowrap;
+    pointer-events: none;
+}
+.emblem-picker {
+    position: fixed;
+    top: 1rem; left: 50%;
+    transform: translateX(-50%);
+    z-index: 6;
+    display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center;
+    width: min(480px, calc(100vw - 2rem));
+    opacity: 0; pointer-events: none;
+    transition: opacity .3s;
+}
+.is-live .emblem-picker.is-on { opacity: 1; pointer-events: auto; }
+.emblem-picker input {
+    flex: 1 1 200px;
+    min-width: 0;
+    padding: .65rem 1rem;
+    font-size: 16px;   /* prevents iOS focus zoom */
+    color: #f4efe4;
+    background: rgba(18, 16, 12, .85);
+    border: 1px solid rgba(212, 188, 94, .45);
+    border-radius: 999px;
+    outline: none;
+}
+.emblem-picker input::placeholder { color: #8a8478; }
+.emblem-picker input:focus { border-color: #D4BC5E; }
+.emblem-geo {
+    padding: .65rem 1rem;
+    font-size: .85rem;
+    color: #D4BC5E;
+    background: rgba(18, 16, 12, .85);
+    border: 1px solid rgba(212, 188, 94, .45);
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.emblem-geo:disabled { opacity: .5; cursor: default; }
+.emblem-picker-list {
+    position: absolute; top: calc(100% + 6px); left: 0; right: 0;
+    margin: 0; padding: .35rem; list-style: none;
+    background: rgba(18, 16, 12, .96);
+    border: 1px solid rgba(212, 188, 94, .35);
+    border-radius: 14px;
+    max-height: 250px; overflow-y: auto;
+}
+.emblem-picker-list button {
+    display: flex; justify-content: space-between; gap: 1rem;
+    width: 100%; padding: .55rem .8rem;
+    background: none; border: 0; border-radius: 8px;
+    color: #f4efe4; font-size: .95rem; cursor: pointer; text-align: left;
+}
+.emblem-picker-list button:hover, .emblem-picker-list button:focus { background: rgba(212, 188, 94, .15); }
+.emblem-picker-msg { flex-basis: 100%; margin: 0; text-align: center; font-size: .8rem; color: #b9b2a4; }
+
+/* additional services with icons inside the 3D calculator drawer */
+.emblem-calc-extras {
+    margin-top: .8rem;
+    display: flex; flex-direction: column; gap: .4rem;
+    max-height: 200px; overflow-y: auto;
+}
+.emblem-extra {
+    display: flex; align-items: center; gap: .55rem;
+    padding: .4rem .55rem;
+    border: 1px solid rgba(212, 188, 94, .25);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, .02);
+}
+.emblem-extra img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; flex: none; }
+.emblem-extra-name { flex: 1; font-size: .82rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.emblem-extra-price { color: #D4BC5E; font-size: .8rem; white-space: nowrap; }
+.emblem-extra-price small { color: #8a8478; }
+.emblem-extra-check { width: 18px; height: 18px; accent-color: #D4BC5E; }
+
+/* town card: the primary CTA gets the premium gold treatment */
+.emblem-town-card #emblem-town-calc {
+    flex: 1 1 100%;
+    padding: .8rem 1rem;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: .02em;
+    color: #1A1A1A;
+    border: none;
+    background: linear-gradient(135deg, #8a7226, #D4BC5E 45%, #f0d98a 55%, #D4BC5E 65%, #8a7226);
+    background-size: 200% 100%;
+    box-shadow: 0 4px 18px rgba(212, 188, 94, .35);
+    transition: background-position .5s, transform .2s, box-shadow .3s;
+}
+.emblem-town-card #emblem-town-calc::after {
+    content: "→";
+    display: inline-block;
+    margin-left: .5rem;
+    transition: transform .25s;
+}
+.emblem-town-card #emblem-town-calc:hover {
+    background-position: 100% 0;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(212, 188, 94, .5);
+}
+.emblem-town-card #emblem-town-calc:hover::after { transform: translateX(4px); }
+
+/* act-1 copy: NO panel — an invisible radial scrim lifts the white type off
+   the scene without drawing a box the visitor can see */
+.emblem-copy-1::before {
+    content: "";
+    position: absolute;
+    inset: -2.5rem -3rem;
+    background: radial-gradient(ellipse at center, rgba(5, 5, 8, .6), transparent 70%);
+    z-index: -1;
+    pointer-events: none;
+}
+.emblem-copy-1 h1 {
+    color: #ffffff;
+    font-weight: 500;
+    font-size: clamp(2rem, 4.6vw, 3.6rem);
+    text-shadow: 0 2px 26px rgba(0, 0, 0, .85);
+}
+.emblem-copy-1 p { color: #e6e2d9; }

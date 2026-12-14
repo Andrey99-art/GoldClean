@@ -319,6 +319,16 @@ def _add_emblem_context(request: HttpRequest, context: dict) -> dict:
         {'id': s.id, 'name': s.name, 'is_sqm_based': s.is_sqm_based, 'base_price': float(s.base_price)}
         for s in Service.objects.filter(is_active=True)
     ]
+    # Доп. услуги с иконками для 3D-калькулятора (цены считает /calculate/).
+    context['calc_additional'] = [
+        {
+            'id': a.id, 'name': a.name, 'price': float(a.price),
+            'price_description': a.price_description,
+            'is_quantity_based': a.is_quantity_based,
+            'icon': a.icon.url if a.icon else '',
+        }
+        for a in AdditionalService.objects.filter(is_active=True).order_by('order', 'id')
+    ]
     # Скидки за регулярность — только для авторизованных клиентов
     context['calc_authenticated'] = request.user.is_authenticated
     return context
