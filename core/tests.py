@@ -2,21 +2,26 @@
 # КОНТЕКСТ: лимиты проверяем на LocMem-кэше, чтобы не зависеть от БД-таблицы
 # и не мешать другим тестам, и с чистыми счётчиками в setUp.
 
+import hashlib
 import json
 import re
+from contextlib import ExitStack
 from decimal import Decimal
 from io import StringIO
 from unittest import mock
 
+import requests
 from django.core import mail
 from django.core.cache import caches
 from django.core.management import call_command
+from django.core.management.base import CommandError
 from django.test import RequestFactory, TestCase, override_settings
 from django.utils import translation
 
 from core.models import Lead, SiteConfiguration
 from core.outreach import maybe_send_instagram_optin_email
 from core.ratelimit_keys import client_ip
+from core.telegram import check_telegram_token, send_telegram
 from core.telegram_bot import forward_lead_text
 from django.contrib.auth.models import User
 from products.models import Service
@@ -532,3 +537,363 @@ class StaffAccountTest(TestCase):
         self.assertTrue(user.has_perm('core.change_botfaq'))
         self.assertFalse(user.has_perm('core.delete_lead'))
         self.assertIsNotNone(authenticate(username='anna', password='anna-pass-2026'))
+
+
+# === ХАРДЕНИНГ СИНКА ЛИДОВ (инцидент 13-16.12.2026) ===
+# Молчаливая потеря: токен был отозван в BotFather, send_telegram глотал
+# ошибки, cron-лог не имел часов. Ниже — карта заголовков, контентный
+# дедуп, громкие строки Telegram и heartbeat для лога.
+
+LIVE_SHEET_HEADERS = [
+    'Имя Фамилия', 'Время поступления', 'Услуга', 'Телефон', 'Email',
+    'Время обработки заявки', 'Статус обработки', 'Аудитория', 'Статус заказа',
+    'Комментарии (детали)', 'На какую сумму заказали', 'Кампания',
+    'Группа объявлений', 'Платформа', 'Форма', 'Откуда пришел', 'Месяц',
+]
+
+# токен и чаты фиктивные: реальные обращения к Telegram замокаются
+SYNC_TEST_SETTINGS = dict(
+    TELEGRAM_BOT_TOKEN='test-token-not-real',
+    TELEGRAM_CHAT_IDS=[111222333],
+    TG_LEAD_EMAIL_ENABLED=False,
+    EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend',
+)
+
+
+def sheet_row(headers: list, cells: dict) -> list:
+    """Строка листа со значениями по именам заголовков."""
+    row = [''] * len(headers)
+    for header, value in cells.items():
+        row[headers.index(header)] = value
+    return row
+
+
+def content_hash(name: str, phone: str, email: str, received_raw: str, service: str) -> str:
+    """Контентный хеш дедупа — тот же расчёт, что в sync_leads."""
+    return hashlib.sha1('|'.join([name, phone, email, received_raw, service]).encode('utf-8')).hexdigest()
+
+
+class SyncLeadsCommandTest(TestCase):
+    """Обвязка тестов sync_leads: Sheets API и Telegram замоканы,
+    stdout/stderr — текстовые StringIO (call_command пишет текст)."""
+
+    def setUp(self) -> None:
+        mail.outbox.clear()
+        self.stdout = StringIO()
+        self.stderr = StringIO()
+        # строка 1 листа — заголовки; данные добавляет _add_row
+        self.values: list = [list(LIVE_SHEET_HEADERS)]
+        self.check_mock: mock.MagicMock | None = None
+        self.notify_mock: mock.MagicMock | None = None
+
+    def _add_row(self, cells: dict) -> None:
+        self.values.append(sheet_row(LIVE_SHEET_HEADERS, cells))
+
+    def run_sync(self, dry_run: bool = False, mock_telegram: bool = True,
+                 token_alive: bool = True, settings_overrides: dict | None = None) -> None:
+        """Запуск команды: Sheets отдаёт self.values, Telegram замокан
+        (mock_telegram=True) либо настоящий при замоканных requests."""
+        with ExitStack() as stack:
+            stack.enter_context(mock.patch(
+                'core.management.commands.sync_leads.os.path.exists', return_value=True))
+            stack.enter_context(mock.patch('core.management.commands.sync_leads.Credentials'))
+            build_mock = stack.enter_context(
+                mock.patch('core.management.commands.sync_leads.build'))
+            if mock_telegram:
+                token_result = (True, '@goldclean_test_bot') if token_alive else (False, '401 Unauthorized')
+                self.check_mock = stack.enter_context(mock.patch(
+                    'core.management.commands.sync_leads.check_telegram_token',
+                    return_value=token_result))
+                self.notify_mock = stack.enter_context(mock.patch(
+                    'core.management.commands.sync_leads.notify_new_lead', return_value=[]))
+            stack.enter_context(override_settings(
+                **(settings_overrides or SYNC_TEST_SETTINGS)))
+            build_mock.return_value.spreadsheets.return_value.values.return_value \
+                .get.return_value.execute.return_value = {'values': self.values}
+            args = ['--dry-run'] if dry_run else []
+            call_command('sync_leads', *args, stdout=self.stdout, stderr=self.stderr)
+
+
+class SyncLeadsHeadersTest(SyncLeadsCommandTest):
+    """Колонки ищутся по заголовкам: сдвиг и переименование в Sheets
+    раньше ломало синк молча; теперь всё либо отображается, либо падает громко."""
+
+    def test_reordered_and_dirtied_headers_still_map(self) -> None:
+        # порядок колонок другой, регистр и пробелы в заголовках «грязные»
+        headers = [
+            '  ПЛАТФОРМА  ', 'EMAIL', ' имя фамилия ', 'СТАТУС ЗАКАЗА', 'ТЕЛЕФОН',
+            'Комментарии (детали)', 'услуга', 'Время поступления', 'Форма',
+            'Группа объявлений', 'На какую сумму заказали', 'Аудитория',
+            'Кампания', 'Статус обработки', 'Время обработки заявки',
+        ]
+        self.values = [headers, sheet_row(headers, {
+            '  ПЛАТФОРМА  ': 'IG',
+            'EMAIL': ' anna@example.com ',
+            ' имя фамилия ': 'Anna Nowak',
+            'СТАТУС ЗАКАЗА': 'В процессе',
+            'ТЕЛЕФОН': '.+48123456789',
+            'Комментарии (детали)': 'Kuchnia i łazienka',
+            'услуга': 'General Cleaning',
+            'Время поступления': '13.12.2026 09:15',
+            'Форма': 'Заявка из Instagram',
+            'Группа объявлений': 'Warszawa-Zachód',
+            'На какую сумму заказали': '350,50 zł',
+            'Аудитория': 'Kobiety 25-45',
+            'Кампания': 'Leads-December',
+            'Статус обработки': 'Обработана Анной',
+            'Время обработки заявки': '5 мин',
+        })]
+        self.run_sync()
+
+        self.assertEqual(Lead.objects.count(), 1)
+        lead = Lead.objects.get()
+        self.assertEqual(lead.name, 'Anna Nowak')
+        # экранированный точкой '+' снимается как раньше
+        self.assertEqual(lead.phone, '+48123456789')
+        self.assertEqual(lead.email, 'anna@example.com')
+        self.assertEqual(lead.service_name, 'General Cleaning')
+        self.assertEqual(lead.platform, 'ig')
+        self.assertEqual(lead.source, 'instagram')
+        self.assertEqual(lead.processing_status, 'processed')
+        self.assertEqual(lead.order_status, 'in_progress')
+        self.assertEqual(lead.order_amount, Decimal('350.50'))
+        self.assertEqual(lead.admin_notes, 'Форма: Заявка из Instagram')
+        self.assertEqual(lead.sheets_row_id, 2)
+        self.assertEqual(
+            lead.sheets_content_hash,
+            content_hash('Anna Nowak', '+48123456789', 'anna@example.com',
+                         '13.12.2026 09:15', 'General Cleaning'),
+        )
+        self.assertEqual(lead.lead_received_at.strftime('%d.%m.%Y %H:%M'),
+                         '13.12.2026 09:15')
+
+        out = self.stdout.getvalue()
+        self.assertIn('создано: 1', out)
+        self.assertIn('telegram: OK', out)
+
+    def test_missing_required_header_raises_command_error(self) -> None:
+        headers = [h for h in LIVE_SHEET_HEADERS if h != 'Комментарии (детали)']
+        self.values = [headers]
+        with self.assertRaises(CommandError) as ctx:
+            self.run_sync()
+        # имя пропавшей колонки — дословно
+        self.assertIn('Комментарии (детали)', str(ctx.exception))
+        self.assertEqual(Lead.objects.count(), 0)
+        out = self.stdout.getvalue()
+        self.assertIn('Отсутствуют заголовки Google Sheets', out)
+        # часы cron-лога печатаются и при отказе
+        self.assertIn('⏰', out)
+        self.assertIn('создано: 0', out)
+
+
+class SyncLeadsDedupeTest(SyncLeadsCommandTest):
+    """Дедуп двух уровней: номер строки — защита от повторного прогона,
+    контентный хеш — от пересборки листа с теми же заявками."""
+
+    def test_known_row_number_still_counts_as_row_dupe(self) -> None:
+        Lead.objects.create(
+            name='Jan Kowalski', phone='+48123456789', email='jan@example.com',
+            sheets_row_id=2,
+        )
+        self._add_row({'Имя Фамилия': 'Jan Kowalski', 'Телефон': '.+48123456789',
+                       'Email': 'jan@example.com',
+                       'Время поступления': '01.12.2026 10:00', 'Услуга': 'General'})
+        self.run_sync()
+        self.assertEqual(Lead.objects.count(), 1)
+        out = self.stdout.getvalue()
+        self.assertIn('дубль-строка: 1', out)
+        self.assertIn('создано: 0', out)
+
+    def test_same_content_at_new_row_is_content_dupe(self) -> None:
+        # прошлый прогон создал лида строкой 5; лист пересобрали, и та же
+        # заявка теперь живёт строкой 9 — контент не изменился
+        Lead.objects.create(
+            name='Jan Kowalski', phone='+48123456789', email='jan@example.com',
+            sheets_row_id=5,
+            sheets_content_hash=content_hash('Jan Kowalski', '+48123456789',
+                                             'jan@example.com', '01.12.2026 10:00', 'General'),
+        )
+        for _ in range(7):  # пустые строки 2-8
+            self.values.append([])
+        self._add_row({'Имя Фамилия': 'Jan Kowalski', 'Телефон': '.+48123456789',
+                       'Email': 'jan@example.com',
+                       'Время поступления': '01.12.2026 10:00', 'Услуга': 'General'})
+        self.run_sync()
+        self.assertEqual(Lead.objects.count(), 1)
+        out = self.stdout.getvalue()
+        self.assertIn('дубль-контент: 1', out)
+        self.assertIn('дубль-строка: 0', out)
+
+    def test_new_row_creates_lead_with_content_hash(self) -> None:
+        self._add_row({'Имя Фамилия': 'Anna Nowak', 'Телефон': '+48987654321',
+                       'Email': 'anna@example.com',
+                       'Время поступления': '02.12.2026 11:30', 'Услуга': 'Okna'})
+        self.run_sync()
+        lead = Lead.objects.get()
+        self.assertEqual(lead.sheets_row_id, 2)
+        self.assertEqual(
+            lead.sheets_content_hash,
+            content_hash('Anna Nowak', '+48987654321', 'anna@example.com',
+                         '02.12.2026 11:30', 'Okna'),
+        )
+        self.assertIn('дубль-контент: 0', self.stdout.getvalue())
+
+
+class SyncLeadsTelegramTest(SyncLeadsCommandTest):
+    """Громкий Telegram: мёртвый токен и неудача доставки пишутся в stdout
+    (cron ведёт лог stdout'ом), run при этом продолжается."""
+
+    def test_dead_token_warns_and_still_creates_leads(self) -> None:
+        self._add_row({'Имя Фамилия': 'Jan Kowalski', 'Телефон': '+48111111111'})
+        self.run_sync(token_alive=False)
+        out = self.stdout.getvalue()
+        self.assertIn('⚠️ Telegram-токен мёртв: 401 Unauthorized', out)
+        self.assertIn('telegram: ⚠️ токен: 401 Unauthorized', out)
+        # токен мёртв — но лиды всё равно попадают в CRM
+        self.assertEqual(Lead.objects.count(), 1)
+        # уведомление всё равно пытается уйти: неудача будет громкой
+        self.notify_mock.assert_called_once()
+
+    def test_send_401_prints_loud_line_and_heartbeat(self) -> None:
+        self._add_row({'Имя Фамилия': 'Jan Kowalski', 'Телефон': '+48122222222'})
+        get_ok = mock.Mock(ok=True, status_code=200)
+        get_ok.json.return_value = {'ok': True, 'result': {'username': 'goldclean_bot'}}
+        post_401 = mock.Mock(ok=False, status_code=401)
+        post_401.text = '{"ok":false,"error_code":401,"description":"Unauthorized"}'
+        post_401.json.return_value = {'description': 'Unauthorized'}
+        with mock.patch('core.telegram.requests.get', return_value=get_ok), \
+                mock.patch('core.telegram.requests.post', return_value=post_401):
+            self.run_sync(mock_telegram=False)
+        out = self.stdout.getvalue()
+        self.assertIn('⚠️ Telegram: чат 111222333: 401 Unauthorized', out)
+        self.assertIn('telegram: ⚠️ чат 111222333: 401 Unauthorized', out)
+        self.assertEqual(Lead.objects.count(), 1)
+
+    def test_unconfigured_telegram_printed_once_per_run(self) -> None:
+        self._add_row({'Имя Фамилия': 'Jan Kowalski', 'Телефон': '+48133333333'})
+        unconfigured = dict(SYNC_TEST_SETTINGS, TELEGRAM_BOT_TOKEN='', TELEGRAM_CHAT_IDS=[])
+        self.run_sync(settings_overrides=unconfigured)
+        out = self.stdout.getvalue()
+        self.assertIn('⚠️ Telegram не настроен: TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_IDS пусты', out)
+        self.assertEqual(out.count('⚠️ Telegram не настроен'), 1)
+        self.assertIn('telegram: ⚠️ не настроен', out)
+        # без токена getMe не дёргается вовсе
+        self.check_mock.assert_not_called()
+        self.assertEqual(Lead.objects.count(), 1)
+
+    def test_sheets_failure_still_prints_heartbeat(self) -> None:
+        with mock.patch('core.management.commands.sync_leads.os.path.exists', return_value=True), \
+                mock.patch('core.management.commands.sync_leads.Credentials'), \
+                mock.patch('core.management.commands.sync_leads.build',
+                           side_effect=Exception('connection refused')), \
+                mock.patch('core.management.commands.sync_leads.check_telegram_token',
+                           return_value=(True, '@goldclean_test_bot')), \
+                override_settings(**SYNC_TEST_SETTINGS):
+            call_command('sync_leads', stdout=self.stdout, stderr=self.stderr)
+        out = self.stdout.getvalue()
+        self.assertIn('❌ Ошибка подключения к Google Sheets', self.stderr.getvalue())
+        # heartbeat — часы cron-лога — есть и при падении Sheets
+        self.assertIn('⏰', out)
+        self.assertIn('строк: 0', out)
+        self.assertIn('создано: 0', out)
+        self.assertIn('telegram: OK', out)
+
+
+class SyncLeadsDryRunTest(SyncLeadsCommandTest):
+    """Контракт dry-run: дедуп считается и репортится, но ничего не
+    пишется и ни Telegram, ни почта не трогаются."""
+
+    def test_dry_run_writes_and_sends_nothing(self) -> None:
+        Lead.objects.create(name='Old', phone='+48111222333', email='old@example.com',
+                            sheets_row_id=2)
+        self._add_row({'Имя Фамилия': 'Old', 'Телефон': '+48111222333'})  # строка 2 — дубль
+        self._add_row({'Имя Фамилия': 'New', 'Телефон': '+48555666777'})  # строка 3 — создался бы
+        self.run_sync(dry_run=True)
+        self.assertEqual(Lead.objects.count(), 1)  # только сид, новый не записан
+        self.assertEqual(len(mail.outbox), 0)
+        out = self.stdout.getvalue()
+        self.assertIn('[DRY RUN] Строка 3', out)
+        self.assertIn('создано: 1', out)
+        self.assertIn('дубль-строка: 1', out)
+        # контракт: ни одного обращения к Telegram
+        self.check_mock.assert_not_called()
+        self.notify_mock.assert_not_called()
+
+
+class CheckTelegramTokenTest(TestCase):
+    """check_telegram_token: мёртвый токен опознаётся по getMe; причина
+    короткая и без токена (в логах его быть не должно)."""
+
+    def test_live_token_returns_bot_username(self) -> None:
+        response = mock.Mock(ok=True, status_code=200)
+        response.json.return_value = {'ok': True, 'result': {'username': 'goldclean_bot'}}
+        with override_settings(TELEGRAM_BOT_TOKEN='test-token-not-real'), \
+                mock.patch('core.telegram.requests.get', return_value=response):
+            ok, reason = check_telegram_token()
+        self.assertTrue(ok)
+        self.assertEqual(reason, '@goldclean_bot')
+
+    def test_revoked_token_reports_401(self) -> None:
+        response = mock.Mock(ok=False, status_code=401)
+        response.text = '{"ok":false,"error_code":401,"description":"Unauthorized"}'
+        response.json.return_value = {'description': 'Unauthorized'}
+        with override_settings(TELEGRAM_BOT_TOKEN='test-token-not-real'), \
+                mock.patch('core.telegram.requests.get', return_value=response):
+            ok, reason = check_telegram_token()
+        self.assertFalse(ok)
+        self.assertEqual(reason, '401 Unauthorized')
+
+    def test_network_error_reason_carries_no_token(self) -> None:
+        # str исключения requests содержит URL с токеном — причина не должна
+        with override_settings(TELEGRAM_BOT_TOKEN='SECRET-TOKEN-XYZ'), \
+                mock.patch('core.telegram.requests.get',
+                           side_effect=requests.exceptions.ConnectionError(
+                               "Max retries exceeded with url: /botSECRET-TOKEN-XYZ/getMe")):
+            ok, reason = check_telegram_token()
+        self.assertFalse(ok)
+        self.assertEqual(reason, 'ConnectionError')
+        self.assertNotIn('SECRET-TOKEN-XYZ', reason)
+
+    def test_empty_token_short_circuits_without_request(self) -> None:
+        with override_settings(TELEGRAM_BOT_TOKEN=''):
+            with mock.patch('core.telegram.requests.get') as get_mock:
+                ok, reason = check_telegram_token()
+        self.assertFalse(ok)
+        self.assertEqual(reason, 'TELEGRAM_BOT_TOKEN пуст')
+        get_mock.assert_not_called()
+
+
+class SendTelegramSummaryTest(TestCase):
+    """send_telegram возвращает сводку доставки по каждому чату;
+    существующие вызовы её игнорируют — контракт чисто добавочный."""
+
+    def test_returns_per_chat_delivery_summary(self) -> None:
+        ok_response = mock.Mock(ok=True, status_code=200)
+        bad_response = mock.Mock(ok=False, status_code=401)
+        bad_response.json.return_value = {'description': 'Unauthorized'}
+        with override_settings(TELEGRAM_BOT_TOKEN='test-token-not-real',
+                               TELEGRAM_CHAT_IDS=[111, 222]), \
+                mock.patch('core.telegram.requests.post',
+                           side_effect=[ok_response, bad_response]):
+            summary = send_telegram('привет')
+        self.assertEqual(summary, [
+            (111, True, 200, ''),
+            (222, False, 401, 'Unauthorized'),
+        ])
+
+    def test_unconfigured_returns_empty_without_request(self) -> None:
+        with override_settings(TELEGRAM_BOT_TOKEN='', TELEGRAM_CHAT_IDS=[111]), \
+                mock.patch('core.telegram.requests.post') as post_mock:
+            summary = send_telegram('привет')
+        self.assertEqual(summary, [])
+        post_mock.assert_not_called()
+
+    def test_transport_error_result_has_no_token(self) -> None:
+        with override_settings(TELEGRAM_BOT_TOKEN='SECRET-TOKEN-XYZ',
+                               TELEGRAM_CHAT_IDS=[333]), \
+                mock.patch('core.telegram.requests.post',
+                           side_effect=requests.exceptions.ReadTimeout(
+                               'https://api.telegram.org/botSECRET-TOKEN-XYZ/sendMessage timed out')):
+            summary = send_telegram('привет')
+        self.assertEqual(summary, [(333, False, 0, 'ReadTimeout')])
+        self.assertNotIn('SECRET-TOKEN-XYZ', str(summary))

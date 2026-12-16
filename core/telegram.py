@@ -2,6 +2,7 @@
 Утилита для отправки уведомлений в Telegram.
 """
 from html import escape
+from typing import TYPE_CHECKING, NamedTuple
 
 import requests
 import logging
@@ -9,25 +10,51 @@ from django.conf import settings
 
 from core.utils import admin_path
 
+if TYPE_CHECKING:
+    from core.models import Lead
+
 logger = logging.getLogger(__name__)
 
 
-def _esc(value):
+class DeliveryResult(NamedTuple):
+    """Итог доставки в один чат: sync_leads печатает неудачи в cron-лог —
+    молчаливая потеря уведомлений уже стоила 4 дня лидов (13-16.12.2026)."""
+    chat_id: int | str
+    ok: bool
+    status_code: int  # 0 = ошибка транспорта, HTTP-кода не было
+    description: str
+
+
+def _esc(value: object) -> str:
     """Экранирование пользовательских данных: parse_mode='HTML' иначе позволяет инъекцию тегов."""
     return escape(str(value or ''), quote=False)
 
 
-def send_telegram(message, parse_mode='HTML'):
-    """Отправляет сообщение во все чаты из TELEGRAM_CHAT_IDS."""
+def _response_description(response: requests.Response) -> str:
+    """Короткое описание ошибки Telegram: description из JSON ответа,
+    иначе обрезок text (например, страница прокси вместо JSON)."""
+    try:
+        description = response.json().get('description', '')
+    except Exception:
+        description = ''
+    return description or (response.text or '')[:120]
+
+
+def send_telegram(message: str, parse_mode: str = 'HTML') -> list[DeliveryResult]:
+    """Отправляет сообщение во все чаты из TELEGRAM_CHAT_IDS.
+
+    Возвращает сводку доставки по каждому чату; существующие вызовы
+    игнорируют результат — изменение чисто добавочное."""
     token = getattr(settings, 'TELEGRAM_BOT_TOKEN', '')
     chat_ids = getattr(settings, 'TELEGRAM_CHAT_IDS', [])
-    
+
     if not token or not chat_ids:
         logger.warning('Telegram not configured')
-        return
-    
+        return []
+
     url = f'https://api.telegram.org/bot{token}/sendMessage'
-    
+    results: list[DeliveryResult] = []
+
     for chat_id in chat_ids:
         try:
             response = requests.post(url, data={
@@ -37,11 +64,49 @@ def send_telegram(message, parse_mode='HTML'):
             }, timeout=10)
             if not response.ok:
                 logger.error(f'Telegram error: {response.text}')
+                results.append(DeliveryResult(
+                    chat_id, False, response.status_code, _response_description(response)))
+            else:
+                results.append(DeliveryResult(chat_id, True, response.status_code, ''))
+        except requests.RequestException as e:
+            # str(e) содержит URL с токеном — наружу только тип исключения
+            logger.error(f'Telegram send failed: {type(e).__name__}')
+            results.append(DeliveryResult(chat_id, False, 0, type(e).__name__))
         except Exception as e:
             logger.error(f'Telegram send failed: {e}')
+            results.append(DeliveryResult(chat_id, False, 0, f'{type(e).__name__}: {e}'))
+    return results
 
 
-def notify_new_lead(lead):
+def check_telegram_token() -> tuple[bool, str]:
+    """Жив ли токен бота (getMe). Мёртвый токен не должен глотать
+    уведомления молча (инцидент 13-16.12.2026: токен отозван в BotFather).
+
+    Возвращает (ok, причина): причина короткая и без токена —
+    её печатает sync_leads в cron-лог."""
+    token = getattr(settings, 'TELEGRAM_BOT_TOKEN', '')
+    if not token:
+        return False, 'TELEGRAM_BOT_TOKEN пуст'
+    url = f'https://api.telegram.org/bot{token}/getMe'
+    try:
+        response = requests.get(url, timeout=10)
+    except requests.RequestException as e:
+        # str(e) содержит URL с токеном — наружу только тип исключения
+        return False, type(e).__name__
+    except Exception as e:
+        return False, f'{type(e).__name__}: {e}'
+    if not response.ok:
+        return False, f'{response.status_code} {_response_description(response)}'.strip()
+    try:
+        username = response.json().get('result', {}).get('username', '')
+    except Exception:
+        username = ''
+    if username:
+        return True, f'@{username}'
+    return True, 'ok'
+
+
+def notify_new_lead(lead: 'Lead') -> list[DeliveryResult]:
     """Уведомление о новом лиде из Instagram."""
     msg = '\U0001f195 <b>Новый лид!</b>\n\n'
     msg += '\U0001f464 ' + _esc(lead.name or '-') + '\n'
@@ -52,7 +117,7 @@ def notify_new_lead(lead):
     if lead.lead_received_at:
         msg += '\U0001f4c5 ' + lead.lead_received_at.strftime('%d.%m.%Y %H:%M') + '\n'
     msg += '\n\U0001f449 <a href="https://goldclean2026.pl' + admin_path('core/lead/' + str(lead.pk) + '/change/') + '">Открыть в CRM</a>'
-    send_telegram(msg)
+    return send_telegram(msg)
 
 
 def notify_website_lead(name, phone, email, message=''):

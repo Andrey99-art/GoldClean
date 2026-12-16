@@ -462,6 +462,14 @@ class Lead(models.Model):
     order_amount = models.DecimalField(_('Order Amount'), max_digits=10, decimal_places=2, null=True, blank=True)
     lead_received_at = models.DateTimeField(_('Lead Received At'), null=True, blank=True, help_text='Время поступления из Google Sheets')
     sheets_row_id = models.PositiveIntegerField(_('Sheets Row ID'), null=True, blank=True, unique=True, help_text='Номер строки в Google Sheets для предотвращения дублей')
+    sheets_content_hash = models.CharField(
+        _('Sheets Content Hash'),
+        max_length=64,
+        null=True,
+        blank=True,
+        unique=True,
+        help_text='SHA-1 от «имя|телефон|email|время|услуга»: тот же лид на другой строке листа не создаётся',
+    )
 
     # === TELEGRAM-БОТ ЛИДОВ (opt-in через deep-link) ===
     # null=True у tg_token: старые строки до backfill-миграции не имеют токена
