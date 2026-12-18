@@ -15,13 +15,15 @@ function makeGltfLoader() {
     return loader;
 }
 
-const MAX_DPR = 2;
+// Touch devices get a lighter scene: lower DPR cap, no MSAA, fewer particles.
+const IS_COARSE = window.matchMedia('(pointer: coarse)').matches;
+const MAX_DPR = IS_COARSE ? 1.5 : 2;
 const GOLD = 0xD4BC5E;
-const PARTICLES = 220;
+const PARTICLES = IS_COARSE ? 120 : 220;
 const SWAY = 0.4;
 const BOB = 0.1;
-const SPRAY_MAX = 750;
-const SPRAY_RATE = 700;
+const SPRAY_MAX = IS_COARSE ? 400 : 750;
+const SPRAY_RATE = IS_COARSE ? 400 : 700;
 // Bottle tilt window inside the 18 s Blender loop — mist only in this window.
 const SPRAY_START = 13.1;
 const SPRAY_END = 15.2;
@@ -441,6 +443,8 @@ function labelAspect(name) {
 function groundCityMarkers() {
     const url = stage.dataset.markerModel;
     if (!url || !map) return;
+    // Hide the fallback dots while the kit streams so they never flash first.
+    MAP_CITIES.forEach((c) => { if (c.dot) c.dot.visible = false; });
     makeGltfLoader().load(url, (gltf) => {
         markerTemplate = gltf.scene;
         // Multi-tone premium palette: gold walls, darker roof, dark glazing, light trim.
@@ -542,7 +546,10 @@ function groundCityMarkers() {
             city.hit.scale.setScalar(r / 0.16);
         });
         beacon = (MAP_CITIES.find((c) => c.isWarsaw) || {}).node || beacon;
-    }, undefined, (err) => console.warn('place marker failed to load', err));
+    }, undefined, (err) => {
+        console.warn('place marker failed to load', err);
+        MAP_CITIES.forEach((c) => { if (c.dot) c.dot.visible = true; });  // dots as fallback
+    });
 }
 
 // Load the multi-megabyte landmark kit only when the visitor approaches the
@@ -1303,7 +1310,7 @@ function toggleCabinet() {
 function init() {
     if (!embedded) document.body.classList.add('emblem-page');
     renderer = new THREE.WebGLRenderer({
-        canvas, antialias: true, alpha: true, powerPreference: 'high-performance',
+        canvas, antialias: !IS_COARSE, alpha: true, powerPreference: 'high-performance',
     });
     baseDpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
     renderDpr = baseDpr;
@@ -1331,6 +1338,9 @@ function init() {
         mapMats.forEach((m) => { m.userData.base = m.opacity ?? 1; });
         map.visible = false;
         scene.add(map);
+        // Stream the landmark kit during act 1 so the map never shows the
+        // fallback dots first (no dot→landmark flash on scroll).
+        requestGroundMarkers();
         glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
         glow.scale.setScalar(9);
         scene.add(glow);
