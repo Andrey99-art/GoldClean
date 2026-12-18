@@ -24,7 +24,7 @@ from core.ratelimit_keys import client_ip
 from core.telegram import check_telegram_token, send_telegram
 from core.telegram_bot import forward_lead_text
 from django.contrib.auth.models import User
-from products.models import Service
+from products.models import AdditionalService, Service
 
 RATELIMIT_TEST_SETTINGS = dict(
     RATELIMIT_ENABLE=True,
@@ -93,6 +93,23 @@ class SubscriptionDiscountAuthTest(TestCase):
     def test_anonymous_gets_no_subscription_discount(self) -> None:
         self.assertEqual(self._total('one_time'), self._total('weekly'))
 
+    def test_anonymous_weekly_is_coerced_to_one_time(self) -> None:
+        response = self.client.post(
+            '/pl/calculate/',
+            json.dumps({'service_id': self.service.id, 'rooms': 1, 'bathrooms': 1, 'frequency': 'weekly'}),
+            content_type='application/json',
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.client.session['order_summary']['frequency'], 'one_time')
+
+    def test_unknown_frequency_rejected(self) -> None:
+        response = self.client.post(
+            '/pl/calculate/',
+            json.dumps({'service_id': self.service.id, 'rooms': 1, 'bathrooms': 1, 'frequency': 'z' * 30}),
+            content_type='application/json',
+        )
+        self.assertEqual(response.status_code, 400)
+
     def test_registered_client_gets_subscription_discount(self) -> None:
         User.objects.create_user(username='client', password='secret123')
         self.client.login(username='client', password='secret123')
@@ -100,17 +117,41 @@ class SubscriptionDiscountAuthTest(TestCase):
 
 
 class ClientIpKeyTest(TestCase):
-    def test_forwarded_for_wins_over_remote_addr(self):
+    def test_trusted_proxy_uses_rightmost_forwarded_for(self) -> None:
         request = RequestFactory().get(
             '/',
-            HTTP_X_FORWARDED_FOR='203.0.113.7, 10.0.0.1',
+            HTTP_X_FORWARDED_FOR='203.0.113.7, 198.51.100.4',
             REMOTE_ADDR='10.0.0.2',
         )
-        self.assertEqual(client_ip(None, request), '203.0.113.7')
+        self.assertEqual(client_ip(None, request), '198.51.100.4')
 
-    def test_remote_addr_used_without_proxy(self):
+    def test_untrusted_remote_ignores_forwarded_for(self) -> None:
+        request = RequestFactory().get(
+            '/',
+            HTTP_X_FORWARDED_FOR='203.0.113.7',
+            REMOTE_ADDR='198.51.100.9',
+        )
+        self.assertEqual(client_ip(None, request), '198.51.100.9')
+
+    def test_invalid_forwarded_for_falls_back_to_remote(self) -> None:
+        request = RequestFactory().get(
+            '/',
+            HTTP_X_FORWARDED_FOR='not-an-ip',
+            REMOTE_ADDR='10.0.0.2',
+        )
+        self.assertEqual(client_ip(None, request), '10.0.0.2')
+
+    def test_remote_addr_used_without_proxy(self) -> None:
         request = RequestFactory().get('/', REMOTE_ADDR='198.51.100.9')
         self.assertEqual(client_ip(None, request), '198.51.100.9')
+
+    def test_invalid_addresses_return_empty(self) -> None:
+        request = RequestFactory().get(
+            '/',
+            HTTP_X_FORWARDED_FOR='bad',
+            REMOTE_ADDR='bad',
+        )
+        self.assertEqual(client_ip(None, request), '')
 
 
 @override_settings(**RATELIMIT_TEST_SETTINGS)
@@ -135,6 +176,15 @@ class LeadValidationTest(TestCase):
 
     def test_overlong_message_rejected(self):
         self.assertEqual(self._post(message='x' * 2001).status_code, 400)
+
+    def test_invalid_phone_rejected(self) -> None:
+        self.assertEqual(self._post(phone='abc').status_code, 400)
+
+    def test_non_string_field_rejected(self) -> None:
+        self.assertEqual(self._post(name=123).status_code, 400)
+
+    def test_newline_in_name_rejected(self) -> None:
+        self.assertEqual(self._post(name='A\nBcc: x@y.com').status_code, 400)
 
     def test_html_escaped_in_admin_email(self):
         response = self._post(name='<script>alert(1)</script>')
@@ -179,6 +229,54 @@ class CalculatorBoundsTest(TestCase):
         response = self._post({'service_id': self.sqm_service.id, 'sqm': 50})
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()['total_price'], 150.0)
+
+    def test_zero_sqm_rejected(self) -> None:
+        response = self._post({'service_id': self.sqm_service.id, 'sqm': 0})
+        self.assertEqual(response.status_code, 400)
+
+    def test_sqm_above_max_rejected(self) -> None:
+        response = self._post({'service_id': self.sqm_service.id, 'sqm': 501})
+        self.assertEqual(response.status_code, 400)
+
+    def test_malformed_payloads_rejected_with_400(self) -> None:
+        bad_payloads = [
+            [],
+            {'service_id': [self.room_service.id], 'rooms': 1, 'bathrooms': 1},
+            {'service_id': self.room_service.id, 'rooms': [], 'bathrooms': 1},
+            {'service_id': self.room_service.id, 'rooms': 1, 'bathrooms': 1, 'additional_services': 'abc'},
+            {'service_id': self.room_service.id, 'rooms': 1, 'bathrooms': 1, 'additional_services': [{}]},
+        ]
+        for payload in bad_payloads:
+            with self.subTest(payload=payload):
+                response = self._post(payload)
+                self.assertEqual(response.status_code, 400)
+
+    def test_inactive_and_window_services_rejected(self) -> None:
+        inactive = Service.objects.create(
+            name='Inactive', slug='inactive', base_price=Decimal('10'),
+            price_per_room=Decimal('0'), price_per_bathroom=Decimal('0'),
+            base_duration_minutes=60, is_active=False,
+        )
+        window = Service.objects.create(
+            name='Windows', slug='windows', base_price=Decimal('45'),
+            price_per_room=Decimal('0'), price_per_bathroom=Decimal('0'),
+            base_duration_minutes=60, is_active=True, is_window_service=True,
+        )
+        for service in (inactive, window):
+            with self.subTest(service=service.name):
+                response = self._post({'service_id': service.id, 'rooms': 1, 'bathrooms': 1})
+                self.assertEqual(response.status_code, 404)
+
+    def test_inactive_additional_service_ignored(self) -> None:
+        extra = AdditionalService.objects.create(
+            name='Old extra', price=Decimal('30'), is_active=False,
+        )
+        response = self._post({
+            'service_id': self.room_service.id, 'rooms': 1, 'bathrooms': 1,
+            'additional_services': [{'id': extra.id, 'quantity': 1}],
+        })
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()['total_price'], 100.0)
 
 
 class StructuredDataTest(TestCase):
@@ -262,7 +360,7 @@ class SecurityHeadersTest(TestCase):
         response = self.client.get('/pl/')
         self.assertEqual(
             response.headers['Permissions-Policy'],
-            'camera=(), microphone=(), geolocation=(), payment=()',
+            'camera=(), microphone=(), geolocation=(self), payment=()',
         )
         self.assertIn("default-src 'self'", response.headers['Content-Security-Policy-Report-Only'])
         self.assertNotIn('Content-Security-Policy', response.headers)

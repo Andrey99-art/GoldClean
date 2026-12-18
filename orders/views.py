@@ -16,7 +16,7 @@ from django.http import Http404, HttpRequest, HttpResponse
 from django_ratelimit.decorators import ratelimit
 from core.ratelimit_keys import client_ip
 from accounts.models import Profile
-from core.utils import format_duration, send_gmail_message
+from core.utils import format_duration, safe_referer, send_gmail_message
 from products.models import Service, AdditionalService
 from .forms import OrderCreateForm
 from .models import Order, City, ProcessedStripeEvent
@@ -221,9 +221,14 @@ def order_create(request: HttpRequest) -> HttpResponse:
                 user_profile.penalty_balance = Decimal('0.00')
                 user_profile.save()
             
-            order.service = get_object_or_404(Service, id=summary_service_id)
+            # Деактивированная услуга не оформляется даже из живой сессии
+            order.service = get_object_or_404(Service, id=summary_service_id, is_active=True)
             order.total_price = final_price
             order.delivery_charge = delivery_charge
+            if request.user.is_authenticated:
+                # Привязка к аккаунту: без неё заказ не попадает в «Мои заказы»,
+                # и клиент не может отменить его сам — штраф тогда не срабатывает.
+                order.user = request.user
             _process_order_details_from_summary(order, summary)
             order.save()
             # Метка в сессии: success-страница и оплата читают только свой заказ
@@ -307,7 +312,7 @@ def start_kitchen_order(request):
     if request.method == 'POST':
         try:
             KITCHEN_SERVICE_SLUG = 'kitchen-cleaning'
-            kitchen_service = Service.objects.get(slug=KITCHEN_SERVICE_SLUG)
+            kitchen_service = Service.objects.get(slug=KITCHEN_SERVICE_SLUG, is_active=True)
             total_price = kitchen_service.base_price
             additional_services_ids_str = request.POST.get('additional_services_ids', '')
             additional_services_ids = [int(sid) for sid in additional_services_ids_str.split(',')] if additional_services_ids_str else []
@@ -391,10 +396,10 @@ def initialize_order(request):
         service_id = request.POST.get('service_id')
         if not service_id:
             messages.error(request, _("Please select a service."))
-            return redirect(request.META.get('HTTP_REFERER', 'index'))
+            return redirect(safe_referer(request))
         
         try:
-            service = get_object_or_404(Service, id=service_id)
+            service = get_object_or_404(Service, id=service_id, is_active=True)
             summary = {
                 'service_id': service.id,
                 'service_name': str(service.name),
@@ -423,12 +428,12 @@ def initialize_order_from_list(request):
 
         if not main_service_id:
             messages.error(request, _("Please select a main service to proceed."))
-            return redirect(request.META.get('HTTP_REFERER', reverse('index')))
+            return redirect(safe_referer(request))
 
         try:
-            main_service = get_object_or_404(Service, id=main_service_id)
+            main_service = get_object_or_404(Service, id=main_service_id, is_active=True)
             total_price = main_service.base_price
-            
+
             additional_services_details = []
             if additional_services_ids:
                 add_services_objs = AdditionalService.objects.filter(id__in=additional_services_ids)
@@ -494,6 +499,17 @@ def stripe_webhook(request: HttpRequest) -> HttpResponse:
                     logger.info(f"Stripe webhook: событие {event['id']} уже обработано")
                     return HttpResponse(status=200)
                 order = Order.objects.get(stripe_session_id=stripe_session_id)
+                # Сумма из Stripe обязана совпасть с заказом: иначе заказ мог
+                # быть изменён между созданием сессии и оплатой. Событие
+                # считаем обработанным (дедуп остаётся), но не помечаем
+                # оплату — ручное разбирательство в логах.
+                expected = int(order.total_price * 100)
+                if session.get('amount_total') != expected:
+                    logger.warning(
+                        'Stripe webhook: amount mismatch, order %s: paid %s, expected %s',
+                        order.id, session.get('amount_total'), expected,
+                    )
+                    return HttpResponse(status=200)
                 order.payment_status = 'paid'
                 order.save()
         except Order.DoesNotExist:

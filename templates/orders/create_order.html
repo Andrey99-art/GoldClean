@@ -1,11 +1,12 @@
 {% extends 'base.html' %}
-{% load i18n %} 
+{% load i18n static %}
 
 {% block title %}{% trans "Order placement" %}{% endblock %}
 
 {% block extra_head %}
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css"
       integrity="sha384-RkASv+6KfBMW9eknReJIJ6b3UnjKOKC5bOUaNgIY778NFbQ8MtWq9Lr/khUgqtTt" crossorigin="anonymous">
+<link rel="stylesheet" href="{% static 'css/order-form.css' %}">
 <script defer src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"
         integrity="sha384-5JqMv4L/Xa0hfvtF06qboNdhvuYXUku9ZrhZh3bSk8VXF0A/RuSLHpLsSV9Zqhl6" crossorigin="anonymous"></script>
 {% get_current_language as LANGUAGE_CODE %}
@@ -174,16 +175,22 @@
 
                 <h4 class="mb-3">{% trans "Date and additional info" %}</h4>
                 <div class="row g-3">
-                    <div class="col-sm-6">
+                    <div class="col-12">
                         <label for="{{ form.cleaning_date.id_for_label }}" class="form-label">{{ form.cleaning_date.label }}</label>
-                        {{ form.cleaning_date }}
+                        <div class="schedule-tile">
+                            <i class="bi bi-calendar-event" aria-hidden="true"></i>
+                            {{ form.cleaning_date }}
+                        </div>
                         {% if form.cleaning_date.errors %}
                             <div class="invalid-feedback d-block">{{ form.cleaning_date.errors.0 }}</div>
                         {% endif %}
                     </div>
-                    <div class="col-sm-6">
+                    <div class="col-12">
                         <label for="{{ form.cleaning_time.id_for_label }}" class="form-label">{{ form.cleaning_time.label }}</label>
-                        {{ form.cleaning_time }}
+                        <div class="schedule-tile">
+                            <i class="bi bi-clock" aria-hidden="true"></i>
+                            {{ form.cleaning_time }}
+                        </div>
                         {% if form.cleaning_time.errors %}
                             <div class="invalid-feedback d-block">{{ form.cleaning_time.errors.0 }}</div>
                         {% endif %}
@@ -222,11 +229,12 @@
                         
                         <label class="payment-method-card" for="{{ radio.id_for_label }}">
                             {% if radio.data.value == 'cash' %}
-                                <i class="bi bi-cash-coin"></i>
+                                <img src="{% static 'img/payment/cash.webp' %}" alt="" width="434" height="276">
                             {% elif radio.data.value == 'card' %}
-                                <i class="bi bi-credit-card-2-front"></i>
+                                <img src="{% static 'img/payment/card.webp' %}" alt="" width="476" height="344">
                             {% endif %}
                             <span>{{ radio.choice_label }}</span>
+                            <i class="bi bi-check-circle-fill payment-method-check" aria-hidden="true"></i>
                         </label>
                     </div>
                     {% endfor %}
@@ -279,10 +287,47 @@ document.addEventListener('DOMContentLoaded', function() {
         "locale": currentLocale, "dateFormat": "Y-m-d", "altInput": true,
         "altFormat": "d.m.Y", "minDate": "today"
     });
-    flatpickr("#{{ form.cleaning_time.id_for_label }}", {
-        "enableTime": true, "noCalendar": true, "dateFormat": "H:i",
-        "time_24hr": true, "minuteIncrement": 30, "defaultHour": 9
-    });
+    // Время — чипы-слоты в стиле Booksy: шаг 30 минут, рабочее окно 08:00–20:00.
+    // Прогрессивное улучшение: без JS остаётся обычное поле ввода времени.
+    (function () {
+        const input = document.getElementById('{{ form.cleaning_time.id_for_label }}');
+        if (!input) return;
+        const tile = input.closest('.schedule-tile');
+        const grid = document.createElement('div');
+        grid.className = 'time-slots';
+        grid.setAttribute('role', 'group');
+        grid.setAttribute('aria-label', 'Desired time');
+        const initial = input.value || '09:00';
+        function select(btn, value) {
+            input.value = value;
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+            grid.querySelectorAll('.time-slot').forEach((el) => {
+                el.classList.toggle('is-selected', el === btn);
+                el.setAttribute('aria-pressed', el === btn ? 'true' : 'false');
+            });
+        }
+        for (let t = 8 * 60; t <= 20 * 60; t += 30) {
+            const v = String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'time-slot';
+            b.textContent = v;
+            b.setAttribute('aria-pressed', 'false');
+            if (v === initial) b.classList.add('is-selected');
+            b.addEventListener('click', () => select(b, v));
+            grid.appendChild(b);
+        }
+        input.value = initial;
+        input.style.display = 'none';
+        if (tile) {
+            tile.replaceWith(grid);
+            // Поле обязано остаться в форме: replaceWith уносит тайл вместе
+            // с input, иначе cleaning_time не отправится на сервер.
+            grid.parentNode.insertBefore(input, grid);
+        } else {
+            input.after(grid);
+        }
+    })();
 });
 </script>
 {% endblock %}

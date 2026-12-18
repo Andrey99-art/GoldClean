@@ -6,6 +6,8 @@
 {% block meta_description %}{% trans "Professional cleaning of apartments, houses and offices in Warsaw. We offer standard, deep, and post-renovation cleaning. Book online in 1 minute!" %}{% endblock %}
 
 {% block extra_head %}
+<link rel="preload" href="{% static 'images/textures/logo-emblem.png' %}" as="image">
+<link rel="preload" href="{% static 'models/goldclean-logo.glb' %}" as="fetch" type="model/gltf-binary" crossorigin>
 <script type="importmap">
 {"imports": {"three": "{% static 'js/vendor/three/three.module.min.js' %}"}}
 </script>
@@ -14,12 +16,6 @@
       integrity="sha384-GPAzSuZc0kFvdIev6wm9zg8gnafE8tLso7rsAYQfc9hAdWCpOcpcNI5W9lWkYcsd" crossorigin="anonymous">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@9.4.1/swiper-bundle.min.css"
       integrity="sha384-tOPXDsn4moKzmRcYpDt8mOcJWxzy89N8dK0oEkxTx90DZYjDdznDQ4IEiH1pcZH5" crossorigin="anonymous">
-<script defer src="https://cdn.jsdelivr.net/npm/glightbox@3.3.0/dist/js/glightbox.min.js"
-        integrity="sha384-/+Fc1LD6ksHYZ+2MChiSfjEXBcl4q2axUWhs6/CdnfqY5aLmrPwtysVzyeP0s60b" crossorigin="anonymous"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/swiper@9.4.1/swiper-bundle.min.js"
-        integrity="sha384-hPkhOzAEx2ZcJuDkANAhjXmtEnqjkADleTxUbwTTJLmwmhV2F4/u6BOcnVL3xxqs" crossorigin="anonymous"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/tsparticles@3.1.0/tsparticles.bundle.min.js"
-        integrity="sha384-O0MSGzXcx2OjzCPL5JCbZmD7ZuyxDDwsyl0gXjjFXtR+s1QasnfUiponCeqCVig4" crossorigin="anonymous"></script>
 {% if site_config.is_new_year_theme %}<link rel="stylesheet" href="{% static 'css/new-year-globe.css' %}">{% endif %}
 {% if site_config.is_new_year_theme %}<script defer src="{% static 'js/new-year-globe-tilt.js' %}"></script>{% endif %}
 {% endblock %}
@@ -1073,45 +1069,92 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 // =====================================================
-//          GALLERY & SLIDER SCRIPTS
+//          GALLERY & SLIDER SCRIPTS (lazy, below the 3D act)
 // =====================================================
-document.addEventListener('DOMContentLoaded', function () {
-    // Частицы только на десктопе: на мобильных это лишняя нагрузка на CPU
-    if (window.tsParticles && window.matchMedia('(min-width: 992px)').matches) {
-        tsParticles.load("tsparticles", {
-            background: { color: "transparent" },
-            particles: {
-                number: { value: 60, density: { enable: true, value_area: 800 } },
-                color: { value: "#B89E40" },
-                shape: { type: "circle" },
-                opacity: { value: 0.6, random: true, anim: { enable: true, speed: 1, opacity_min: 0.1, sync: false } },
-                size: { value: { min: 0.5, max: 2.5 }, random: true },
-                move: { enable: true, speed: 0.3, direction: "none", out_mode: "out", straight: false },
-                shadow: { enable: true, color: "#B89E40", blur: 15 }
-            },
-            interactivity: {
-                events: { onhover: { enable: true, mode: "bubble" }, onclick: { enable: false } },
-                modes: { bubble: { distance: 100, size: 5, duration: 2, opacity: 1 } }
-            },
-            detectRetina: true
-        });
+(function () {
+    // glightbox/swiper/tsparticles только нужны у классической части —
+    // подгружаем их при подходе к ней, чтобы не отнимать сеть/CPU у 3D-акта.
+    const CLASSIC_LIBS = [
+        { src: 'https://cdn.jsdelivr.net/npm/glightbox@3.3.0/dist/js/glightbox.min.js',
+          integrity: 'sha384-/+Fc1LD6ksHYZ+2MChiSfjEXBcl4q2axUWhs6/CdnfqY5aLmrPwtysVzyeP0s60b' },
+        { src: 'https://cdn.jsdelivr.net/npm/swiper@9.4.1/swiper-bundle.min.js',
+          integrity: 'sha384-hPkhOzAEx2ZcJuDkANAhjXmtEnqjkADleTxUbwTTJLmwmhV2F4/u6BOcnVL3xxqs' },
+        { src: 'https://cdn.jsdelivr.net/npm/tsparticles@3.1.0/tsparticles.bundle.min.js',
+          integrity: 'sha384-O0MSGzXcx2OjzCPL5JCbZmD7ZuyxDDwsyl0gXjjFXtR+s1QasnfUiponCeqCVig4' },
+    ];
+    let loading = null;
+    let inited = false;
+
+    function initClassicWidgets() {
+        if (inited) return;
+        inited = true;
+        // Частицы только на десктопе: на мобильных это лишняя нагрузка на CPU
+        if (window.tsParticles && window.matchMedia('(min-width: 992px)').matches) {
+            tsParticles.load("tsparticles", {
+                background: { color: "transparent" },
+                particles: {
+                    number: { value: 60, density: { enable: true, value_area: 800 } },
+                    color: { value: "#B89E40" },
+                    shape: { type: "circle" },
+                    opacity: { value: 0.6, random: true, anim: { enable: true, speed: 1, opacity_min: 0.1, sync: false } },
+                    size: { value: { min: 0.5, max: 2.5 }, random: true },
+                    move: { enable: true, speed: 0.3, direction: "none", out_mode: "out", straight: false },
+                    shadow: { enable: true, color: "#B89E40", blur: 15 }
+                },
+                interactivity: {
+                    events: { onhover: { enable: true, mode: "bubble" }, onclick: { enable: false } },
+                    modes: { bubble: { distance: 100, size: 5, duration: 2, opacity: 1 } }
+                },
+                detectRetina: true
+            });
+        }
+        if (typeof GLightbox !== 'undefined') {
+            GLightbox({ selector: '.glightbox' });
+        }
+        if (typeof Swiper !== 'undefined' && document.querySelector('.swiper')) {
+            new Swiper('.swiper', {
+                loop: true,
+                slidesPerView: 1,
+                spaceBetween: 30,
+                autoHeight: true,
+                navigation: {
+                    nextEl: '.swiper-button-next',
+                    prevEl: '.swiper-button-prev',
+                },
+                breakpoints: {
+                    768: { slidesPerView: 2 },
+                    992: { slidesPerView: 3 }
+                }
+            });
+        }
     }
 
-    const lightbox = GLightbox({ selector: '.glightbox' });
-    const swiper = new Swiper('.swiper', {
-        loop: true,
-        slidesPerView: 1,
-        spaceBetween: 30,
-        autoHeight: true,
-        navigation: {
-            nextEl: '.swiper-button-next',
-            prevEl: '.swiper-button-prev',
-        },
-        breakpoints: {
-            768: { slidesPerView: 2 },
-            992: { slidesPerView: 3 }
-        }
-    });
-});
+    function loadClassicWidgets() {
+        if (loading) return loading;
+        loading = Promise.all(CLASSIC_LIBS.map((lib) => new Promise((resolve) => {
+            const s = document.createElement('script');
+            s.src = lib.src;
+            s.integrity = lib.integrity;
+            s.crossOrigin = 'anonymous';
+            s.onload = resolve;
+            s.onerror = resolve;
+            document.head.appendChild(s);
+        }))).then(initClassicWidgets);
+        return loading;
+    }
+
+    function maybeLoadClassic() {
+        const hero = document.getElementById('hero-section');
+        if (!hero) return;
+        if (hero.getBoundingClientRect().top < window.innerHeight * 0.8) loadClassicWidgets();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', maybeLoadClassic);
+    } else {
+        maybeLoadClassic();
+    }
+    window.addEventListener('scroll', maybeLoadClassic, { passive: true });
+})();
 </script>
 {% endblock %}

@@ -855,48 +855,86 @@ header.header-footer-bg {
 
 .payment-method-card {
     cursor: pointer;
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 2rem 1rem;
-    border: 2px solid var(--header-border);
-    border-radius: 0.75rem;
-    background-color: #fff;
+    gap: 0.35rem;
+    padding: 1.6rem 1rem 1.3rem;
+    border: 1.5px solid rgba(184, 158, 64, 0.4);
+    border-radius: 1rem;
+    background: linear-gradient(160deg, #fffdf7 0%, #faf4e6 100%);
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     height: 100%;
-    color: var(--dark-text);
-    box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+    color: #3a2f14;
+    box-shadow: 0 8px 22px rgba(184, 158, 64, 0.1);
 }
 
-.payment-method-card i {
-    font-size: 3.5rem;
-    margin-bottom: 1rem;
-    color: #6c757d;
-    transition: transform 0.3s ease, color 0.3s ease;
+/* Золотая 3D-иконка, отрендеренная в Blender (static WebP) */
+.payment-method-card img {
+    width: 128px;
+    height: auto;
+    margin-bottom: 0.6rem;
+    filter: drop-shadow(0 8px 14px rgba(120, 90, 20, 0.28));
+    transition: transform 0.3s ease;
 }
 
 .payment-method-card span {
     font-weight: 600;
-    font-size: 1.1rem;
+    font-size: 1.08rem;
     text-align: center;
+    letter-spacing: 0.02em;
+}
+
+.payment-method-check {
+    position: absolute;
+    top: 0.7rem;
+    right: 0.7rem;
+    font-size: 1.25rem;
+    color: var(--primary-gold);
+    opacity: 0;
+    transform: scale(0.6);
+    transition: opacity 0.25s ease, transform 0.25s ease;
 }
 
 .payment-method-input:checked + .payment-method-card {
     border-color: var(--primary-gold);
-    background-color: rgba(184, 158, 64, 0.1);
-    box-shadow: 0 8px 20px rgba(184, 158, 64, 0.15);
-    transform: translateY(-2px);
+    background: linear-gradient(160deg, #fffaf0 0%, #f7ecd2 100%);
+    box-shadow: 0 14px 30px rgba(184, 158, 64, 0.25), 0 0 0 3px rgba(184, 158, 64, 0.15);
+    transform: translateY(-3px);
 }
 
-.payment-method-input:checked + .payment-method-card i {
-    color: var(--primary-gold);
-    transform: scale(1.1);
+.payment-method-input:checked + .payment-method-card img {
+    transform: scale(1.06);
+}
+
+.payment-method-input:checked + .payment-method-card .payment-method-check {
+    opacity: 1;
+    transform: scale(1);
 }
 
 .payment-method-card:hover {
     border-color: var(--hover-gold);
-    background-color: #fdfdfd;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px rgba(184, 158, 64, 0.18);
+}
+
+.payment-method-input:focus-visible + .payment-method-card {
+    outline: 2px solid var(--primary-gold);
+    outline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+    .payment-methods-grid { gap: 0.9rem; }
+    .payment-method-card { padding: 1.1rem 0.6rem 1rem; }
+    .payment-method-card img { width: 96px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .payment-method-card,
+    .payment-method-card img,
+    .payment-method-check { transition: none; }
 }
 
 /*
@@ -1676,6 +1714,26 @@ footer.header-footer-bg .nav-link:hover {
     color: #B89E40;
 }
 
+/* Crypto-strong password generator on the register form */
+/* display:block, т.к. <output> по умолчанию строчный */
+.pw-generated { display: block; margin-top: .5rem; }
+.pw-generated-box {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .5rem .6rem;
+    border: 1px dashed rgba(184, 158, 64, .55);
+    border-radius: 10px;
+    background: rgba(184, 158, 64, .07);
+}
+.pw-generated-box code {
+    flex: 1 1 auto;
+    word-break: break-all;
+    font-size: .95rem;
+    color: #3a3a3a;
+}
+#pw-generate.btn-sm { white-space: nowrap; }
+
 .btn-auth {
     background: linear-gradient(135deg, #B89E40 0%, #D4AF37 100%);
     border: none;
@@ -2021,4 +2079,228 @@ footer.header-footer-bg .nav-link:hover {
         padding-left: 0.5rem;
         padding-right: 0.5rem;
     }
+}
+
+/*
+==========================================================================
+   Премиальные flash-тосты (Django messages): тёмное стекло + золото,
+   единый вид поверх 3D-сцены и на классических светлых страницах
+==========================================================================
+*/
+.gc-toasts {
+    position: fixed;
+    top: max(0.9rem, env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 6000;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    width: min(92vw, 540px);
+    pointer-events: none;
+}
+.gc-toast {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.8rem 0.9rem 0.8rem 1rem;
+    border-radius: 16px;
+    color: #f5efdd;
+    font-size: 0.97rem;
+    line-height: 1.45;
+    background: linear-gradient(135deg, rgba(30, 25, 13, 0.93), rgba(15, 13, 7, 0.9));
+    border: 1px solid rgba(212, 188, 94, 0.45);
+    box-shadow: 0 14px 44px rgba(0, 0, 0, 0.5), 0 0 26px rgba(212, 188, 94, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    animation: gc-toast-in 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+    transition: opacity 0.35s ease, transform 0.35s ease;
+}
+.gc-toast-icon {
+    color: #d4bc5e;
+    font-size: 1.4rem;
+    flex: 0 0 auto;
+}
+.gc-toast-text { flex: 1 1 auto; }
+.gc-toast-text a { color: #e8d48a; }
+.gc-toast-close {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border: 1px solid transparent;
+    border-radius: 50%;
+    background: transparent;
+    color: rgba(245, 239, 221, 0.65);
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+.gc-toast-close:hover,
+.gc-toast-close:focus-visible {
+    color: #f5efdd;
+    border-color: rgba(212, 188, 94, 0.55);
+    background: rgba(212, 188, 94, 0.12);
+}
+.gc-toast-warning .gc-toast-icon { color: #e0a458; }
+.gc-toast-danger .gc-toast-icon,
+.gc-toast-error .gc-toast-icon { color: #e07b62; }
+.gc-toast-hide { opacity: 0; transform: translateY(-10px); }
+@keyframes gc-toast-in {
+    from { opacity: 0; transform: translateY(-14px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .gc-toast { animation: none; transition: none; }
+}
+
+/*
+==========================================================================
+   My Orders в 3D-сцене: фиксированная эмблема за стеклянной карточкой,
+   классические шапка/подвал сохранены (body.orders-3d-page)
+==========================================================================
+*/
+.orders-3d-page .content-panel {
+    background: transparent;
+    background-image: none;
+    color: var(--light-text);
+    padding: 0;
+    margin-top: 0;
+    border-radius: 0;
+}
+.orders-ambient {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    background: radial-gradient(1200px 700px at 72% 42%, #2e2510 0%, #17130a 45%, #0d0b06 100%);
+}
+.orders-ambient canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+.orders-ambient-fallback {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+}
+.orders-ambient-fallback img {
+    width: min(38vw, 460px);
+    height: auto;
+    opacity: 0.8;
+    margin-right: 6vw;
+}
+.orders-ambient.is-live .orders-ambient-fallback { display: none; }
+
+.orders-3d-content { padding: 3rem 0 3.5rem; }
+.orders-glass {
+    max-width: 880px;
+    border-radius: 20px;
+    padding: 2.2rem 2.4rem;
+    background: linear-gradient(150deg, rgba(28, 24, 13, 0.78), rgba(14, 12, 7, 0.72));
+    border: 1px solid rgba(212, 188, 94, 0.35);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+}
+.orders-title {
+    color: #f2e7c8;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    margin-bottom: 1.4rem;
+}
+.orders-penalty {
+    padding: 0.9rem 1.1rem;
+    margin-bottom: 1.3rem;
+    border-radius: 12px;
+    color: #f3ddba;
+    background: rgba(224, 164, 88, 0.12);
+    border: 1px solid rgba(224, 164, 88, 0.45);
+}
+.orders-table {
+    --bs-table-color: #ece4cd;
+    --bs-table-bg: transparent;
+    --bs-table-border-color: rgba(212, 188, 94, 0.18);
+    margin-bottom: 0;
+}
+.orders-table thead th {
+    color: #d4bc5e;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    border-bottom-width: 2px;
+}
+.orders-table tbody tr:hover { background: rgba(212, 188, 94, 0.06); }
+.order-status {
+    display: inline-block;
+    padding: 0.25em 0.7em;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #e8d48a;
+    background: rgba(212, 188, 94, 0.16);
+    border: 1px solid rgba(212, 188, 94, 0.4);
+}
+.btn-order-details {
+    display: inline-block;
+    padding: 0.35rem 0.85rem;
+    border: 1px solid rgba(212, 188, 94, 0.55);
+    border-radius: 999px;
+    color: #e8d48a;
+    font-size: 0.88rem;
+    text-decoration: none;
+    transition: background 0.25s ease, color 0.25s ease;
+}
+.btn-order-details:hover,
+.btn-order-details:focus-visible {
+    background: linear-gradient(135deg, #B89E40, #D4AF37);
+    color: #1c1503;
+}
+.orders-empty { text-align: center; padding: 1.2rem 0 0.4rem; }
+.orders-empty > i {
+    font-size: 2.2rem;
+    color: #d4bc5e;
+}
+.orders-empty p {
+    color: #d8cfb4;
+    font-size: 1.05rem;
+    margin: 0.8rem 0 1.4rem;
+}
+.btn-orders-cta {
+    display: inline-block;
+    padding: 0.95rem 2.2rem;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #B89E40, #D4AF37);
+    color: #1c1503;
+    font-weight: 700;
+    font-size: 1.08rem;
+    text-decoration: none;
+    box-shadow: 0 10px 30px rgba(212, 175, 55, 0.35);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.btn-orders-cta:hover,
+.btn-orders-cta:focus-visible {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 38px rgba(212, 175, 55, 0.5);
+    color: #1c1503;
+}
+@media (max-width: 767px) {
+    .orders-3d-content { padding: 1.6rem 0 2.4rem; }
+    .orders-glass { padding: 1.4rem 1.1rem; }
+    .orders-ambient-fallback { justify-content: center; }
+    .orders-ambient-fallback img { opacity: 0.3; margin-right: 0; }
+    .orders-table { font-size: 0.9rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .btn-orders-cta,
+    .btn-order-details { transition: none; }
 }

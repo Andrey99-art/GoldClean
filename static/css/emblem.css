@@ -10,7 +10,7 @@
     align-items: center;
     justify-content: center;
 }
-#emblem-canvas { display: none; position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+#emblem-canvas { display: none; position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
 .emblem-fallback { width: min(46vh, 320px); height: auto; filter: drop-shadow(0 0 40px rgba(212, 188, 94, .4)); }
 .emblem-copy-2 { display: none; }
 
@@ -224,12 +224,14 @@ body.hero-anim .hero-section.is-entered .hero-background {
     position: fixed;
     z-index: 4;
     transform: translateX(-50%);
-    padding: .25rem .7rem;
+    padding: .45rem .95rem;
     border-radius: 999px;
-    background: rgba(26, 26, 26, .85);
+    background: rgba(26, 26, 26, .9);
     color: #D4BC5E;
-    font-size: .8rem;
+    font-size: clamp(1rem, 1.4vw, 1.15rem);
     letter-spacing: .06em;
+    border: 2px solid rgba(212, 188, 94, .85);
+    box-shadow: 0 0 18px rgba(212, 188, 94, .35);
     pointer-events: none;
 }
 
@@ -302,39 +304,85 @@ body.hero-anim .hero-section.is-entered .hero-background {
 .emblem-quote-grid select option { background: #14120e; color: #f4efe4; }
 /* calculator: service cards, frequency pills, gold steppers, hero price */
 .emblem-calc-services {
-    display: flex;
-    flex-direction: column;
-    gap: .45rem;
-    max-height: 168px;
-    overflow-y: auto;
-    margin-bottom: .8rem;
-    padding-right: .2rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .5rem;
+    margin-bottom: .9rem;
 }
 .emblem-calc-service {
     display: flex;
-    align-items: baseline;
-    gap: .6rem;
-    padding: .55rem .8rem;
+    flex-direction: column;
+    gap: .15rem;
+    padding: .6rem .75rem;
     border: 1px solid rgba(212, 188, 94, .22);
-    border-radius: 10px;
+    border-radius: 12px;
     cursor: pointer;
     background: rgba(255, 255, 255, .03);
     transition: border-color .15s, background .15s;
 }
 .emblem-calc-service input { position: absolute; opacity: 0; pointer-events: none; }
 .emblem-calc-service-name {
-    flex: 1 1 auto;
     min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
     color: #f4efe4;
     font-size: .95rem;
+    line-height: 1.25;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
 }
 .emblem-calc-service-price { color: #D4BC5E; font-size: .8rem; white-space: nowrap; }
 .emblem-calc-service:has(input:checked) { border-color: #D4BC5E; background: rgba(212, 188, 94, .12); }
 .emblem-calc-service:has(input:focus-visible) { outline: 2px solid rgba(212, 188, 94, .5); outline-offset: 2px; }
 .emblem-calc-empty { color: #b9b2a4; font-size: .9rem; margin: 0; }
+
+.emblem-calc { font-family: Georgia, 'Times New Roman', serif; }
+.emblem-calc.is-open { display: flex; flex-direction: column; max-height: calc(100vh - 2rem); }
+.emblem-calc h2, .emblem-calc .emblem-calc-sum { text-shadow: 0 0 22px rgba(212, 188, 94, .4); }
+.emblem-calc .emblem-calc-service-price,
+.emblem-calc .emblem-calc-step-count b { text-shadow: 0 0 10px rgba(212, 188, 94, .35); }
+.emblem-calc .emblem-calc-service-name,
+.emblem-calc .emblem-calc-service-price,
+.emblem-calc .emblem-counter-label,
+.emblem-calc .emblem-calc-step-count,
+.emblem-calc .emblem-calc-review,
+.emblem-calc .emblem-extra-name,
+.emblem-calc .emblem-extra-price,
+.emblem-calc .emblem-calc-nav-btn,
+.emblem-calc .emblem-calc-disclosure summary { letter-spacing: .02em; }
+.emblem-calc-steps { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; margin: 0 -.4rem 0 0; padding-right: .4rem; }
+.emblem-calc-step[hidden] { display: none; }
+.emblem-calc-progress { display: flex; align-items: center; gap: .7rem; margin-bottom: .9rem; }
+.emblem-calc-step-count { color: #b9b2a4; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.emblem-calc-step-count b { color: #D4BC5E; font-family: Georgia, serif; font-size: 1rem; }
+.emblem-calc-progress-track { flex: 1 1 auto; height: 4px; border-radius: 999px; background: rgba(212, 188, 94, .2); overflow: hidden; }
+.emblem-calc-progress-fill { display: block; height: 100%; width: 33.33%; border-radius: 999px; background: linear-gradient(90deg, #D4BC5E, #E9D78A); transition: width .25s ease; }
+.emblem-calc-nav { display: flex; gap: .6rem; justify-content: flex-end; margin: .9rem 0 .7rem; }
+.emblem-calc-nav-btn {
+    border: 1px solid rgba(212, 188, 94, .55);
+    background: rgba(212, 188, 94, .08);
+    color: #D4BC5E;
+    border-radius: 999px;
+    padding: .5rem 1.2rem;
+    font-size: .9rem;
+    cursor: pointer;
+    letter-spacing: .04em;
+    transition: background .15s, color .15s;
+}
+.emblem-calc-nav-btn:hover { background: #D4BC5E; color: #1A1A1A; }
+.emblem-calc-nav-next { background: #D4BC5E; border-color: #D4BC5E; color: #1A1A1A; }
+.emblem-calc-nav-next:hover { background: #E9D78A; color: #1A1A1A; }
+.emblem-calc-footer { border-top: 1px solid rgba(212, 188, 94, .22); padding-top: .5rem; }
+.emblem-calc-review { color: #b9b2a4; font-size: .9rem; margin: 0 0 .9rem; }
+.emblem-calc-disclosure { margin-bottom: .9rem; }
+.emblem-calc-disclosure summary {
+    cursor: pointer;
+    color: #D4BC5E;
+    font-size: .85rem;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    padding: .1rem 0;
+}
 
 .emblem-calc-freq { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .9rem; }
 .emblem-calc-freq label { cursor: pointer; }
@@ -381,6 +429,7 @@ body.hero-anim .hero-section.is-entered .hero-background {
 
 .emblem-calc-counters { display: flex; gap: 1.2rem; flex-wrap: wrap; margin-bottom: 1rem; }
 .emblem-counter { display: flex; flex-direction: column; gap: .35rem; }
+.emblem-counter[hidden] { display: none; }
 .emblem-counter-label { color: #b9b2a4; font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; }
 .emblem-stepper { display: inline-flex; align-items: center; gap: .5rem; }
 .emblem-stepper button {
@@ -430,9 +479,14 @@ body.hero-anim .hero-section.is-entered .hero-background {
 .emblem-quote-msg { min-height: 1.2rem; color: #D4BC5E; font-size: .85rem; margin: 0 0 .7rem; }
 .emblem-quote-msg a { color: #E9D78A; }
 @media (max-width: 768px) {
-    .emblem-town-card { right: .5rem; left: .5rem; width: auto; bottom: 9rem; }
+    .emblem-town-card {
+        right: .5rem; left: .5rem; width: auto; bottom: 9rem;
+        max-height: calc(100vh - 10rem); overflow-y: auto;
+    }
     .emblem-quote-grid { grid-template-columns: minmax(0, 1fr); }
     .emblem-quote { top: auto; bottom: 0; transform: translateX(-50%); border-radius: 18px 18px 0 0; }
+    #emblem-quote { max-height: calc(100vh - 1rem); overflow-y: auto; }
+    #emblem-zoom { top: 7.5rem; transform: none; }
 }
 
 /* themed page footer, shown after the map act (the base one stays hidden) */
@@ -521,9 +575,16 @@ body.emblem-page .emblem-footer::before {
 
 .emblem-copy {
     position: absolute;
-    left: 0; right: 0; bottom: 7%;
-    text-align: center;
-    padding: 0 1rem;
+    left: clamp(1rem, 5vw, 4rem);
+    right: auto;
+    top: 50%;
+    bottom: auto;
+    transform: translateY(-50%);
+    text-align: left;
+    max-width: min(34ch, 40vw);
+    padding: 1.25rem 1.5rem;
+    background: linear-gradient(90deg, rgba(6, 5, 5, .62) 0%, rgba(6, 5, 5, .3) 70%, rgba(6, 5, 5, 0) 100%);
+    border-radius: 14px;
     z-index: 2;
     pointer-events: none;
 }
@@ -540,7 +601,7 @@ body.emblem-page .emblem-footer::before {
 .emblem-copy p {
     color: #b9b2a4;
     max-width: 560px;
-    margin: 0 auto 1.4rem;
+    margin: 0 0 1.4rem;
     font-size: clamp(.95rem, 1.6vw, 1.1rem);
 }
 .emblem-copy .btn { pointer-events: auto; }
@@ -558,7 +619,14 @@ body.emblem-page .emblem-footer::before {
 }
 .is-live .emblem-hint { position: fixed; }
 @media (max-width: 768px) {
-    .emblem-copy { bottom: 5%; }
+    .emblem-copy {
+        left: 0; right: 0; bottom: 5%; top: auto;
+        transform: none;
+        text-align: center;
+        max-width: none;
+        padding: 0 1rem;
+        background: none;
+    }
     .emblem-hint { display: none; }
     .emblem-nav { padding: .8rem 1rem; }
     .emblem-nav nav { gap: .8rem; }
@@ -572,12 +640,13 @@ body.emblem-page .emblem-footer::before {
     position: fixed;
     z-index: 4;
     transform: translate(-50%, -135%);
-    padding: .3rem .75rem;
+    padding: .45rem .95rem;
     border-radius: 999px;
-    background: rgba(18, 16, 12, .88);
-    border: 1px solid rgba(212, 188, 94, .45);
+    background: rgba(18, 16, 12, .9);
+    border: 2px solid rgba(212, 188, 94, .85);
+    box-shadow: 0 0 18px rgba(212, 188, 94, .35);
     color: #f4efe4;
-    font-size: .85rem;
+    font-size: clamp(1rem, 1.4vw, 1.15rem);
     white-space: nowrap;
     pointer-events: none;
 }
@@ -616,6 +685,84 @@ body.emblem-page .emblem-footer::before {
     white-space: nowrap;
 }
 .emblem-geo:disabled { opacity: .5; cursor: default; }
+.emblem-zoom {
+    position: fixed;
+    right: 1rem; top: 50%;
+    transform: translateY(-50%);
+    z-index: 6;
+    display: flex; flex-direction: column; gap: .5rem;
+    opacity: 0; pointer-events: none;
+    transition: opacity .3s;
+}
+.is-live .emblem-zoom.is-on { opacity: 1; pointer-events: auto; }
+.emblem-zoom button {
+    width: 44px; height: 44px;
+    font-size: 24px; line-height: 1;
+    color: #D4BC5E;
+    background: rgba(18, 16, 12, .85);
+    border: 1px solid rgba(212, 188, 94, .45);
+    border-radius: 12px;
+    cursor: pointer;
+}
+.emblem-zoom button:hover { background: rgba(212, 188, 94, .18); }
+.emblem-town-labels { position: fixed; inset: 0; z-index: 5; pointer-events: none; }
+.emblem-town-label {
+    position: absolute; left: 0; top: 0;
+    display: none;
+    padding: 3px 12px;
+    font: 600 14px Georgia, "Times New Roman", serif;
+    color: #D4BC5E;
+    background: rgba(10, 9, 8, .85);
+    border: 1px solid rgba(212, 188, 94, .55);
+    border-radius: 999px;
+    white-space: nowrap;
+    pointer-events: auto;
+    cursor: pointer;
+}
+.emblem-town-label:hover { background: rgba(212, 188, 94, .2); }
+@media (max-width: 768px) {
+    /* narrower pills keep more towns readable on a phone screen */
+    .emblem-town-label {
+        font: 600 12px/24px Georgia, "Times New Roman", serif;
+        padding: 0 9px;
+    }
+}
+.emblem-calc-summary {
+    margin: 0 0 1rem;
+    padding: .8rem 1rem;
+    border: 1px solid rgba(212, 188, 94, .25);
+    border-radius: 12px;
+    background: rgba(212, 188, 94, .05);
+}
+.emblem-calc-summary-row { display: flex; justify-content: space-between; gap: 1rem; padding: .22rem 0; font-size: .92rem; }
+.emblem-calc-summary-row span { color: #b9b2a4; }
+.emblem-calc-summary-row b { color: #f4efe4; font-weight: 600; text-align: right; }
+.emblem-calc-step:not([hidden]) { animation: emblemCalcStepIn .25s ease; }
+@keyframes emblemCalcStepIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.emblem-calc-footer { position: sticky; bottom: 0; background: rgba(15, 13, 10, .97); padding-bottom: .2rem; }
+.emblem-calc-sum { font-size: 2.2rem; font-weight: 600; color: #D4BC5E; line-height: 1.15; }
+.emblem-calc-book-note { color: #8a8478; font-size: .8rem; text-align: center; margin: .4rem 0 0; }
+#emblem-calc-book { width: 100%; font-size: 1.05rem; padding: .8rem 1rem; }
+
+/* Premium order-flow typography: larger, more readable inscriptions. */
+.emblem-quote h2 { font-size: 1.75rem; }
+.emblem-quote-sub { font-size: 1.05rem; }
+.emblem-calc-step-count { font-size: 1rem; }
+.emblem-calc-service-name { font-size: 1.05rem; }
+.emblem-calc-service-price { font-size: .95rem; }
+.emblem-counter-label { font-size: 1rem; }
+.emblem-stepper output { font-size: 1.15rem; }
+.emblem-stepper button { font-size: 1.2rem; }
+.emblem-calc-freq label, .emblem-calc-freq span { font-size: 1rem; }
+.emblem-extra-name, .emblem-extra-price { font-size: 1rem; }
+.emblem-calc-summary-row { font-size: 1rem; }
+.emblem-calc-nav-btn { font-size: 1rem; }
+.emblem-calc-auth p { font-size: 1rem; }
+.emblem-calc-auth-actions .btn { font-size: 1rem; padding: .7rem 1rem; }
+#emblem-calc-book { font-size: 1.15rem; }
+.emblem-town-name { font-size: 1.3rem; }
+.emblem-town-charge { font-size: 1.05rem; }
+.emblem-town-actions .btn { font-size: 1rem; }
 .emblem-picker-list {
     position: absolute; top: calc(100% + 6px); left: 0; right: 0;
     margin: 0; padding: .35rem; list-style: none;
@@ -640,15 +787,16 @@ body.emblem-page .emblem-footer::before {
     max-height: 200px; overflow-y: auto;
 }
 .emblem-extra {
-    display: flex; align-items: center; gap: .55rem;
+    display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .55rem;
     padding: .4rem .55rem;
     border: 1px solid rgba(212, 188, 94, .25);
     border-radius: 10px;
     background: rgba(255, 255, 255, .02);
 }
 .emblem-extra img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; flex: none; }
-.emblem-extra-name { flex: 1; font-size: .82rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.emblem-extra-price { color: #D4BC5E; font-size: .8rem; white-space: nowrap; }
+.emblem-extra-name { flex: 1 1 80px; min-width: 0; font-size: .82rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.emblem-extra-price { flex: 0 1 auto; min-width: 0; color: #D4BC5E; font-size: .8rem; white-space: nowrap; }
+.emblem-extra .emblem-stepper { flex: 0 0 auto; margin-left: auto; }
 .emblem-extra-price small { color: #8a8478; }
 .emblem-extra-check { width: 18px; height: 18px; accent-color: #D4BC5E; }
 
@@ -696,3 +844,59 @@ body.emblem-page .emblem-footer::before {
     text-shadow: 0 2px 26px rgba(0, 0, 0, .85);
 }
 .emblem-copy-1 p { color: #e6e2d9; }
+
+/* Account cabinet button + panel: user info + language switch in the 3D act. */
+.emblem-cabinet-btn {
+    position: fixed; top: 1rem; right: 1rem; z-index: 7;
+    display: inline-flex; align-items: center; gap: .5rem;
+    padding: .55rem .95rem;
+    font: 600 .95rem Georgia, "Times New Roman", serif;
+    color: #D4BC5E; background: rgba(18, 16, 12, .85);
+    border: 1px solid rgba(212, 188, 94, .5); border-radius: 999px;
+    cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .3s;
+}
+.emblem-cabinet-btn.is-on { opacity: 1; pointer-events: auto; }
+.emblem-cabinet-btn:hover { background: rgba(212, 188, 94, .18); }
+.emblem-cabinet {
+    position: fixed; top: 4.2rem; right: 1rem; z-index: 8;
+    width: min(320px, calc(100vw - 2rem));
+    padding: 1.1rem 1.2rem 1.2rem;
+    background: rgba(15, 13, 10, .97);
+    border: 1px solid rgba(212, 188, 94, .45); border-radius: 16px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, .55);
+    color: #f4efe4; font-family: Georgia, "Times New Roman", serif;
+}
+.emblem-cabinet-name { font-size: 1.25rem; color: #D4BC5E; margin: 0 2rem .3rem 0; }
+.emblem-cabinet-line { color: #b9b2a4; font-size: .95rem; margin: .15rem 0; word-break: break-word; }
+.emblem-cabinet-badge { color: #D4BC5E; font-size: .9rem; margin: .5rem 0; }
+.emblem-cabinet-actions { display: flex; flex-direction: column; gap: .5rem; margin: .8rem 0; }
+.emblem-cabinet-actions .btn { width: 100%; text-align: center; }
+.emblem-cabinet-logout { margin: 0; }
+.emblem-cabinet-lang { border-top: 1px solid rgba(212, 188, 94, .25); padding-top: .8rem; }
+.emblem-cabinet-lang-label { display: block; color: #b9b2a4; font-size: .85rem; margin-bottom: .5rem; }
+.emblem-lang-row { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; }
+.emblem-lang-row button {
+    padding: .5rem .4rem; font: 600 .9rem Georgia, serif;
+    color: #f4efe4; background: rgba(212, 188, 94, .08);
+    border: 1px solid rgba(212, 188, 94, .35); border-radius: 10px; cursor: pointer;
+}
+.emblem-lang-row button:hover { background: rgba(212, 188, 94, .22); }
+
+/* Branded boot veil: a clean first paint while the 3D scene loads, instead of
+   the classic chrome + pixelated fallback flashing before the act takes over. */
+.emblem-boot {
+    position: fixed; inset: 0; z-index: 9999;
+    display: none; flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem;
+    background: #060505;
+}
+html.gc-boot .emblem-boot { display: flex; }
+.emblem-boot-word {
+    font: 600 clamp(1.6rem, 4vw, 2.6rem) "Playfair Display", Georgia, serif;
+    letter-spacing: .35em; text-indent: .35em; color: #D4BC5E;
+}
+.emblem-boot-bar { width: 130px; height: 2px; border-radius: 2px; background: rgba(212, 188, 94, .18); overflow: hidden; }
+.emblem-boot-bar::after { content: ""; display: block; width: 40%; height: 100%; background: #D4BC5E; animation: gcBootSlide 1.1s ease-in-out infinite; }
+@keyframes gcBootSlide { 0% { transform: translateX(-110%); } 100% { transform: translateX(330%); } }
+.emblem-stage.is-live .emblem-boot { opacity: 0; pointer-events: none; transition: opacity .6s ease; }
+html.gc-boot .emblem-fallback, html.gc-boot .emblem-intro { opacity: 0 !important; }
+@media (prefers-reduced-motion: reduce) { .emblem-boot-bar::after { animation: none; } }

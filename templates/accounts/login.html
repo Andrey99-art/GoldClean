@@ -21,6 +21,7 @@
                     <!-- Форма -->
                     <form method="post" class="auth-form">
                         {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.GET.next }}">
                         
                         {% if form.errors %}
                         <div class="alert alert-danger alert-dismissible fade show" role="alert">
@@ -31,16 +32,18 @@
                         {% endif %}
                         
                         <div class="form-floating mb-3">
-                            <input type="text" class="form-control" id="{{ form.username.id_for_label }}" 
-                                   name="{{ form.username.name }}" placeholder="{% trans 'Username' %}" required>
+                            <input type="text" class="form-control" id="{{ form.username.id_for_label }}"
+                                   name="{{ form.username.name }}" autocomplete="username"
+                                   placeholder="{% trans 'Username or email' %}" required>
                             <label for="{{ form.username.id_for_label }}">
                                 <i class="bi bi-person me-2"></i>{{ form.username.label }}
                             </label>
                         </div>
                         
                         <div class="form-floating mb-3">
-                            <input type="password" class="form-control" id="{{ form.password.id_for_label }}" 
-                                   name="{{ form.password.name }}" placeholder="{% trans 'Password' %}" required>
+                            <input type="password" class="form-control" id="{{ form.password.id_for_label }}"
+                                   name="{{ form.password.name }}" autocomplete="current-password"
+                                   placeholder="{% trans 'Password' %}" required>
                             <label for="{{ form.password.id_for_label }}">
                                 <i class="bi bi-lock me-2"></i>{{ form.password.label }}
                             </label>

@@ -1,12 +1,36 @@
 # File: orders/forms.py
 
+from datetime import date, time
+
 from django import forms
-from .models import Order, City
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
-from products.models import Service, AdditionalService 
+from .models import Order, City
+from products.models import Service, AdditionalService
 
 
-class OrderCreateForm(forms.ModelForm):
+class CleaningScheduleValidationMixin:
+    """Серверный двойник ограничений UI: календарь не отдаёт прошлые даты,
+    чипы времени — окно 08:00–20:00 шагом 30 минут. Без этих проверок
+    crafted POST заказывает уборку хоть в 02:00 вчерашним днём."""
+
+    def clean_cleaning_date(self) -> date:
+        value = self.cleaned_data.get('cleaning_date')
+        if value and value < timezone.localdate():
+            raise forms.ValidationError(_("Please choose today or a later date."))
+        return value
+
+    def clean_cleaning_time(self) -> time:
+        value = self.cleaned_data.get('cleaning_time')
+        if value:
+            if not (time(8, 0) <= value <= time(20, 0)):
+                raise forms.ValidationError(_("Please pick a time between 08:00 and 20:00."))
+            if value.minute not in (0, 30):
+                raise forms.ValidationError(_("Please pick a time on the hour or half hour."))
+        return value
+
+
+class OrderCreateForm(CleaningScheduleValidationMixin, forms.ModelForm):
     city = forms.ModelChoiceField(
         queryset=City.objects.order_by('delivery_charge', 'name'),
         widget=forms.Select(attrs={'class': 'form-select form-select-lg'}),
@@ -57,8 +81,8 @@ class OrderCreateForm(forms.ModelForm):
         self.fields['intercom_code'].required = False
         self.fields['comments'].required = False
 
-# ... (OrderFullEditForm остается без изменений) ...
-class OrderFullEditForm(forms.ModelForm):
+# ... (OrderFullEditForm: тот же контроль даты/времени, что при создании) ...
+class OrderFullEditForm(CleaningScheduleValidationMixin, forms.ModelForm):
     service = forms.ModelChoiceField(
         queryset=Service.objects.filter(is_window_service=False),
         label=_("Cleaning Type"),

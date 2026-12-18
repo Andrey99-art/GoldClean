@@ -1,7 +1,7 @@
 # ПУТЬ: cleaning_service/orders/tests/test_integration.py
 # КОНТЕКСТ: Проверка сквозного флоу "Калькулятор -> Сессия -> Заказ"
 
-from datetime import date, time
+from datetime import date, time, timedelta
 from decimal import Decimal
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -91,7 +91,7 @@ class OrderFlowIntegrationTest(TestCase):
             'street': 'Test St',
             'postal_code': '00-001',
             'building_number': '1',
-            'cleaning_date': '2025-12-01',
+            'cleaning_date': (date.today() + timedelta(days=7)).isoformat(),
             'cleaning_time': '10:00',
             'payment_method': 'cash'
         }
@@ -147,7 +147,7 @@ class WebhookIdempotencyTest(TestCase):
         event = {
             'id': 'evt_1',
             'type': 'checkout.session.completed',
-            'data': {'object': {'id': 'cs_test_1'}},
+            'data': {'object': {'id': 'cs_test_1', 'amount_total': 10000}},
         }
         with patch('orders.views.stripe.Webhook.construct_event', return_value=event):
             first = self.client.post('/order/webhook/', data=b'{}', content_type='application/json')
@@ -230,7 +230,7 @@ class LeadAttributionTest(TestCase):
                 'customer_name': 'Test User', 'customer_phone': '123456789',
                 'customer_email': 'test@example.com', 'city': self.city.id,
                 'street': 'Test St', 'postal_code': '00-001', 'building_number': '1',
-                'cleaning_date': '2025-12-01', 'cleaning_time': '10:00',
+                'cleaning_date': (date.today() + timedelta(days=7)).isoformat(), 'cleaning_time': '10:00',
                 'payment_method': 'cash',
             }
             response_order = self.client.post(reverse('orders:order_create'), data=order_payload)
@@ -255,7 +255,7 @@ class LeadAttributionTest(TestCase):
                 'customer_name': 'Test User', 'customer_phone': '123456789',
                 'customer_email': 'test@example.com', 'city': self.city.id,
                 'street': 'Test St', 'postal_code': '00-001', 'building_number': '1',
-                'cleaning_date': '2025-12-01', 'cleaning_time': '10:00',
+                'cleaning_date': (date.today() + timedelta(days=7)).isoformat(), 'cleaning_time': '10:00',
                 'payment_method': 'cash',
             }
             self.client.post(reverse('orders:order_create'), data=order_payload)
@@ -294,3 +294,177 @@ class MapCityPreselectTest(TestCase):
         resp = self.client.get(reverse('orders:order_create'))
         self.assertEqual(resp.status_code, 200)
         self.assertContains(resp, f'<option value="{self.city.id}" selected')
+
+
+class CleaningScheduleValidationTest(TestCase):
+    """UI (календарь minDate, чипы 08:00–20:00) — только сервис; сервер
+    обязан отклонять crafted POST с прошлой датой и ночным временем."""
+
+    def setUp(self) -> None:
+        from datetime import timedelta
+        from django.utils import timezone
+        self.timezone = timezone
+        self.city = City.objects.create(name='Warsaw', delivery_charge=Decimal('10.00'))
+        self.yesterday = (timezone.localdate() - timedelta(days=1)).isoformat()
+        self.today = timezone.localdate().isoformat()
+
+    def _form(self, cleaning_date: str, cleaning_time: str):
+        from orders.forms import OrderCreateForm
+        return OrderCreateForm(data={
+            'customer_name': 'Anna Kowalska',
+            'customer_phone': '+48 123 456 789',
+            'customer_email': 'anna@example.com',
+            'city': self.city.id,
+            'street': 'Marszałkowska',
+            'postal_code': '00-000',
+            'building_number': '1',
+            'cleaning_date': cleaning_date,
+            'cleaning_time': cleaning_time,
+            'payment_method': 'cash',
+        })
+
+    def test_past_date_rejected(self) -> None:
+        form = self._form(self.yesterday, '09:00')
+        self.assertFalse(form.is_valid())
+        self.assertIn('cleaning_date', form.errors)
+
+    def test_valid_today_accepted(self) -> None:
+        self.assertTrue(self._form(self.today, '09:30').is_valid())
+
+    def test_night_time_rejected(self) -> None:
+        for bad in ('02:00', '20:30', '23:45'):
+            with self.subTest(time=bad):
+                form = self._form(self.today, bad)
+                self.assertFalse(form.is_valid())
+                self.assertIn('cleaning_time', form.errors)
+
+    def test_odd_minutes_rejected(self) -> None:
+        form = self._form(self.today, '09:15')
+        self.assertFalse(form.is_valid())
+        self.assertIn('cleaning_time', form.errors)
+
+    def test_window_edges_accepted(self) -> None:
+        for good in ('08:00', '20:00'):
+            with self.subTest(time=good):
+                self.assertTrue(self._form(self.today, good).is_valid())
+
+
+class OrderAccountAndPaymentHardeningTest(TestCase):
+    """Связка заказ↔аккаунт, штраф за отмену и оплата Stripe: заказ виден в
+    «Мои заказы», оплаченный не редактируется, сумма webhook сверяется."""
+
+    def setUp(self) -> None:
+        from django.contrib.auth.models import User
+        from django.core.cache import caches
+        # несколько POST order_create за минуту — иначе лимит 10/m словит сам тест
+        caches['ratelimit'].clear()
+        self.user = User.objects.create_user('Penalty User', 'penalty@example.com', 'Szlachetny-Rydwan-9!')
+        self.client.login(username='Penalty User', password='Szlachetny-Rydwan-9!')
+        self.city = City.objects.create(name='Warsaw', delivery_charge=Decimal('10.00'))
+        self.service = Service.objects.create(
+            name='Std', slug='std-hardening', base_price=Decimal('100.00'),
+            price_per_room=Decimal('20.00'), price_per_bathroom=Decimal('30.00'),
+            base_duration_minutes=60, is_active=True,
+        )
+
+    def _create_order(self):
+        from datetime import date, timedelta
+        payload_date = (date.today() + timedelta(days=7)).isoformat()
+        self.client.post(
+            reverse('calculate_price'),
+            data={'service_id': self.service.id, 'rooms': 1, 'bathrooms': 1, 'frequency': 'one_time'},
+            content_type='application/json',
+        )
+        self.client.post(reverse('orders:order_create'), data={
+            'customer_name': 'Penalty User', 'customer_phone': '123456789',
+            'customer_email': 'penalty@example.com', 'city': self.city.id,
+            'street': 'Test St', 'postal_code': '00-001', 'building_number': '1',
+            'cleaning_date': payload_date, 'cleaning_time': '10:00',
+            'payment_method': 'cash',
+        })
+        return Order.objects.filter(user=self.user).latest('id')
+
+    def test_order_links_to_account_and_shows_in_my_orders(self) -> None:
+        order = self._create_order()
+        self.assertEqual(order.user_id, self.user.id)
+        resp = self.client.get(reverse('order_list'))
+        self.assertContains(resp, str(order.id))
+
+    def test_paid_order_cannot_be_edited(self) -> None:
+        from django.urls import reverse as _rev
+        order = self._create_order()
+        order.payment_status = 'paid'
+        order.save()
+        resp = self.client.get(_rev('order_edit', args=[order.id]))
+        self.assertRedirects(resp, _rev('order_detail', args=[order.id]))
+        resp_post = self.client.post(_rev('order_edit', args=[order.id]), data={})
+        self.assertRedirects(resp_post, _rev('order_detail', args=[order.id]))
+        order.refresh_from_db()
+        self.assertEqual(order.service_id, self.service.id)
+
+    def test_cancel_penalty_applied_once_and_consumed_by_next_order(self) -> None:
+        from datetime import timedelta
+        from django.utils import timezone
+        from core.models import SiteConfiguration
+        from accounts.models import Profile
+
+        fee = Decimal(str(SiteConfiguration.get_solo().cancellation_fee))
+        order = self._create_order()
+        # уборка через 5 часов — внутри штрафного окна
+        target = timezone.now() + timedelta(hours=5)
+        order.cleaning_date = target.date()
+        order.cleaning_time = target.time().replace(second=0, microsecond=0)
+        order.save()
+
+        self.client.post(reverse('cancel_order', args=[order.id]))
+        profile = Profile.objects.get(user=self.user)
+        self.assertEqual(profile.penalty_balance, fee)
+        order.refresh_from_db()
+        self.assertEqual(order.status, 'canceled')
+
+        # повторная отмена ничего не добавляет
+        self.client.post(reverse('cancel_order', args=[order.id]))
+        profile.refresh_from_db()
+        self.assertEqual(profile.penalty_balance, fee)
+
+        # следующий заказ поглощает штраф и обнуляет баланс
+        second = self._create_order()
+        expected = Decimal('100.00') + Decimal('10.00') + fee
+        self.assertEqual(second.total_price, expected)
+        profile.refresh_from_db()
+        self.assertEqual(profile.penalty_balance, Decimal('0.00'))
+
+    @override_settings(STRIPE_WEBHOOK_SECRET='whsec_test')
+    def test_webhook_amount_mismatch_does_not_mark_paid(self) -> None:
+        import json as _json
+        import time as _time
+        import hmac, hashlib
+
+        order = self._create_order()
+        order.stripe_session_id = 'cs_test_hardening'
+        order.save()
+
+        def signed_event(event_id: str, amount: int):
+            payload = _json.dumps({
+                'id': event_id, 'type': 'checkout.session.completed',
+                'data': {'object': {'id': 'cs_test_hardening', 'amount_total': amount}},
+            })
+            t = str(int(_time.time()))
+            sig = hmac.new(b'whsec_test', f'{t}.{payload}'.encode(), hashlib.sha256).hexdigest()
+            return payload, f't={t},v1={sig}'
+
+        # подделанная сумма — оплата не ставится
+        payload, header = signed_event('evt_bad', int(order.total_price * 100) + 100)
+        resp = self.client.post(reverse('orders:stripe_webhook'), data=payload,
+                                content_type='application/json', HTTP_STRIPE_SIGNATURE=header)
+        self.assertEqual(resp.status_code, 200)
+        order.refresh_from_db()
+        self.assertEqual(order.payment_status, 'pending')
+
+        # честная сумма — оплата ставится
+        payload, header = signed_event('evt_good', int(order.total_price * 100))
+        resp = self.client.post(reverse('orders:stripe_webhook'), data=payload,
+                                content_type='application/json', HTTP_STRIPE_SIGNATURE=header)
+        self.assertEqual(resp.status_code, 200)
+        order.refresh_from_db()
+        self.assertEqual(order.payment_status, 'paid')

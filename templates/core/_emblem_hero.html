@@ -9,11 +9,18 @@ on-page calculator).
 <section class="emblem-stage" id="emblem-stage" aria-label="{% trans 'Gold Clean emblem' %}"
          data-embedded="{% if hero_embedded %}1{% else %}0{% endif %}"
          data-model-logo="{% static 'models/goldclean-logo.glb' %}"
+         data-marker-model="{% static 'models/place-marker.glb' %}"
          data-order-url="{% url 'orders:order_create' %}"
          data-submit-url="{% url 'submit_lead_form' %}"
          data-calc-url="{% url 'calculate_price' %}"
          data-cities="{{ cities_json }}">
     <canvas id="emblem-canvas" aria-hidden="true"></canvas>
+    {% comment %}Branded boot veil: covers the pre-3D flash (classic chrome + pixelated
+       fallback) from first paint; emblem.js fades it out once the scene is live.{% endcomment %}
+    <div class="emblem-boot" id="emblem-boot" aria-hidden="true">
+        <span class="emblem-boot-word">GOLD&nbsp;CLEAN</span>
+        <span class="emblem-boot-bar"></span>
+    </div>
     {# cleaning wipe: a foam band with a gold blade squeegees the 3D scene away #}
     <div class="emblem-wipe" id="emblem-wipe" aria-hidden="true"></div>
     {# self-revealing intro so a first-time visitor understands the flow #}
@@ -24,6 +31,7 @@ on-page calculator).
     </div>
     <div class="emblem-city-tip" id="emblem-city-tip" aria-hidden="true"></div>
     <div class="emblem-map-label" id="emblem-map-label" aria-hidden="true"></div>
+    <div class="emblem-town-labels" id="emblem-town-labels" aria-hidden="true"></div>
     <div class="emblem-picker" id="emblem-picker"
          data-msg-unsupported="{% trans 'Location is not supported here — pick your town manually.' %}"
          data-msg-denied="{% trans 'Location unavailable — pick your town manually.' %}"
@@ -34,6 +42,56 @@ on-page calculator).
         <button type="button" class="emblem-geo" id="emblem-geo">{% trans "Use my location" %}</button>
         <ul class="emblem-picker-list" id="emblem-picker-list" hidden></ul>
         <p class="emblem-picker-msg" id="emblem-picker-msg" role="status"></p>
+    </div>
+    <div class="emblem-zoom" id="emblem-zoom">
+        <button type="button" id="emblem-zoom-in" aria-label="{% trans 'Zoom in' %}">+</button>
+        <button type="button" id="emblem-zoom-out" aria-label="{% trans 'Zoom out' %}">&minus;</button>
+    </div>
+
+    {# Account cabinet: user info + language switch, available throughout the act. #}
+    <button type="button" class="emblem-cabinet-btn" id="emblem-cabinet-btn"
+            aria-expanded="false" aria-controls="emblem-cabinet">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/>
+        </svg>
+        <span>{% trans "Account" %}</span>
+    </button>
+    <div class="emblem-cabinet" id="emblem-cabinet" hidden>
+        <button type="button" class="emblem-town-close" id="emblem-cabinet-close"
+                aria-label="{% trans 'Close' %}">&times;</button>
+        {% if user.is_authenticated %}
+            <p class="emblem-cabinet-name">{{ user.first_name|default:user.username }}</p>
+            {% if user.email %}<p class="emblem-cabinet-line">{{ user.email }}</p>{% endif %}
+            {% if user.profile.phone %}<p class="emblem-cabinet-line">{{ user.profile.phone }}</p>{% endif %}
+            {% if user.profile.is_new_client %}<p class="emblem-cabinet-badge">{% trans "25% off your first order" %}</p>{% endif %}
+            <div class="emblem-cabinet-actions">
+                <a class="btn btn-gold" href="{% url 'order_list' %}">{% trans "My orders" %}</a>
+                <form action="{% url 'logout' %}" method="post" class="emblem-cabinet-logout">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-gold">{% trans "Log out" %}</button>
+                </form>
+            </div>
+        {% else %}
+            <p class="emblem-cabinet-line">{% trans "Sign in to see your orders and recurring discounts." %}</p>
+            <div class="emblem-cabinet-actions">
+                <a class="btn btn-gold" href="{% url 'register' %}?next={{ request.path }}">{% trans "Create an account" %}</a>
+                <a class="btn btn-outline-gold" href="{% url 'login' %}?next={{ request.path }}">{% trans "Log in" %}</a>
+            </div>
+        {% endif %}
+        <div class="emblem-cabinet-lang">
+            <span class="emblem-cabinet-lang-label">{% trans "Language" %}</span>
+            <form id="emblem-lang-form" action="{% url 'set_language' %}" method="post">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="/">
+                <input type="hidden" name="language" id="emblem-lang-input" value="">
+                <div class="emblem-lang-row">
+                    <button type="button" data-lang="pl">Polski</button>
+                    <button type="button" data-lang="ru">Русский</button>
+                    <button type="button" data-lang="uk">Українська</button>
+                    <button type="button" data-lang="en">English</button>
+                </div>
+            </form>
+        </div>
     </div>
 
     <div class="emblem-town-card" id="emblem-town-card">
@@ -53,95 +111,130 @@ on-page calculator).
         <h2>{% trans "Price in 30 seconds" %}</h2>
         <p class="emblem-quote-sub">{% trans "Pick your service and see the price instantly." %}</p>
 
-        <div class="emblem-calc-services" role="radiogroup" aria-label="{% trans 'Service' %}">
-            {% for s in calc_services %}
-                <label class="emblem-calc-service">
-                    <input type="radio" name="calc_service" value="{{ s.id }}"
-                           data-sqm="{% if s.is_sqm_based %}1{% else %}0{% endif %}" {% if forloop.first %}checked{% endif %}>
-                    <span class="emblem-calc-service-name">{{ s.name }}</span>
-                    <span class="emblem-calc-service-price">{% trans "from" %} {{ s.base_price|floatformat:0 }} zł</span>
-                </label>
-            {% empty %}
-                <p class="emblem-calc-empty">{% trans "No services available yet" %}</p>
-            {% endfor %}
+        <div class="emblem-calc-progress" id="emblem-calc-progress">
+            <span class="emblem-calc-step-count">{% trans "Step" %} <b id="emblem-calc-step-n">1</b>/3</span>
+            <span class="emblem-calc-progress-track" aria-hidden="true"><span class="emblem-calc-progress-fill" id="emblem-calc-progress-fill"></span></span>
         </div>
 
-        <div class="emblem-calc-freq" role="radiogroup" aria-label="{% trans 'Frequency' %}">
-            <label><input type="radio" name="calc_freq" value="one_time" checked><span>{% trans "One-time" %}</span></label>
-            {% if calc_authenticated %}
-                <label><input type="radio" name="calc_freq" value="weekly"><span>{% trans "Weekly" %}</span></label>
-                <label><input type="radio" name="calc_freq" value="bi_weekly"><span>{% trans "Every 2 weeks" %}</span></label>
-                <label><input type="radio" name="calc_freq" value="monthly"><span>{% trans "Monthly" %}</span></label>
-            {% endif %}
-        </div>
-        {% if not calc_authenticated %}
-            <div class="emblem-calc-auth">
-                <p>{% trans "Weekly and monthly discounts are available for registered clients." %}</p>
-                <div class="emblem-calc-auth-actions">
-                    <a class="btn btn-gold" href="{% url 'register' %}?next={{ request.path }}">{% trans "Create an account" %}</a>
-                    <a class="btn btn-outline-gold" href="{% url 'login' %}?next={{ request.path }}">{% trans "Log in" %}</a>
+        <div class="emblem-calc-steps">
+            <div class="emblem-calc-step" data-step="1">
+                <div class="emblem-calc-services" role="radiogroup" aria-label="{% trans 'Service' %}">
+                    {% for s in calc_services %}
+                        <label class="emblem-calc-service">
+                            <input type="radio" name="calc_service" value="{{ s.id }}"
+                                   data-sqm="{% if s.is_sqm_based %}1{% else %}0{% endif %}" {% if forloop.first %}checked{% endif %}>
+                            <span class="emblem-calc-service-name">{{ s.name }}</span>
+                            <span class="emblem-calc-service-price">{% trans "from" %} {{ s.base_price|floatformat:0 }} zł</span>
+                        </label>
+                    {% empty %}
+                        <p class="emblem-calc-empty">{% trans "No services available yet" %}</p>
+                    {% endfor %}
                 </div>
-            </div>
-        {% endif %}
 
-        <div class="emblem-calc-counters">
-            <div class="emblem-counter" id="emblem-calc-rooms-wrap" data-min="1" data-max="10">
-                <span class="emblem-counter-label">{% trans "Rooms" %}</span>
-                <div class="emblem-stepper">
-                    <button type="button" data-step="-1" aria-label="{% trans 'Fewer rooms' %}">&minus;</button>
-                    <output id="emblem-calc-rooms">1</output>
-                    <button type="button" data-step="1" aria-label="{% trans 'More rooms' %}">+</button>
-                </div>
-            </div>
-            <div class="emblem-counter" id="emblem-calc-bath-wrap" data-min="1" data-max="10">
-                <span class="emblem-counter-label">{% trans "Bathrooms" %}</span>
-                <div class="emblem-stepper">
-                    <button type="button" data-step="-1" aria-label="{% trans 'Fewer bathrooms' %}">&minus;</button>
-                    <output id="emblem-calc-bath">1</output>
-                    <button type="button" data-step="1" aria-label="{% trans 'More bathrooms' %}">+</button>
-                </div>
-            </div>
-            <div class="emblem-counter" id="emblem-calc-sqm-wrap" data-min="10" data-max="500" data-step-size="5" hidden>
-                <span class="emblem-counter-label">{% trans "Area, m²" %}</span>
-                <div class="emblem-stepper">
-                    <button type="button" data-step="-5" aria-label="{% trans 'Less area' %}">&minus;</button>
-                    <output id="emblem-calc-sqm">40</output>
-                    <button type="button" data-step="5" aria-label="{% trans 'More area' %}">+</button>
-                </div>
-            </div>
-        </div>
-
-        {% if calc_additional %}
-            <div class="emblem-calc-extras" aria-label="{% trans 'Additional services' %}">
-                <span class="emblem-counter-label">{% trans "Additional services" %}</span>
-                {% for a in calc_additional %}
-                    <div class="emblem-extra" data-id="{{ a.id }}">
-                        {% if a.icon %}<img src="{{ a.icon }}" alt="" width="32" height="32" loading="lazy">{% endif %}
-                        <span class="emblem-extra-name">{{ a.name }}</span>
-                        <span class="emblem-extra-price">+{{ a.price|floatformat:0 }} zł{% if a.price_description %} <small>{{ a.price_description }}</small>{% endif %}</span>
-                        {% if a.is_quantity_based %}
-                            <div class="emblem-stepper">
-                                <button type="button" data-extra-step="-1" aria-label="{% trans 'Less' %}">&minus;</button>
-                                <output>0</output>
-                                <button type="button" data-extra-step="1" aria-label="{% trans 'More' %}">+</button>
-                            </div>
-                        {% else %}
-                            <input type="checkbox" class="emblem-extra-check" aria-label="{{ a.name }}">
-                        {% endif %}
+                <div class="emblem-calc-counters">
+                    <div class="emblem-counter" id="emblem-calc-rooms-wrap" data-min="1" data-max="10">
+                        <span class="emblem-counter-label">{% trans "Rooms" %}</span>
+                        <div class="emblem-stepper">
+                            <button type="button" data-step="-1" aria-label="{% trans 'Fewer rooms' %}">&minus;</button>
+                            <output id="emblem-calc-rooms">1</output>
+                            <button type="button" data-step="1" aria-label="{% trans 'More rooms' %}">+</button>
+                        </div>
                     </div>
-                {% endfor %}
+                    <div class="emblem-counter" id="emblem-calc-bath-wrap" data-min="1" data-max="10">
+                        <span class="emblem-counter-label">{% trans "Bathrooms" %}</span>
+                        <div class="emblem-stepper">
+                            <button type="button" data-step="-1" aria-label="{% trans 'Fewer bathrooms' %}">&minus;</button>
+                            <output id="emblem-calc-bath">1</output>
+                            <button type="button" data-step="1" aria-label="{% trans 'More bathrooms' %}">+</button>
+                        </div>
+                    </div>
+                    <div class="emblem-counter" id="emblem-calc-sqm-wrap" data-min="10" data-max="500" data-step-size="5" hidden>
+                        <span class="emblem-counter-label">{% trans "Area, m²" %}</span>
+                        <div class="emblem-stepper">
+                            <button type="button" data-step="-5" aria-label="{% trans 'Less area' %}">&minus;</button>
+                            <output id="emblem-calc-sqm">40</output>
+                            <button type="button" data-step="5" aria-label="{% trans 'More area' %}">+</button>
+                        </div>
+                    </div>
+                </div>
             </div>
-        {% endif %}
 
-        <div class="emblem-calc-pricebox">
-            <span class="emblem-calc-sum" id="emblem-calc-sum">&mdash;</span>
-            <span class="emblem-calc-breakdown" id="emblem-calc-breakdown"></span>
+            <div class="emblem-calc-step" data-step="2" hidden>
+                {% if calc_additional %}
+                    <details class="emblem-calc-disclosure">
+                        <summary>{% trans "Add extras" %}</summary>
+                        <div class="emblem-calc-extras" aria-label="{% trans 'Additional services' %}">
+                            <span class="emblem-counter-label">{% trans "Additional services" %}</span>
+                            {% for a in calc_additional %}
+                                <div class="emblem-extra" data-id="{{ a.id }}">
+                                    {% if a.icon %}<img src="{{ a.icon }}" alt="" width="32" height="32" loading="lazy">{% endif %}
+                                    <span class="emblem-extra-name">{{ a.name }}</span>
+                                    <span class="emblem-extra-price">+{{ a.price|floatformat:0 }} zł{% if a.price_description %} <small>{{ a.price_description }}</small>{% endif %}</span>
+                                    {% if a.is_quantity_based %}
+                                        <div class="emblem-stepper">
+                                            <button type="button" data-extra-step="-1" aria-label="{% trans 'Less' %}">&minus;</button>
+                                            <output>0</output>
+                                            <button type="button" data-extra-step="1" aria-label="{% trans 'More' %}">+</button>
+                                        </div>
+                                    {% else %}
+                                        <input type="checkbox" class="emblem-extra-check" aria-label="{{ a.name }}">
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </details>
+                {% endif %}
+
+                <div class="emblem-calc-freq" role="radiogroup" aria-label="{% trans 'Frequency' %}">
+                    <label><input type="radio" name="calc_freq" value="one_time" checked><span>{% trans "One-time" %}</span></label>
+                    {% if calc_authenticated %}
+                        <label><input type="radio" name="calc_freq" value="weekly"><span>{% trans "Weekly" %}</span></label>
+                        <label><input type="radio" name="calc_freq" value="bi_weekly"><span>{% trans "Every 2 weeks" %}</span></label>
+                        <label><input type="radio" name="calc_freq" value="monthly"><span>{% trans "Monthly" %}</span></label>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="emblem-calc-step" data-step="3" hidden>
+                <div class="emblem-calc-summary" id="emblem-calc-summary"
+                     data-l-service="{% trans 'Service' %}"
+                     data-l-rooms="{% trans 'Rooms' %}"
+                     data-l-bathrooms="{% trans 'Bathrooms' %}"
+                     data-l-area="{% trans 'Area, m²' %}"
+                     data-l-extras="{% trans 'Extras' %}"
+                     data-l-freq="{% trans 'Frequency' %}"
+                     data-l-town="{% trans 'Town' %}"
+                     data-l-none="{% trans 'None' %}"></div>
+                {% if not calc_authenticated %}
+                    <div class="emblem-calc-auth">
+                        <p>{% trans "Weekly and monthly discounts are available for registered clients." %}</p>
+                        <div class="emblem-calc-auth-actions">
+                            <a class="btn btn-gold" href="{% url 'register' %}?next={{ request.path }}">{% trans "Create an account" %}</a>
+                            <a class="btn btn-outline-gold" href="{% url 'login' %}?next={{ request.path }}">{% trans "Log in" %}</a>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
         </div>
-        <p class="emblem-quote-msg" id="emblem-calc-msg" role="status"></p>
-        <button type="button" class="btn btn-gold" id="emblem-calc-book" disabled>{% trans "Book this price" %}</button>
+
+        <div class="emblem-calc-nav">
+            <button type="button" class="emblem-calc-nav-btn" id="emblem-calc-back" hidden>{% trans "Back" %}</button>
+            <button type="button" class="emblem-calc-nav-btn emblem-calc-nav-next" id="emblem-calc-next">{% trans "Next" %}</button>
+        </div>
+
+        <div class="emblem-calc-footer">
+            <div class="emblem-calc-pricebox">
+                <span class="emblem-calc-sum" id="emblem-calc-sum">&mdash;</span>
+                <span class="emblem-calc-breakdown" id="emblem-calc-breakdown"></span>
+            </div>
+            <p class="emblem-quote-msg" id="emblem-calc-msg" role="status"></p>
+            <button type="button" class="btn btn-gold" id="emblem-calc-book" disabled>{% trans "Book this price" %}</button>
+            <p class="emblem-calc-book-note">{% trans "You finish on the classic order page — your selection carries over." %}</p>
+        </div>
     </div>
 
-    <form class="emblem-quote" id="emblem-quote" novalidate
+    <form class="emblem-quote" id="emblem-quote"
+          data-msg-required="{% trans 'Please fill in all required fields.' %}"
           data-msg-ok="{% trans 'Thank you! We will contact you shortly.' %}"
           data-msg-err="{% trans 'Something went wrong. Please try again.' %}">
         {% csrf_token %}

@@ -2,14 +2,18 @@
 
 from django.conf import settings
 
-# Никакие страницы сайта не используют камеру/микрофон/геолокацию/Payment Request
-PERMISSIONS_POLICY = 'camera=(), microphone=(), geolocation=(), payment=()'
+# Камера/микрофон/Payment Request не используются; геолокация разрешена
+# только самому сайту (кнопка «использовать моё местоположение» на 3D-карте).
+PERMISSIONS_POLICY = 'camera=(), microphone=(), geolocation=(self), payment=()'
 
 # Прагматичный CSP: inline-скрипты и стили в шаблонах пока нужны,
 # поэтому основной эффект — запрет сторонних источников.
+# 'wasm-unsafe-eval' разрешает только WebAssembly — его использует
+# meshopt-декодер 3D-сцен (Firefox заметил это в report-only режиме).
 CSP = (
     "default-src 'self'; "
-    "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://www.googletagmanager.com "
+    "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' "
+    "https://cdn.jsdelivr.net https://www.googletagmanager.com "
     "https://www.google-analytics.com; "
     "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; "
     "img-src 'self' data: https:; "

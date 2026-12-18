@@ -3,6 +3,7 @@
 import hmac
 import json
 import logging
+import re
 from decimal import Decimal
 from datetime import datetime, timedelta
 
@@ -38,7 +39,7 @@ from .models import CleaningArea
 from .outreach import build_telegram_url, send_lead_optin_email
 from .structured_data import localbusiness_jsonld
 from .telegram_bot import get_lead_by_token, handle_update
-from .utils import format_duration
+from .utils import format_duration, safe_referer
 
 logger = logging.getLogger(__name__)
 
@@ -51,13 +52,31 @@ ADDITIONAL_ROOM_DURATION_MINUTES = 30
 ADDITIONAL_BATHROOM_DURATION_MINUTES = 60
 PRIVATE_HOUSE_MULTIPLIER = Decimal('1.2')
 
-# Верхние границы ввода: защита от отрицательных значений (давали отрицательную цену)
-# и от переполнения при парсинге произвольных чисел из JSON
-MAX_SQM = 10000
+# Границы ввода: защита от отрицательных значений (давали отрицательную цену)
+# и от переполнения при парсинге произвольных чисел из JSON.
+# SQM совпадает со степпером на сайте: 10..500 м².
+MIN_SQM = 10
+MAX_SQM = 500
 MAX_ROOMS = 50
 MAX_BATHROOMS = 50
 MAX_WINDOWS = 500
 MAX_ADDITIONAL_QUANTITY = 20
+VALID_FREQUENCIES = ('one_time', 'weekly', 'bi_weekly', 'monthly')
+
+# Координаты городов для 3D-карты (модель City не хранит координаты).
+# Города, добавленные в админке без записи здесь, остаются в поиске и карточке.
+CITY_COORDS = {
+    'Warszawa': (21.01, 52.23), 'Piastów': (20.71, 52.19), 'Pruszków': (20.81, 52.17),
+    'Piaseczno': (21.02, 52.08), 'Sulejówek': (21.27, 52.25), 'Kobyłka': (21.20, 52.34),
+    'Ożarów Mazowiecki': (20.80, 52.21), 'Zielonka': (21.13, 52.30), 'Legionowo': (20.93, 52.40),
+    'Józefosław': (21.04, 52.13), 'Ząbki': (21.11, 52.31), 'Stare Babice': (20.79, 52.26),
+    'Brwinów': (20.72, 52.14), 'Grodzisk Mazowiecki': (20.63, 52.10), 'Marki': (21.11, 52.33),
+    'Raszyn': (20.90, 52.13), 'Łomianki': (20.89, 52.33), 'Łazy': (21.00, 52.02),
+    'Nowa Iwiczna': (21.03, 52.12), 'Wołomin': (21.24, 52.34), 'Konstancin-Jeziorna': (21.12, 52.08),
+    'Jabłonna': (20.91, 52.41), 'Młochów': (20.85, 52.11), 'Milanówek': (20.70, 52.12),
+    'Mysłiadło': (21.05, 52.03), 'Nowa Wola': (21.00, 52.09), 'Janki': (20.93, 52.10),
+    'Góraszka': (21.31, 52.19),
+}
 
 @require_POST
 @csrf_exempt
@@ -116,12 +135,27 @@ def submit_lead_form(request: HttpRequest) -> HttpResponse:
 
     try:
         data = json.loads(request.body)
-        
-        phone = data.get('phone', '').strip()
-        name = data.get('name', '').strip()
-        email = data.get('email', '').strip()
-        message = data.get('message', '').strip()
-        
+        if not isinstance(data, dict):
+            return JsonResponse({
+                'success': False,
+                'error': _('Invalid data format.')
+            }, status=400)
+
+        values: dict[str, str] = {}
+        for field in ('phone', 'name', 'email', 'message'):
+            raw = data.get(field, '')
+            if raw is None:
+                raw = ''
+            if not isinstance(raw, str):
+                return JsonResponse({
+                    'success': False,
+                    'error': _('Invalid data.')
+                }, status=400)
+            values[field] = raw.strip()
+        phone, name, email, message = (
+            values['phone'], values['name'], values['email'], values['message'],
+        )
+
         # Валидация: лимиты совпадают с max_length полей модели Lead
         if not phone or not name or not email:
             return JsonResponse({
@@ -130,6 +164,18 @@ def submit_lead_form(request: HttpRequest) -> HttpResponse:
             }, status=400)
 
         if len(name) > 100 or len(phone) > 20 or len(email) > 254 or len(message) > 2000:
+            return JsonResponse({
+                'success': False,
+                'error': _('Invalid data.')
+            }, status=400)
+
+        # Телефон: цифры/пробелы/скобки/дефис, минимум 6 цифр; переводы строк
+        # в имени/почте/телефоне ломают заголовок письма.
+        if (
+            not re.fullmatch(r'\+?[0-9 ()\-]{6,20}', phone)
+            or sum(ch.isdigit() for ch in phone) < 6
+            or any(ord(ch) < 32 for ch in name + email + phone)
+        ):
             return JsonResponse({
                 'success': False,
                 'error': _('Invalid data.')
@@ -308,16 +354,19 @@ def _create_or_update_order_summary(request, **kwargs):
 def _add_emblem_context(request: HttpRequest, context: dict) -> dict:
     """Города с доплатой, услуги и признак авторизации для 3D-героя
     (общего для главной и /emblem/)."""
-    context['cities_json'] = json.dumps(
-        [
-            {'name': name, 'charge': float(charge)}
-            for name, charge in City.objects.order_by('name').values_list('name', 'delivery_charge')
-        ],
-        ensure_ascii=False,
-    )
+    cities = []
+    for name, charge in City.objects.order_by('name').values_list('name', 'delivery_charge'):
+        coords = CITY_COORDS.get(name)
+        cities.append({
+            'name': name,
+            'charge': float(charge),
+            'lon': coords[0] if coords else None,
+            'lat': coords[1] if coords else None,
+        })
+    context['cities_json'] = json.dumps(cities, ensure_ascii=False)
     context['calc_services'] = [
         {'id': s.id, 'name': s.name, 'is_sqm_based': s.is_sqm_based, 'base_price': float(s.base_price)}
-        for s in Service.objects.filter(is_active=True)
+        for s in Service.objects.filter(is_active=True, is_window_service=False)
     ]
     # Доп. услуги с иконками для 3D-калькулятора (цены считает /calculate/).
     context['calc_additional'] = [
@@ -381,22 +430,62 @@ def emblem(request: HttpRequest) -> HttpResponse:
     return redirect('index')
 
 
+def _json_int(value: object) -> int | None:
+    """Целое из JSON-поля: None/пусто -> 0; bool/список/словарь -> None."""
+    if value is None or value == '':
+        return 0
+    if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+        return None
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
+
+
 @ratelimit(key=client_ip, rate='30/m', method='POST', block=False)
-def calculate_price(request):
+def calculate_price(request: HttpRequest) -> HttpResponse:
     if getattr(request, 'limited', False):
         return JsonResponse({'error': _('Too many requests. Please try again in a minute.')}, status=429)
 
     if request.method == 'POST':
         try:
             data = json.loads(request.body)
+            if not isinstance(data, dict):
+                return JsonResponse({'error': 'Некорректные данные'}, status=400)
             service_id = data.get('service_id')
-            if not service_id:
+            if isinstance(service_id, bool) or not isinstance(service_id, int) or service_id <= 0:
                 return JsonResponse({'error': 'Основная услуга не выбрана'}, status=400)
-            
-            base_service = Service.objects.get(id=service_id)
-            
+
+            # Неактивные и оконные услуги через 3D-калькулятор не считаются.
+            base_service = Service.objects.get(id=service_id, is_active=True, is_window_service=False)
+
             frequency = data.get('frequency', 'one_time')
+            if not isinstance(frequency, str) or frequency not in VALID_FREQUENCIES:
+                return JsonResponse({'error': 'Некорректные данные'}, status=400)
+            # Гость может заказать только разовую уборку — принудительно на сервере.
+            if not request.user.is_authenticated:
+                frequency = 'one_time'
+
             additional_services_data = data.get('additional_services', [])
+            if not isinstance(additional_services_data, list):
+                return JsonResponse({'error': 'Некорректные данные'}, status=400)
+            normalized_extras = []
+            for item in additional_services_data:
+                if not isinstance(item, dict):
+                    return JsonResponse({'error': 'Некорректные данные'}, status=400)
+                item_id = item.get('id')
+                quantity = item.get('quantity', 1)
+                if (
+                    isinstance(item_id, bool)
+                    or not isinstance(item_id, int)
+                    or item_id <= 0
+                    or isinstance(quantity, bool)
+                    or not isinstance(quantity, int)
+                    or not 1 <= quantity <= MAX_ADDITIONAL_QUANTITY
+                ):
+                    return JsonResponse({'error': 'Некорректные данные'}, status=400)
+                normalized_extras.append({'id': item_id, 'quantity': quantity})
+            additional_services_data = normalized_extras
             bring_vacuum = data.get('bring_vacuum', False)
             is_private_house = data.get('is_private_house', False)
             
@@ -407,9 +496,10 @@ def calculate_price(request):
             sqm, rooms_count, bathrooms_count, window_count = 0, 0, 0, 0
 
             if base_service.is_sqm_based:
-                sqm = int(data.get('sqm') or 0)
-                if not 0 <= sqm <= MAX_SQM:
+                sqm_value = _json_int(data.get('sqm'))
+                if sqm_value is None or not MIN_SQM <= sqm_value <= MAX_SQM:
                     return JsonResponse({'error': 'Некорректные данные'}, status=400)
+                sqm = sqm_value
                 sqm_price = Decimal(sqm) * base_service.price_per_sqm
                 total_price += sqm_price
                 details.update({'sqm': sqm, 'sqm_price': float(sqm_price)})
@@ -418,10 +508,17 @@ def calculate_price(request):
 
                 details.update({'sqm': sqm, 'sqm_price': float(sqm_price)})
             else:
-                rooms_count = int(data.get('rooms', 1) or 0)
-                bathrooms_count = int(data.get('bathrooms', 1) or 0)
-                if not 1 <= rooms_count <= MAX_ROOMS or not 1 <= bathrooms_count <= MAX_BATHROOMS:
+                rooms_value = _json_int(data.get('rooms', 1))
+                bathrooms_value = _json_int(data.get('bathrooms', 1))
+                if (
+                    rooms_value is None
+                    or bathrooms_value is None
+                    or not 1 <= rooms_value <= MAX_ROOMS
+                    or not 1 <= bathrooms_value <= MAX_BATHROOMS
+                ):
                     return JsonResponse({'error': 'Некорректные данные'}, status=400)
+                rooms_count = rooms_value
+                bathrooms_count = bathrooms_value
                 rooms_price = max(0, rooms_count - 1) * base_service.price_per_room
                 bathrooms_price = max(0, bathrooms_count - 1) * base_service.price_per_bathroom
                 total_price += rooms_price + bathrooms_price
@@ -433,15 +530,13 @@ def calculate_price(request):
             additional_services_details_for_session = []
             if additional_services_data:
                 service_ids = [item['id'] for item in additional_services_data]
-                add_services = AdditionalService.objects.filter(id__in=service_ids)
+                add_services = AdditionalService.objects.filter(id__in=service_ids, is_active=True)
                 services_map = {str(s.id): s for s in add_services}
 
                 for item in additional_services_data:
                     service_obj = services_map.get(str(item['id']))
                     if service_obj:
-                        quantity = int(item.get('quantity', 1))
-                        if not 1 <= quantity <= MAX_ADDITIONAL_QUANTITY:
-                            return JsonResponse({'error': 'Некорректные данные'}, status=400)
+                        quantity = item['quantity']
                         item_price = service_obj.price * quantity
                         additional_services_price += item_price
                         
@@ -563,7 +658,9 @@ def calculate_window_price(request):
             if window_count > MAX_WINDOWS:
                 return JsonResponse({'error': 'Некорректные данные'}, status=400)
 
-            service = Service.objects.get(id=service_id)
+            # Только активная оконная услуга: деактивированную нельзя
+            # заказать в обход страницы (паритет с calculate_price).
+            service = Service.objects.get(id=service_id, is_active=True, is_window_service=True)
             total_price = Decimal(window_count) * service.price_per_sqm
             
             _create_or_update_order_summary(
@@ -621,10 +718,10 @@ def start_order_from_list(request):
 
         if not main_service_id:
             messages.error(request, _("Please select a main cleaning service."))
-            return redirect(request.META.get('HTTP_REFERER', 'index'))
+            return redirect(safe_referer(request))
 
         try:
-            main_service = get_object_or_404(Service, id=main_service_id)
+            main_service = get_object_or_404(Service, id=main_service_id, is_active=True)
             
             total_price = main_service.base_price
             total_duration = main_service.base_duration_minutes

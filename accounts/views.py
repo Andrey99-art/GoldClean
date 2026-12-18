@@ -5,8 +5,10 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
+from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render, redirect, get_object_or_404
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import CreateView
 from .forms import RegistrationForm
@@ -17,6 +19,13 @@ from core.models import SiteConfiguration
 from django.utils import timezone
 from datetime import timedelta, datetime
 from .models import Profile
+
+
+def _safe_next_url(request: HttpRequest, url: str | None) -> str:
+    """Возврат после входа/регистрации — только на свой сайт (no open redirect)."""
+    if not url:
+        return ''
+    return url if url_has_allowed_host_and_scheme(url, allowed_hosts={request.get_host()}) else ''
 
 
 def _calculate_order_total_price(order_instance, additional_services_qs):
@@ -48,16 +57,33 @@ def _calculate_order_total_price(order_instance, additional_services_qs):
 class RegisterView(CreateView):
     form_class = RegistrationForm
     template_name = 'accounts/register.html'
-    success_url = reverse_lazy('index')
 
-    def form_valid(self, form):
+    def dispatch(self, request, *args, **kwargs) -> HttpResponse:
+        # Второй аккаунт из-под активной сессии не нужен: это и путаница,
+        # и молчаливое переключение уже залогиненного пользователя.
+        if request.user.is_authenticated:
+            messages.info(request, _("You are already logged in."))
+            return redirect('index')
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs) -> dict:
+        context = super().get_context_data(**kwargs)
+        # Кнопка «Create an account» из 3D-калькулятора ведёт с ?next=...
+        context['next_url'] = _safe_next_url(self.request, self.request.GET.get('next', ''))
+        return context
+
+    def get_success_url(self) -> str:
+        next_url = _safe_next_url(self.request, self.request.POST.get('next', ''))
+        return next_url or reverse('index')
+
+    def form_valid(self, form) -> HttpResponse:
         response = super().form_valid(form)
         user = self.object
         login(self.request, user)
-        
+
         message_text = _("You have registered successfully. Welcome, {username}!").format(username=user.username)
         messages.success(self.request, message_text)
-        
+
         return response
 
 
@@ -87,6 +113,12 @@ def order_edit(request, order_id):
 
     if order.status in ['completed', 'canceled']:
         messages.error(request, _("This order can no longer be edited."))
+        return redirect('order_detail', order_id=order.id)
+
+    if order.payment_status == 'paid':
+        # Оплаченный заказ нельзя перекроить под другой состав: Stripe уже
+        # принял сумму, а форма пересчитала бы total_price без доплаты.
+        messages.error(request, _("This order is already paid and can no longer be edited."))
         return redirect('order_detail', order_id=order.id)
 
     if request.method == 'POST':

@@ -6,7 +6,14 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from './vendor/three/environments/RoomEnvironment.js';
 import { GLTFLoader } from './vendor/three/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from './vendor/three/libs/meshopt_decoder.module.js';
 import { METRO_OUTLINE } from './metro-outline.js';
+
+function makeGltfLoader() {
+    const loader = new GLTFLoader();
+    loader.setMeshoptDecoder(MeshoptDecoder);
+    return loader;
+}
 
 const MAX_DPR = 2;
 const GOLD = 0xD4BC5E;
@@ -28,20 +35,6 @@ const DISTRICTS = [
     ['Bemowo', 20.91, 52.25], ['Białołęka', 21.20, 52.32], ['Wilanów', 21.09, 52.13],
     ['Bielany', 21.05, 52.31], ['Targówek', 21.09, 52.29], ['Ochota', 20.98, 52.19],
 ];
-// Coordinates for every City row in the DB (the model stores no coords).
-const CITY_COORDS = {
-    'Warszawa': [21.01, 52.23], 'Piastów': [20.71, 52.19], 'Pruszków': [20.81, 52.17],
-    'Piaseczno': [21.02, 52.08], 'Sulejówek': [21.27, 52.25], 'Kobyłka': [21.20, 52.34],
-    'Ożarów Mazowiecki': [20.80, 52.21], 'Zielonka': [21.13, 52.30], 'Legionowo': [20.93, 52.40],
-    'Józefosław': [21.04, 52.13], 'Ząbki': [21.11, 52.31], 'Stare Babice': [20.79, 52.26],
-    'Brwinów': [20.72, 52.14], 'Grodzisk Mazowiecki': [20.63, 52.10], 'Marki': [21.11, 52.33],
-    'Raszyn': [20.90, 52.13], 'Łomianki': [20.89, 52.33], 'Łazy': [21.00, 52.02],
-    'Nowa Iwiczna': [21.03, 52.12], 'Wołomin': [21.24, 52.34], 'Konstancin-Jeziorna': [21.12, 52.08],
-    'Jabłonna': [20.91, 52.41], 'Młochów': [20.85, 52.11], 'Milanówek': [20.70, 52.12],
-    'Mysłiadło': [21.05, 52.03], 'Nowa Wola': [21.00, 52.09], 'Janki': [20.93, 52.10],
-    'Góraszka': [21.31, 52.19],
-};
-
 const stage = document.getElementById('emblem-stage');
 const canvas = document.getElementById('emblem-canvas');
 const copy1 = document.getElementById('emblem-copy-1');
@@ -76,6 +69,8 @@ let selectedCity = null, selRing = null, warsawCityRef = null;
 let wipeNow = 0;
 let calcTimer = null;
 let calcPrice = null;
+let calcAutoClosed = false;
+let calcClosedStep = 1;
 const tip = document.getElementById('emblem-city-tip');
 const mapLabel = document.getElementById('emblem-map-label');
 const pickerEl = document.getElementById('emblem-picker');
@@ -83,26 +78,29 @@ const pickerInput = document.getElementById('emblem-picker-input');
 const pickerList = document.getElementById('emblem-picker-list');
 const pickerMsg = document.getElementById('emblem-picker-msg');
 const geoBtn = document.getElementById('emblem-geo');
+const zoomEl = document.getElementById('emblem-zoom');
+const townLabelsEl = document.getElementById('emblem-town-labels');
+const cabinetBtn = document.getElementById('emblem-cabinet-btn');
+const cabinetPanel = document.getElementById('emblem-cabinet');
 const wipeEl = document.getElementById('emblem-wipe');
 const heroEl = document.querySelector('.hero-section');
 // Embedded in the homepage the site chrome stays; standalone /emblem/ hides it.
 const embedded = stage.dataset.embedded === '1';
+const coarsePointer = window.matchMedia('(pointer: coarse)').matches;
 
-// The DB city list comes from the server (data-cities: name + surcharge), so the
-// map always shows every place we actually deliver to — with its real price.
+// The DB city list comes from the server (data-cities: name, surcharge and
+// coordinates when known). Towns without coordinates stay in the picker/card
+// but are not drawn on the map instead of silently disappearing.
 const CITIES = (JSON.parse(stage.dataset.cities || '[]'))
-    .map((c) => {
-        const lonLat = CITY_COORDS[c.name];
-        if (!lonLat) { console.warn('no map coords for city', c.name); return null; }
-        return {
-            name: c.name,
-            charge: Number(c.charge) || 0,
-            lon: lonLat[0],
-            lat: lonLat[1],
-            isWarsaw: c.name === 'Warszawa',
-        };
-    })
-    .filter(Boolean);
+    .map((c) => ({
+        name: c.name,
+        charge: Number(c.charge) || 0,
+        lon: typeof c.lon === 'number' ? c.lon : null,
+        lat: typeof c.lat === 'number' ? c.lat : null,
+        isWarsaw: c.name === 'Warszawa',
+    }))
+    .filter((c) => c.name);
+const MAP_CITIES = CITIES.filter((c) => c.lon !== null && c.lat !== null);
 
 // GTM dataLayer events (no-ops until consent lets GTM load).
 function track(event, params) {
@@ -116,24 +114,46 @@ function webglAvailable() {
     return !!(probe.getContext('webgl2') || probe.getContext('webgl'));
 }
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-if (stage && canvas && !reducedMotion && webglAvailable()) {
-    window.addEventListener('load', init, { once: true });
-}
 
 let renderer, scene, camera, clock, coin, map, glow, motes, mixer, spray;
 let running = true;
 let scrollT = 0;
 let spinVel = 0, dragYaw = 0, dragging = false, dragMoved = false, lastX = 0, lastY = 0;
+let dragAxis = null, dragPointerType = 'mouse', dragStartX = 0, dragStartY = 0;
+let mapYaw = 0, mapYawVel = 0, userZoom = 1.0, zoomTarget = 1.0;
+let placedCities = [];
+let markersRequested = false;
+// Slow/save-data connections get landmarks only as the map actually appears.
+const slowConnection = (() => {
+    const c = navigator.connection || {};
+    return !!(c.saveData || /(^|-)2g$/.test(c.effectiveType || ''));
+})();
+const markerScrollTrigger = slowConnection ? 0.3 : 0.05;
+let baseDpr = 1, renderDpr = 1, frameTime = 1 / 60, qualityClock = 0;
+const activePointers = new Map();
+let pinchDist = 0;
 const mouse = { x: 0, y: 0 };
 const tilt = { x: 0, y: 0 };
 const rings = [];
 const hitDots = [];
 let raycaster, pointer;
-let coinMats = [], mapMats = [], beacon = null;
+let coinMats = [], mapMats = [], beacon = null, markerTemplate = null;
 
 // City-scale projection fitted to the whole metro: centre (20.97, 52.215),
 // ~5.6 world units per degree so every served town stays in frame.
 function m2(lon, lat) { return new THREE.Vector2((lon - 20.97) * 5.6, (lat - 52.215) * 5.6); }
+
+// Warsaw-city polygon in map units, for grounding markers on the raised city slab
+// vs the surrounding powiat base.
+const WARSAW_CITY_XY = WARSAW_CITY.map(([lon, lat]) => { const p = m2(lon, lat); return [p.x, p.y]; });
+function pointInPoly(px, py, poly) {
+    let inside = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const xi = poly[i][0], yi = poly[i][1], xj = poly[j][0], yj = poly[j][1];
+        if ((yi > py) !== (yj > py) && (px < (xj - xi) * (py - yi) / (yj - yi) + xi)) inside = !inside;
+    }
+    return inside;
+}
 
 function glowTexture() {
     const c = document.createElement('canvas');
@@ -166,6 +186,31 @@ function bubbleTexture() {
     ctx.fill();
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+}
+
+// Brushed-metal detail texture: fine anisotropic streaks + grain, used as a roughness
+// variation map and a faint bump so gold reads as real metal, not flat colour.
+function goldDetailMaps() {
+    const c = document.createElement('canvas');
+    c.width = c.height = 256;
+    const ctx = c.getContext('2d');
+    const img = ctx.createImageData(256, 256);
+    for (let y = 0; y < 256; y++) {
+        for (let x = 0; x < 256; x++) {
+            const i = (y * 256 + x) * 4;
+            const streak = Math.sin((y + Math.sin(x * 0.05) * 6) * 0.9) * 18;
+            const grain = (Math.random() - 0.5) * 26;
+            const v = Math.max(0, Math.min(255, 128 + streak + grain));
+            img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
+            img.data[i + 3] = 255;
+        }
+    }
+    ctx.putImageData(img, 0, 0);
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(3, 3);
+    tex.anisotropy = 8;
     return tex;
 }
 
@@ -316,14 +361,14 @@ function buildWarsawMap() {
         new THREE.EdgesGeometry(slab.geometry, 25),
         new THREE.LineBasicMaterial({ color: GOLD, transparent: true, opacity: 0.85 }),
     ));
-    const warsawCity = CITIES.find((c) => c.isWarsaw) || CITIES[0];
+    const warsawCity = MAP_CITIES.find((c) => c.isWarsaw) || MAP_CITIES[0];
     const warsaw = warsawCity ? m2(warsawCity.lon, warsawCity.lat) : new THREE.Vector2(0.3, 0.15);
     for (let i = 0; i < 3; i++) {
         const ring = new THREE.Mesh(
             new THREE.RingGeometry(0.1, 0.12, 48),
             new THREE.MeshBasicMaterial({ color: GOLD, transparent: true, opacity: 0.7, side: THREE.DoubleSide, depthWrite: false }),
         );
-        ring.position.set(warsaw.x, warsaw.y, 0.34);
+        ring.position.set(warsaw.x, warsaw.y, 0.31);
         ring.userData.phase = i / 3;
         rings.push(ring);
         group.add(ring);
@@ -334,18 +379,19 @@ function buildWarsawMap() {
     DISTRICTS.forEach(([, lon, lat]) => {
         const p = m2(lon, lat);
         const d = new THREE.Mesh(dGeo, dMat);
-        d.position.set(p.x, p.y, 0.34);
+        d.position.set(p.x, p.y, 0.30);
         group.add(d);
     });
     const dotGeo = new THREE.SphereGeometry(0.045, 12, 8);
     const hitGeo = new THREE.SphereGeometry(0.16, 8, 6);
     const hitMat = new THREE.MeshBasicMaterial({ visible: false });
-    CITIES.forEach((city) => {
+    MAP_CITIES.forEach((city) => {
         const { lon, lat, isWarsaw } = city;
         const p = m2(lon, lat);
         const dot = new THREE.Mesh(dotGeo, new THREE.MeshStandardMaterial({ color: GOLD, metalness: 1, roughness: 0.3, transparent: true }));
         dot.position.set(p.x, p.y, 0.36);
         city.node = dot;   // for the selection ring + the dot-following label
+        city.dot = dot;    // fallback sphere, hidden once the grounded marker loads
         if (isWarsaw) dot.scale.setScalar(2.1);
         group.add(dot);
         if (isWarsaw) beacon = dot;
@@ -353,6 +399,7 @@ function buildWarsawMap() {
         const hit = new THREE.Mesh(hitGeo, hitMat);
         hit.position.set(p.x, p.y, 0.36);
         hit.userData.city = city;
+        city.hit = hit;    // moved/shrunk with the landmark once the GLB layout runs
         group.add(hit);
         hitDots.push(hit);
     });
@@ -363,9 +410,147 @@ function buildWarsawMap() {
     );
     selRing.visible = false;
     group.add(selRing);
+    // Plaques exist immediately (and survive a failed marker GLB download),
+    // anchored to the dots until the grounded landmarks replace them.
+    placedCities = MAP_CITIES.map((city) => ({ city }));
+    if (townLabelsEl) {
+        MAP_CITIES.forEach((city) => {
+            const el = document.createElement('div');
+            el.className = 'emblem-town-label';
+            el.textContent = city.name;
+            el.addEventListener('click', () => selectCity(city));
+            townLabelsEl.appendChild(el);
+            city.labelEl = el;
+        });
+    }
     warsawCityRef = warsawCity || null;
     group.position.y = -0.25;
     return group;
+}
+
+// Per-town plaque: dark rounded card, gold border and serif town name,
+// rendered to a canvas texture on a camera-facing sprite that stands on the map.
+const LABEL_FONT = '600 72px Georgia, "Times New Roman", serif';
+const LABEL_H = 0.045;
+const _measureCtx = document.createElement('canvas').getContext('2d');
+_measureCtx.font = LABEL_FONT;
+function labelAspect(name) {
+    return (_measureCtx.measureText(name).width + 96) / 160;
+}
+// Replace the floating sphere dots with grounded house markers once the GLB loads.
+function groundCityMarkers() {
+    const url = stage.dataset.markerModel;
+    if (!url || !map) return;
+    makeGltfLoader().load(url, (gltf) => {
+        markerTemplate = gltf.scene;
+        // Multi-tone premium palette: gold walls, darker roof, dark glazing, light trim.
+        const palette = {
+            marker_wall: { color: 0xdcc06a, metalness: 0.85, roughness: 0.35 },
+            marker_roof: { color: 0x6b4d1f, metalness: 0.9, roughness: 0.42 },
+            marker_glass: { color: 0x0a0908, metalness: 0.2, roughness: 0.5 },
+            marker_trim: { color: 0xf2dc99, metalness: 0.9, roughness: 0.3 },
+        };
+        const detailMap = goldDetailMaps();
+        markerTemplate.traverse((o) => {
+            // Rebuilt landmarks carry their own textured PBR materials; only the
+            // legacy flat variants (marker_*) get the gold palette treatment.
+            if (!o.isMesh || !o.material || !o.material.name.startsWith('marker_')) return;
+            const name = o.material.name;
+            const spec = palette[name] || palette.marker_wall;
+            if (name === 'marker_glass' || name === 'marker_roof') {
+                o.material = new THREE.MeshStandardMaterial({
+                    color: spec.color, metalness: spec.metalness, roughness: spec.roughness,
+                    envMapIntensity: 1.0, roughnessMap: detailMap,
+                });
+            } else {
+                // gold walls + light trim: lacquered clearcoat, brushed detail, strong reflections
+                o.material = new THREE.MeshPhysicalMaterial({
+                    color: spec.color, metalness: spec.metalness, roughness: spec.roughness,
+                    clearcoat: 0.5, clearcoatRoughness: 0.15, envMapIntensity: 1.25,
+                    roughnessMap: detailMap, bumpMap: detailMap, bumpScale: 0.004,
+                });
+            }
+        });
+        const variants = markerTemplate.children;
+        if (!variants.length) return;
+        const byName = {};
+        variants.forEach((v) => { byName[v.name] = v; });
+        // Each town gets its own culturally accurate landmark (from the deepsearch report).
+        const TOWN_MARKER = {
+            'Warszawa': 'castle', 'Piastów': 'bialy_palac', 'Pruszków': 'palace_portico',
+            'Piaseczno': 'ratusz', 'Sulejówek': 'manor_portico', 'Kobyłka': 'basilica',
+            'Ożarów Mazowiecki': 'manor_simple', 'Zielonka': 'dps_spire', 'Legionowo': 'manor_portico',
+            'Józefosław': 'church', 'Ząbki': 'church_spire', 'Stare Babice': 'church',
+            'Brwinów': 'palace_portico', 'Grodzisk Mazowiecki': 'generic', 'Marki': 'church',
+            'Raszyn': 'church', 'Łomianki': 'manor_simple', 'Łazy': 'monastery',
+            'Nowa Iwiczna': 'church_neogothic', 'Wołomin': 'church', 'Konstancin-Jeziorna': 'watertower',
+            'Jabłonna': 'palace_pavilions', 'Młochów': 'palace_mansard', 'Milanówek': 'church',
+            'Mysłiadło': 'generic', 'Nowa Wola': 'church_neogothic', 'Janki': 'generic', 'Góraszka': 'generic',
+        };
+        const MARKER_SCALE = 0.65;
+        // Collision-aware layout: slightly smaller landmarks, then nudge only
+        // overlapping towns apart — never more than 0.05 units from the real spot.
+        const placed = MAP_CITIES.map((city) => {
+            const p = m2(city.lon, city.lat);
+            const scale = (city.isWarsaw ? 1.35 : 1.0) * MARKER_SCALE;
+            const r = Math.max(0.11 * scale, LABEL_H * labelAspect(city.name) / 2);
+            return { city, scale, r, x: p.x, y: p.y, ox: p.x, oy: p.y };
+        });
+        for (let it = 0; it < 40; it++) {
+            let moved = false;
+            for (let i = 0; i < placed.length; i++) {
+                for (let j = i + 1; j < placed.length; j++) {
+                    const a = placed[i], b = placed[j];
+                    let dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+                    const need = a.r + b.r + 0.012;
+                    if (d >= need) continue;
+                    if (d < 1e-6) { dx = 0.01; dy = 0.005; d = Math.hypot(dx, dy); }
+                    const push = (need - d) / 2, ux = dx / d, uy = dy / d;
+                    [[a, -1], [b, 1]].forEach(([t, s]) => {
+                        const nx = t.x + ux * push * s, ny = t.y + uy * push * s;
+                        if (Math.hypot(nx - t.ox, ny - t.oy) <= 0.05) { t.x = nx; t.y = ny; moved = true; }
+                    });
+                }
+            }
+            if (!moved) break;
+        }
+        placedCities = placed;
+        placed.forEach(({ city, scale, x, y }) => {
+            const baseZ = pointInPoly(x, y, WARSAW_CITY_XY) ? 0.30 : 0.12;
+            const key = TOWN_MARKER[city.name] || 'generic';
+            const src = byName[key] || byName.generic || variants[0];
+            // Keep the cloned node's own transform intact (meshopt/quantized
+            // GLBs carry their dequantization scale/translation there) and
+            // apply the map placement/scale on a wrapper group instead.
+            const holder = new THREE.Group();
+            holder.add(src.clone());
+            holder.rotation.x = Math.PI / 2;   // glTF is Y-up; stand the marker on the map's +Z
+            holder.position.set(x, y, baseZ);
+            holder.scale.setScalar(scale);
+            map.add(holder);
+            city.node = holder;           // label + selection ring now anchor to the marker
+            if (city.dot) city.dot.visible = false;
+            if (city.hit) city.hit.position.set(x, y, baseZ + 0.05);
+        });
+        // Tap targets follow the markers and never overlap: radius is capped by
+        // the nearest neighbour, so a phone tap picks the intended town.
+        placed.forEach(({ city, x, y }) => {
+            if (!city.hit) return;
+            let nn = Infinity;
+            placed.forEach((o) => { if (o.city !== city) nn = Math.min(nn, Math.hypot(o.x - x, o.y - y)); });
+            const r = Math.max(0.06, Math.min(0.16, nn * 0.45));
+            city.hit.scale.setScalar(r / 0.16);
+        });
+        beacon = (MAP_CITIES.find((c) => c.isWarsaw) || {}).node || beacon;
+    }, undefined, (err) => console.warn('place marker failed to load', err));
+}
+
+// Load the multi-megabyte landmark kit only when the visitor approaches the
+// map; dots, labels and taps already work while it streams in.
+function requestGroundMarkers() {
+    if (markersRequested || !map) return;
+    markersRequested = true;
+    groundCityMarkers();
 }
 
 function cityAt(e) {
@@ -430,7 +615,7 @@ function useMyLocation() {
         geoBtn.disabled = false;
         const { latitude: la, longitude: lo } = pos.coords;
         let best = null, bestD = Infinity;
-        CITIES.forEach((c) => {
+        MAP_CITIES.forEach((c) => {
             const dx = (c.lon - lo) * Math.cos(la * Math.PI / 180) * 111;
             const dy = (c.lat - la) * 111;
             const d = dx * dx + dy * dy;
@@ -456,7 +641,8 @@ function updateMapLabel(k, hideOverlay) {
     if (_labelV.z > 1) { mapLabel.style.display = 'none'; return; }
     mapLabel.style.display = 'block';
     mapLabel.textContent = city.charge > 0 ? `${city.name} · +${city.charge.toFixed(2)} zł` : city.name;
-    mapLabel.style.left = `${(_labelV.x * 0.5 + 0.5) * window.innerWidth}px`;
+    const lx = (_labelV.x * 0.5 + 0.5) * window.innerWidth;
+    mapLabel.style.left = `${Math.max(96, Math.min(window.innerWidth - 96, lx))}px`;
     mapLabel.style.top = `${(-_labelV.y * 0.5 + 0.5) * window.innerHeight}px`;
 }
 
@@ -497,9 +683,14 @@ function syncCalcFields() {
 
 function openCalc() {
     if (!calcDrawer) return;
+    // Если калькулятор свернули прокруткой — возвращаем клиента на тот же
+    // шаг с теми же цифрами, а не заставляем проходить визард заново.
+    const restore = calcAutoClosed ? calcClosedStep : 1;
+    calcAutoClosed = false;
     calcDrawer.classList.add('is-open');
     closeTownCard();
     if (quoteForm) quoteForm.classList.remove('is-open');
+    setCalcStep(restore);
     syncCalcFields();
     requestPrice();
     track('gc_calc_open', { town: pickedCity ? pickedCity.name : '' });
@@ -507,11 +698,99 @@ function openCalc() {
 
 function closeCalc() {
     if (calcDrawer) calcDrawer.classList.remove('is-open');
+    calcAutoClosed = false;
+}
+
+// Уход из акта карты сворачивает калькулятор, но НЕ стирает ввод: когда
+// посетитель возвращается в акт, ящик открывается сам — тот же шаг и цифры.
+function closeCalcTransient() {
+    if (!calcDrawer || !calcDrawer.classList.contains('is-open')) return;
+    calcClosedStep = currentCalcStep();
+    calcAutoClosed = true;
+    calcDrawer.classList.remove('is-open');
+}
+
+function reopenCalc() {
+    if (!calcDrawer) return;
+    calcDrawer.classList.add('is-open');
+    setCalcStep(calcClosedStep);
+    syncCalcFields();
+    requestPrice();
+    calcAutoClosed = false;
+}
+
+function currentCalcStep() {
+    if (!calcDrawer) return 1;
+    const s = calcDrawer.querySelector('.emblem-calc-step:not([hidden])');
+    return s ? Number(s.dataset.step) : 1;
+}
+
+function setCalcStep(n) {
+    if (!calcDrawer) return;
+    const steps = calcDrawer.querySelectorAll('.emblem-calc-step');
+    const total = steps.length || 3;
+    n = Math.max(1, Math.min(total, n));
+    steps.forEach((s) => { s.hidden = String(s.dataset.step) !== String(n); });
+    const num = calcDrawer.querySelector('#emblem-calc-step-n');
+    if (num) num.textContent = String(n);
+    const fill = calcDrawer.querySelector('#emblem-calc-progress-fill');
+    if (fill) fill.style.width = `${(n / total) * 100}%`;
+    const back = calcDrawer.querySelector('#emblem-calc-back');
+    const next = calcDrawer.querySelector('#emblem-calc-next');
+    if (back) back.hidden = n === 1;
+    if (next) next.hidden = n === total;
+    updateCalcSummary();
+}
+
+// Step 3 = a real order review: what the client picked, in their own words.
+function updateCalcSummary() {
+    const box = document.getElementById('emblem-calc-summary');
+    if (!box || !calcDrawer) return;
+    const L = box.dataset;
+    const svc = checkedService();
+    const isSqm = svc && svc.dataset.sqm === '1';
+    const rows = [];
+    const row = (label, value) => {
+        const el = document.createElement('div');
+        el.className = 'emblem-calc-summary-row';
+        const span = document.createElement('span');
+        span.textContent = label ?? '';
+        const b = document.createElement('b');
+        b.textContent = value ?? '';
+        el.append(span, b);
+        return el;
+    };
+    const svcName = calcDrawer.querySelector('.emblem-calc-service:has(input:checked) .emblem-calc-service-name');
+    if (svcName) rows.push(row(L.lService, svcName.textContent));
+    if (isSqm) {
+        rows.push(row(L.lArea, calcSqm.textContent));
+    } else {
+        rows.push(row(L.lRooms, calcRooms.textContent));
+        rows.push(row(L.lBathrooms, calcBath.textContent));
+    }
+    const extras = collectExtras();
+    if (extras.length) {
+        const names = [];
+        calcDrawer.querySelectorAll('.emblem-extra').forEach((r) => {
+            const hit = extras.find((x) => x.id === Number(r.dataset.id));
+            if (hit) names.push(`${r.querySelector('.emblem-extra-name').textContent} ×${hit.quantity}`);
+        });
+        rows.push(row(L.lExtras, names.join(', ')));
+    } else {
+        rows.push(row(L.lExtras, L.lNone));
+    }
+    const freqEl = calcDrawer.querySelector('input[name="calc_freq"]:checked');
+    if (freqEl) rows.push(row(L.lFreq, freqEl.parentElement.querySelector('span').textContent));
+    if (pickedCity) rows.push(row(L.lTown, pickedCity.name));
+    box.replaceChildren(...rows);
 }
 
 function requestPrice() {
+    updateCalcSummary();
     if (calcTimer) clearTimeout(calcTimer);
-    calcTimer = setTimeout(fetchPrice, 250);
+    calcPrice = null;
+    if (calcBook) calcBook.disabled = true;
+    calcTimer = setTimeout(() => { calcTimer = null; fetchPrice(); }, 250);
 }
 
 async function fetchPrice() {
@@ -536,6 +815,7 @@ async function fetchPrice() {
         if (json.error) {
             calcMsg.textContent = json.error;
             calcPrice = null;
+            if (calcBook) calcBook.disabled = true;
         } else {
             calcMsg.textContent = '';
             renderPrice(json.total_price);
@@ -543,6 +823,7 @@ async function fetchPrice() {
     } catch (err) {
         calcMsg.textContent = '⚠️';
         calcPrice = null;
+        if (calcBook) calcBook.disabled = true;
     }
 }
 
@@ -568,7 +849,8 @@ function renderPrice(price) {
     track('gc_calc_price', { town: pickedCity ? pickedCity.name : '', price });
 }
 
-function bookFromCalc() {
+async function bookFromCalc() {
+    if (calcTimer) { clearTimeout(calcTimer); calcTimer = null; await fetchPrice(); }
     if (calcPrice == null) return;
     const town = pickedCity ? pickedCity.name : (quoteTown ? quoteTown.value : '');
     track('gc_calc_book', { town, total: calcBook ? calcBook.dataset.total : '' });
@@ -615,6 +897,10 @@ async function submitQuote(e) {
         email: (data.get('email') || '').toString().trim(),
         message: '3D map quick quote. Town: ' + ((data.get('town') || '').toString().trim() || '—'),
     };
+    if (!payload.name || !payload.phone || !payload.email) {
+        quoteMsg.textContent = quoteForm.dataset.msgRequired || 'Please fill in all required fields.';
+        return;
+    }
     quoteMsg.textContent = '…';
     try {
         const resp = await fetch(stage.dataset.submitUrl, {
@@ -646,21 +932,68 @@ async function submitQuote(e) {
     }
 }
 
-function onPointerDown(e) { closeTownCard(); dragging = true; dragMoved = false; lastX = e.clientX; lastY = e.clientY; canvas.setPointerCapture(e.pointerId); }
+function onPointerDown(e) {
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (activePointers.size === 2) {           // second finger: switch to pinch-zoom
+        const [a, b] = [...activePointers.values()];
+        pinchDist = Math.hypot(a.x - b.x, a.y - b.y);
+        dragging = false;
+        dragMoved = true;                       // a pinch is not a town tap
+        spinVel = 0;
+        mapYawVel = 0;
+        return;
+    }
+    dragging = true;
+    dragMoved = false;
+    dragAxis = null;
+    dragPointerType = e.pointerType || 'mouse';
+    dragStartX = lastX = e.clientX;
+    dragStartY = lastY = e.clientY;
+    // Mouse capture only: on touch the browser must stay free to scroll (pan-y).
+    if (dragPointerType === 'mouse' && canvas.setPointerCapture) {
+        try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+    }
+}
 function onPointerMove(e) {
     mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
     mouse.y = (e.clientY / window.innerHeight) * 2 - 1;
+    if (activePointers.has(e.pointerId)) activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (activePointers.size === 2) {           // pinch zoom only on the map act
+        if (scrollT < 0.5) return;
+        const [a, b] = [...activePointers.values()];
+        const d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (pinchDist > 0 && d > 0) zoomTarget = Math.max(0.6, Math.min(2.5, zoomTarget * d / pinchDist));
+        pinchDist = d;
+        return;
+    }
     if (dragging) {
         const dx = e.clientX - lastX, dy = e.clientY - lastY;
-        if (Math.abs(dx) + Math.abs(dy) > 3) dragMoved = true;
+        if (!dragAxis) {
+            // Decide gesture intent once: on touch a horizontal drag rotates,
+            // a vertical drag belongs to page scrolling and never nudges the
+            // scene. Mouse/pen keep full 2-axis drag (yaw + tilt).
+            const tx = e.clientX - dragStartX, ty = e.clientY - dragStartY;
+            if (Math.hypot(tx, ty) < 8) {
+                lastX = e.clientX; lastY = e.clientY;
+                return;
+            }
+            dragMoved = true;
+            dragAxis = Math.abs(tx) > Math.abs(ty) * 1.15 ? 'x' : 'y';
+        }
+        if (dragAxis === 'y') {
+            lastX = e.clientX; lastY = e.clientY;
+            return;
+        }
         if (scrollT < 0.5) {
-            spinVel += dx * 0.0004;
+            dragYaw = Math.max(-1.2, Math.min(1.2, dragYaw + dx * 0.004));
+            spinVel = dx * 0.25;
         } else {
-            map.rotation.y += dx * 0.004;
-            map.rotation.x = Math.min(-0.45, Math.max(-1.4, map.rotation.x + dy * 0.003));
+            // Horizontal yaw only: the map never tilts under its empty underside.
+            mapYaw += dx * 0.004;
+            mapYawVel = dx * 0.004;
         }
         lastX = e.clientX; lastY = e.clientY;
-    } else if (scrollT >= 0.5 && tip) {
+    } else if (scrollT >= 0.5 && tip && (e.pointerType === 'mouse' || e.pointerType === 'pen')) {
         const city = cityAt(e);
         canvas.style.cursor = city ? 'pointer' : 'grab';
         if (city) {
@@ -668,7 +1001,7 @@ function onPointerMove(e) {
                 ? `${city.name} · +${city.charge.toFixed(2)} zł`
                 : city.name;
             tip.style.display = 'block';
-            tip.style.left = String(e.clientX) + 'px';
+            tip.style.left = String(Math.max(96, Math.min(window.innerWidth - 96, e.clientX))) + 'px';
             tip.style.top = String(e.clientY - 34) + 'px';
         } else {
             tip.style.display = 'none';
@@ -676,20 +1009,37 @@ function onPointerMove(e) {
     }
 }
 function onPointerUp(e) {
+    if (!activePointers.has(e.pointerId)) return;
+    activePointers.delete(e.pointerId);
+    if (activePointers.size < 2) pinchDist = 0;
     dragging = false;
+    dragAxis = null;
     if (!dragMoved && scrollT >= 0.5) {
         const city = cityAt(e);
         if (city) {
             selectedCity = city;
             openTownCard(city);
+        } else {
+            closeTownCard();
         }
     }
+}
+
+function onPointerCancel(e) {
+    activePointers.delete(e.pointerId);
+    pinchDist = 0;
+    dragging = false;
+    dragAxis = null;
+    dragMoved = true;          // cancelled scroll gesture must not count as a tap
+    spinVel = 0;               // ...and must not leave inertial spin/rotation behind
+    mapYawVel = 0;
 }
 
 function onScroll() {
     const dist = stage.clientHeight - window.innerHeight;
     const raw = dist > 0 ? (window.scrollY - stage.offsetTop) / dist : 0;
     scrollT = Math.min(1, Math.max(0, raw));
+    if (scrollT >= markerScrollTrigger) requestGroundMarkers();
     // The canvas is FIXED (not sticky), so it never slides over the next
     // section. On the homepage the cleaning wipe is SLAVED TO THE HERO'S REAL
     // TOP EDGE: the foam band rides exactly where the classic site enters the
@@ -701,16 +1051,25 @@ function onScroll() {
         const wipe = Math.min(1, Math.max(0, 1 - heroTop / vh));
         wipeNow = wipe;
         canvas.style.clipPath = wipe > 0 ? `inset(0 0 ${wipe * 100}% 0)` : '';
-        canvas.style.opacity = '1';
+        // Dissolve the scene as the page rises so the exit is a gentle fade, not
+        // a hard bright cut across the map; the clip still guarantees real
+        // content below the band (no dark stage background shows through).
+        const dissolve = Math.min(1, Math.max(0, (wipe - 0.1) / 0.7));
+        canvas.style.opacity = String(1 - dissolve * dissolve * (3 - 2 * dissolve));
         canvas.style.pointerEvents = wipe >= 1 ? 'none' : 'auto';
         if (wipeEl) {
             wipeEl.style.top = `${heroTop}px`;
-            wipeEl.style.opacity = heroTop > vh ? '0' : String(Math.min(1, Math.max(0, heroTop / 120)));
+            wipeEl.style.opacity = heroTop > vh ? '0' : String(Math.min(0.65, Math.max(0, heroTop / 220)));
         }
         if (heroEl) heroEl.classList.toggle('is-entered', heroTop < vh * 0.95);
         // no town UI may follow the visitor out of the map act
         if (tip) tip.style.display = 'none';
-        if (heroTop < vh || raw < 0.35) closeTownCard();
+        if (heroTop < vh || raw < 0.35) {
+            closeTownCard(); closeCalcTransient(); closeQuote();
+        } else if (calcAutoClosed) {
+            // вернулись в акт карты — калькулятор возвращается сам
+            reopenCalc();
+        }
         // chrome returns only when the classic site nearly fills the viewport
         if (raw < 0.9) document.body.classList.add('home-3d');
         else if (wipe > 0.9) document.body.classList.remove('home-3d');
@@ -719,6 +1078,8 @@ function onScroll() {
         canvas.style.opacity = String(canvasFade);
         canvas.style.pointerEvents = canvasFade > 0.01 ? 'auto' : 'none';
         if (heroEl) heroEl.classList.toggle('is-entered', raw > 1.02);
+        if (raw > 0.98) { closeTownCard(); closeCalcTransient(); closeQuote(); }
+        else if (calcAutoClosed && !footerVisible) reopenCalc();
     }
     // the self-revealing intro is for the opening moment only
     if (raw > 0.4) document.body.classList.add('intro-done');
@@ -741,6 +1102,23 @@ function animate() {
     const t = clock.elapsedTime;
     const k = scrollT * scrollT * (3 - 2 * scrollT);
 
+    // Adaptive resolution: keep full DPR at 60 fps, step down only on devices
+    // that cannot hold it (and step back up when there is headroom).
+    frameTime += (dt - frameTime) * 0.08;
+    qualityClock += dt;
+    if (qualityClock > 2) {
+        qualityClock = 0;
+        if (frameTime > 0.028 && renderDpr > 1) {
+            renderDpr = Math.max(1, renderDpr - 0.25);
+            renderer.setPixelRatio(renderDpr);
+            renderer.setSize(window.innerWidth, window.innerHeight, false);
+        } else if (frameTime < 0.0175 && renderDpr < baseDpr) {
+            renderDpr = Math.min(baseDpr, renderDpr + 0.25);
+            renderer.setPixelRatio(renderDpr);
+            renderer.setSize(window.innerWidth, window.innerHeight, false);
+        }
+    }
+
     spinVel *= 0.98;
     dragYaw = Math.max(-1.2, Math.min(1.2, dragYaw + spinVel * dt));
     // Sway instead of a full spin: the letters must stay readable.
@@ -748,25 +1126,39 @@ function animate() {
     if (mixer) mixer.update(dt);
     if (spray) updateSpray(dt);
     coin.position.y = Math.sin(t * 0.8) * BOB + k * 3.6;
-    coin.scale.setScalar(Math.max(0.001, 1 - k * 0.9));
-    coin.visible = k < 0.97;
-    fade(coinMats, 1 - k);
+    coin.position.x = window.matchMedia('(max-width: 767px)').matches ? 0 : 1.4;
+    // Logo exits early and fast so it clears the frame before the map dominates.
+    const coinFade = Math.max(0, 1 - k * 1.5);
+    coin.scale.setScalar(Math.max(0.001, 1 - k * 1.35));
+    coin.visible = k < 0.72;
+    fade(coinMats, coinFade);
     glow.position.copy(coin.position);
-    glow.material.opacity = (1 - k) * 0.9;
+    glow.material.opacity = coinFade * 0.9;
 
-    map.visible = k > 0.03;
+    // Map enters later, eased, so it rises after the logo has cleared — a clean
+    // handoff instead of both sitting in the frame at once.
+    const mk = Math.min(1, Math.max(0, (k - 0.22) / 0.6));
+    const mke = mk * mk * (3 - 2 * mk);
+    map.visible = k > 0.2;
     // dolly into the city as the act ends — the wipe then cleans the lens
     camera.position.z = 6 - k * 1.2;
-    map.rotation.x = -1.15 + Math.sin(t * 0.25) * 0.03 + (1 - k) * -0.4;
-    map.rotation.y = Math.sin(t * 0.15) * 0.1;
+    // smooth, eased zoom toward the button/pinch target
+    userZoom += (zoomTarget - userZoom) * Math.min(1, dt * 8);
+    if (Math.abs(camera.zoom - userZoom) > 0.0005) { camera.zoom = userZoom; camera.updateProjectionMatrix(); }
+    // user drag adds a persistent yaw/pitch on top of the idle sway
+    mapYaw += mapYawVel * dt * 60;
+    mapYawVel *= Math.pow(0.06, dt);
+    const swayScale = coarsePointer ? 0.3 : 1;
+    map.rotation.x = Math.max(-1.5, Math.min(-0.4, -1.15 + Math.sin(t * 0.25) * 0.03 * swayScale + (1 - mke) * -0.4));
+    map.rotation.y = Math.sin(t * 0.15) * 0.1 * swayScale + mapYaw;
     // slight push-in at the end so the wipe reads as moving INTO the scene
-    map.scale.setScalar(0.6 + 0.5 * k + 0.18 * k * k);
-    map.position.y = -0.25 + (1 - k) * -0.7;
-    fade(mapMats, k);
+    map.scale.setScalar(0.6 + 0.5 * mke + 0.18 * mke * mke);
+    map.position.y = -0.25 + (1 - mke) * -0.7;
+    fade(mapMats, mke);
     rings.forEach((r) => {
         const p = (t * 0.4 + r.userData.phase) % 1;
         r.scale.setScalar(1 + p * 3.2);
-        r.material.opacity = (1 - p) * 0.55 * k;
+        r.material.opacity = (1 - p) * 0.55 * mke;
     });
 
     tilt.x += (mouse.y * 0.1 - tilt.x) * 0.05;
@@ -779,13 +1171,113 @@ function animate() {
     const hideOverlay = embedded
         ? window.scrollY + window.innerHeight > stage.offsetTop + stage.clientHeight - 40
         : footerVisible;
+    if (hideOverlay) { closeTownCard(); closeCalcTransient(); closeQuote(); }
     if (copy1) { copy1.style.opacity = hideOverlay ? '0' : String(Math.max(0, 1 - k * 2)); copy1.style.visibility = hideOverlay ? 'hidden' : ''; }
     if (copy2) { copy2.style.opacity = hideOverlay ? '0' : String(Math.max(0, k * 2 - 0.9)); copy2.style.visibility = hideOverlay ? 'hidden' : ''; }
     if (hint) hint.style.opacity = hideOverlay ? '0' : '1';
     if (pickerEl) pickerEl.classList.toggle('is-on', k > 0.45 && !hideOverlay);
+    if (zoomEl) zoomEl.classList.toggle('is-on', k > 0.45 && !hideOverlay);
+    // Cabinet lives in act 1 only — on the map it would cover the town picker.
+    if (cabinetBtn) {
+        const cabOn = k <= 0.45 && !hideOverlay;
+        cabinetBtn.classList.toggle('is-on', cabOn);
+        if (!cabOn) closeCabinet();
+    }
+    // per-town plaques: projected each frame. Desktop keeps every town label
+    // (nudged apart in pixels); phones show a prioritized, non-overlapping set
+    // that grows as you zoom in, so the overview stays readable instead of
+    // turning into a pile of 28 scattered pills.
+    if (townLabelsEl) {
+        const showPlaques = k > 0.45 && !hideOverlay && wipeNow === 0;
+        if (!showPlaques) {
+            placedCities.forEach(({ city }) => {
+                if (city.labelEl) city.labelEl.style.display = 'none';
+            });
+        } else {
+            const vw = window.innerWidth, vh = window.innerHeight;
+            const compact = vw < 768;
+            const items = [];
+            placedCities.forEach(({ city }) => {
+                const el = city.labelEl;
+                if (!el || !city.node) return;
+                city.node.getWorldPosition(_labelV);
+                _labelV.project(camera);
+                if (_labelV.z > 1) { el.style.display = 'none'; return; }
+                el.style.display = 'block';
+                if (!city.labelW) {
+                    city.labelW = el.offsetWidth || Math.max(54, city.name.length * 7 + 20);
+                    city.labelH = el.offsetHeight || 24;
+                }
+                const sx = (_labelV.x * 0.5 + 0.5) * vw;
+                const sy = (-_labelV.y * 0.5 + 0.5) * vh;
+                items.push({
+                    city, el, w: city.labelW, h: city.labelH,
+                    x: sx, y: sy + 16 + city.labelH / 2,
+                    ox: sx, oy: sy + 16 + city.labelH / 2,
+                });
+            });
+            if (compact) {
+                // Phones: only labels that fit without overlapping. Priority:
+                // selected town, Warszawa, then nearest to the map centre; the
+                // rest appear automatically as zooming spreads towns apart.
+                const cx = vw / 2, cy = vh * 0.5;
+                const rank = (it) => (it.city === selectedCity ? -1 : it.city.isWarsaw ? 0 : 1);
+                items.sort((a, b) => {
+                    const ra = rank(a), rb = rank(b);
+                    if (ra !== rb) return ra - rb;
+                    return Math.hypot(a.ox - cx, a.oy - cy) - Math.hypot(b.ox - cx, b.oy - cy);
+                });
+                const placed = [];
+                const maxLabels = userZoom > 1.5 ? 14 : 9;
+                items.forEach((it) => {
+                    const half = it.w / 2;
+                    const x = Math.max(half + 4, Math.min(vw - half - 4, it.x));
+                    const y = Math.max(64 + it.h / 2, Math.min(vh - 64 - it.h / 2, it.y));
+                    if (placed.length >= maxLabels || it.oy < 56 || it.oy > vh - 56) {
+                        it.el.style.display = 'none';
+                        return;
+                    }
+                    const clash = placed.some((p) => (
+                        Math.abs(p.x - x) < (p.w + it.w) / 2 + 5
+                        && Math.abs(p.y - y) < (p.h + it.h) / 2 + 4
+                    ));
+                    if (clash) { it.el.style.display = 'none'; return; }
+                    it.el.style.transform = `translate(${x}px, ${y}px) translateX(-50%) translateY(-50%)`;
+                    placed.push({ x, y, w: it.w, h: it.h });
+                });
+            } else {
+                const pad = 4, maxPush = 20;
+                for (let iter = 0; iter < 8; iter++) {
+                    let moved = false;
+                    for (let i = 0; i < items.length; i++) {
+                        for (let j = i + 1; j < items.length; j++) {
+                            const a = items[i], b = items[j];
+                            const overlapX = (a.w + b.w) / 2 + pad - Math.abs(a.x - b.x);
+                            const overlapY = (a.h + b.h) / 2 + pad - Math.abs(a.y - b.y);
+                            if (overlapX <= 0 || overlapY <= 0) continue;
+                            const dir = b.y >= a.y ? 1 : -1;
+                            const push = (overlapY / 2 + 1) * dir;
+                            [[a, -1], [b, 1]].forEach(([t, s]) => {
+                                const ny = t.y + push * s;
+                                t.y = Math.max(t.oy - maxPush, Math.min(t.oy + maxPush, ny));
+                                moved = true;
+                            });
+                        }
+                    }
+                    if (!moved) break;
+                }
+                items.forEach((it) => {
+                    const half = it.w / 2;
+                    const x = Math.max(half + 2, Math.min(vw - half - 2, it.x));
+                    const y = Math.max(it.h / 2 + 2, Math.min(vh - it.h / 2 - 2, it.y));
+                    it.el.style.transform = `translate(${x}px, ${y}px) translateX(-50%) translateY(-50%)`;
+                });
+            }
+        }
+    }
     if (selRing) {
-        selRing.visible = !!selectedCity && k > 0.45;
-        if (selectedCity) {
+        selRing.visible = !!(selectedCity && selectedCity.node) && k > 0.45;
+        if (selectedCity && selectedCity.node) {
             selRing.position.set(selectedCity.node.position.x, selectedCity.node.position.y, 0.37);
             selRing.scale.setScalar(1 + 0.25 * Math.sin(t * 4));
         }
@@ -795,10 +1287,27 @@ function animate() {
     renderer.render(scene, camera);
 }
 
+// Account cabinet: toggle the panel; language buttons POST to set_language
+// with a language-prefix-stripped next so the redirect lands on the new locale.
+function closeCabinet() {
+    if (cabinetPanel) cabinetPanel.hidden = true;
+    if (cabinetBtn) cabinetBtn.setAttribute('aria-expanded', 'false');
+}
+function toggleCabinet() {
+    if (!cabinetPanel) return;
+    const willOpen = cabinetPanel.hidden;
+    cabinetPanel.hidden = !willOpen;
+    if (cabinetBtn) cabinetBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+}
+
 function init() {
     if (!embedded) document.body.classList.add('emblem-page');
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, MAX_DPR));
+    renderer = new THREE.WebGLRenderer({
+        canvas, antialias: true, alpha: true, powerPreference: 'high-performance',
+    });
+    baseDpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+    renderDpr = baseDpr;
+    renderer.setPixelRatio(renderDpr);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.3;
     scene = new THREE.Scene();
@@ -839,16 +1348,53 @@ function init() {
         scene.add(warmth);
         onResize();
         stage.classList.add('is-live');
+        // 3D is live: fade the boot veil out (keep gc-boot so it stays displayed
+        // during the fade), then remove the element and the class together.
+        const bootVeil = document.getElementById('emblem-boot');
+        if (bootVeil) {
+            setTimeout(() => { bootVeil.remove(); document.documentElement.classList.remove('gc-boot'); }, 700);
+        } else {
+            document.documentElement.classList.remove('gc-boot');
+        }
         canvas.addEventListener('pointerdown', onPointerDown);
         canvas.addEventListener('pointerleave', () => { if (tip) tip.style.display = 'none'; });
         window.addEventListener('pointermove', onPointerMove);
         window.addEventListener('pointerup', onPointerUp);
+        window.addEventListener('pointercancel', onPointerCancel);
         window.addEventListener('scroll', onScroll, { passive: true });
         window.addEventListener('resize', onResize);
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') { closeTownCard(); closeCalc(); closeQuote(); }
+        });
         // town card + quick-quote wiring
         if (townClose) townClose.addEventListener('click', closeTownCard);
         if (pickerInput) pickerInput.addEventListener('input', onPickerInput);
         if (geoBtn) geoBtn.addEventListener('click', useMyLocation);
+        const zoomInBtn = document.getElementById('emblem-zoom-in');
+        const zoomOutBtn = document.getElementById('emblem-zoom-out');
+        if (zoomInBtn) zoomInBtn.addEventListener('click', () => { zoomTarget = Math.min(2.5, zoomTarget * 1.25); });
+        if (zoomOutBtn) zoomOutBtn.addEventListener('click', () => { zoomTarget = Math.max(0.6, zoomTarget / 1.25); });
+        if (cabinetBtn) cabinetBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleCabinet(); });
+        const cabinetClose = document.getElementById('emblem-cabinet-close');
+        if (cabinetClose) cabinetClose.addEventListener('click', closeCabinet);
+        const langForm = document.getElementById('emblem-lang-form');
+        if (langForm) {
+            langForm.querySelectorAll('[data-lang]').forEach((b) => {
+                b.addEventListener('click', () => {
+                    // Origin-locked switch: swap the language prefix on the current
+                    // host. The URL prefix selects the locale, so no server redirect
+                    // is involved and the switch can never leap to another domain.
+                    const lang = b.dataset.lang;
+                    const path = location.pathname.replace(/^\/(pl|en|ru|uk)(?=\/|$)/, '');
+                    location.assign(location.origin + '/' + lang + (path || '/') + location.search);
+                });
+            });
+        }
+        document.addEventListener('click', (e) => {
+            if (cabinetPanel && !cabinetPanel.hidden && !cabinetPanel.contains(e.target)
+                && cabinetBtn && !cabinetBtn.contains(e.target)) closeCabinet();
+        });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeCabinet(); });
         if (quoteClose) quoteClose.addEventListener('click', closeQuote);
         if (townQuoteBtn) {
             townQuoteBtn.addEventListener('click', () => openQuote(pickedCity ? pickedCity.name : ''));
@@ -859,6 +1405,10 @@ function init() {
         }
         if (calcClose) calcClose.addEventListener('click', closeCalc);
         if (calcBook) calcBook.addEventListener('click', bookFromCalc);
+        const calcBack = calcDrawer && calcDrawer.querySelector('#emblem-calc-back');
+        const calcNext = calcDrawer && calcDrawer.querySelector('#emblem-calc-next');
+        if (calcBack) calcBack.addEventListener('click', () => setCalcStep(currentCalcStep() - 1));
+        if (calcNext) calcNext.addEventListener('click', () => setCalcStep(currentCalcStep() + 1));
         if (calcDrawer) {
             calcDrawer.querySelectorAll('.emblem-extra').forEach((row) => {
                 row.querySelectorAll('button[data-extra-step]').forEach((btn) => {
@@ -907,9 +1457,23 @@ function init() {
 
     const modelUrl = stage.dataset.modelLogo;
     if (modelUrl) {
-        new GLTFLoader().load(modelUrl, start, undefined, (err) => {
+        makeGltfLoader().load(modelUrl, start, undefined, (err) => {
             // no is-live class on failure -> the static logo fallback stays
             console.warn('3D logo failed to load', err);
+            document.documentElement.classList.remove('gc-boot');
         });
     }
+}
+
+// Boot after all module state has been initialized. Module scripts execute
+// after HTML parse, so waiting for window.load only delays the first frame.
+if (stage && canvas && !reducedMotion && webglAvailable()) {
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init, { once: true });
+    } else {
+        init();
+    }
+} else {
+    // No WebGL / reduced motion: skip the veil so the static logo shows at once.
+    document.documentElement.classList.remove('gc-boot');
 }

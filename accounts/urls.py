@@ -4,12 +4,17 @@ from django.contrib.auth import views as auth_views
 from django_ratelimit.decorators import ratelimit
 
 from core.ratelimit_keys import client_ip
+from .forms import EmailOrUsernameAuthenticationForm
 from . import views
 
 urlpatterns = [
     # Лимиты на POST: перебор паролей и массовые регистрации с одного IP
     path('login/', ratelimit(key=client_ip, rate='5/m', method='POST', block=True)(
-        auth_views.LoginView.as_view(template_name='accounts/login.html')), name='login'),
+        auth_views.LoginView.as_view(
+            template_name='accounts/login.html',
+            authentication_form=EmailOrUsernameAuthenticationForm,
+            redirect_authenticated_user=True,
+        )), name='login'),
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),
 
     path('register/', ratelimit(key=client_ip, rate='3/m', method='POST', block=True)(

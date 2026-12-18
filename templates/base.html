@@ -8,6 +8,12 @@
 <html lang="{{ request.LANGUAGE_CODE }}">
 <head>
     <meta charset="UTF-8">
+    <script>
+    /* Show the branded boot veil from first paint; emblem.js removes gc-boot when
+       the 3D scene is live. Safety timeout restores the page if it never boots. */
+    document.documentElement.classList.add('gc-boot');
+    setTimeout(function () { document.documentElement.classList.remove('gc-boot'); }, 6000);
+    </script>
     <!-- Google Tag Manager: грузится из static/js/gtm-consent.js только после согласия -->
     <script src="{% static 'js/gtm-consent.js' %}" defer></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -72,7 +78,7 @@
     {% if site_config.is_new_year_theme %}<link rel="stylesheet" href="{% static 'css/new-year-theme.css' %}">{% endif %}
     {% block extra_head %}{% endblock %}
 </head>
-<body>
+<body class="{% block body_class %}{% endblock %}">
 {% if site_config.is_new_year_theme %}
 <!-- Snowflakes Animation: слои глубины far/mid/near + золотые искорки (new-year-theme.css) -->
 <div class="snowflakes" aria-hidden="true">
@@ -392,16 +398,37 @@
     </div>
 
     <main class="container-wide">
-        <!-- Сообщения (Messages) -->
+        <!-- Сообщения (Messages): премиальные золотые тосты поверх 3D-сцены -->
         {% if messages %}
-            <div class="messages-container my-3">
+            <div class="gc-toasts">
                 {% for message in messages %}
-                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-                        {{ message }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    <div class="gc-toast gc-toast-{{ message.tags|default:'info' }}" role="alert">
+                        <i class="gc-toast-icon bi {% if 'success' in message.tags %}bi-check-circle{% elif 'warning' in message.tags %}bi-exclamation-triangle{% elif 'danger' in message.tags or 'error' in message.tags %}bi-exclamation-octagon{% else %}bi-info-circle{% endif %}" aria-hidden="true"></i>
+                        <span class="gc-toast-text">{{ message }}</span>
+                        <button type="button" class="gc-toast-close" aria-label="Close"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
                     </div>
                 {% endfor %}
             </div>
+            <script>
+            // Автоскрытие через 8 с; пауза при наведении/фокусе, крестик закрывает сразу.
+            (function () {
+                document.querySelectorAll('.gc-toast').forEach(function (toast) {
+                    var timer = null;
+                    function dismiss() {
+                        clearTimeout(timer);
+                        toast.classList.add('gc-toast-hide');
+                        setTimeout(function () { toast.remove(); }, 380);
+                    }
+                    function arm() { timer = setTimeout(dismiss, 8000); }
+                    toast.addEventListener('mouseenter', function () { clearTimeout(timer); });
+                    toast.addEventListener('mouseleave', arm);
+                    toast.addEventListener('focusin', function () { clearTimeout(timer); });
+                    toast.addEventListener('focusout', arm);
+                    toast.querySelector('.gc-toast-close').addEventListener('click', dismiss);
+                    arm();
+                });
+            })();
+            </script>
         {% endif %}
 
         <!-- Основной контент -->
@@ -771,6 +798,20 @@
             var ribbon = document.getElementById("promo-ribbon");
             if (ribbon) ribbon.classList.add("hidden");
         }
+    });
+    </script>
+    {% comment %}Origin-locked language switch: swap the URL prefix on the current host so a
+       language change never follows a server redirect to another domain (www).
+       Covers the header and footer language dropdowns (button[name="language"]).{% endcomment %}
+    <script>
+    document.addEventListener('click', function (e) {
+        if (!e.target || !e.target.closest) return;
+        var btn = e.target.closest('button[name="language"]');
+        if (!btn) return;
+        e.preventDefault();
+        var lang = btn.value;
+        var path = location.pathname.replace(/^\/(pl|en|ru|uk)(?=\/|$)/, '');
+        location.assign(location.origin + '/' + lang + (path || '/') + location.search);
     });
     </script>
     {% block extra_js %}{% endblock %}

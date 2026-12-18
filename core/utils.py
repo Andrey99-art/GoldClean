@@ -2,9 +2,24 @@
 import logging
 from django.conf import settings
 from django.core.mail import send_mail
+from django.http import HttpRequest
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext_lazy as _
 
 logger = logging.getLogger(__name__)
+
+
+def safe_referer(request: HttpRequest, fallback: str = 'index') -> str:
+    """Редирект «назад» по Referer. Заголовок контролирует клиент
+    (расширения/прокси/подделка), поэтому принимаем только внутренние
+    адреса этого хоста; прочее уводит на fallback."""
+    referer = request.META.get('HTTP_REFERER') or ''
+    allowed = {request.get_host()}
+    if referer and url_has_allowed_host_and_scheme(
+        referer, allowed_hosts=allowed, require_https=request.is_secure()
+    ):
+        return referer
+    return fallback
 
 
 def admin_path(relative: str = '') -> str:

@@ -22,6 +22,7 @@
                     <!-- Форма -->
                     <form method="post" class="auth-form">
                         {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ next_url }}">
                         
                         {% if form.non_field_errors %}
                         <div class="alert alert-danger alert-dismissible fade show" role="alert">
@@ -38,15 +39,17 @@
                             <label for="{{ form.username.id_for_label }}" class="form-label">
                                 <i class="bi bi-person me-1"></i>{{ form.username.label }}
                             </label>
-                            <input type="text" 
-                                   class="form-control {% if form.username.errors %}is-invalid{% endif %}" 
-                                   id="{{ form.username.id_for_label }}" 
-                                   name="{{ form.username.name }}" 
+                            <input type="text"
+                                   class="form-control {% if form.username.errors %}is-invalid{% endif %}"
+                                   id="{{ form.username.id_for_label }}"
+                                   name="{{ form.username.name }}"
                                    value="{{ form.username.value|default:'' }}"
-                                   placeholder="{% trans 'Enter username' %}" 
+                                   maxlength="150"
+                                   autocomplete="username"
+                                   placeholder="{% trans 'Enter username' %}"
                                    required>
                             {% if form.username.help_text %}
-                                <small class="form-text text-muted">{{ form.username.help_text|safe }}</small>
+                                <small class="form-text text-muted">{{ form.username.help_text }}</small>
                             {% endif %}
                             {% for error in form.username.errors %}
                                 <div class="invalid-feedback d-block">{{ error }}</div>
@@ -58,12 +61,13 @@
                             <label for="{{ form.email.id_for_label }}" class="form-label">
                                 <i class="bi bi-envelope me-1"></i>{{ form.email.label }}
                             </label>
-                            <input type="email" 
-                                   class="form-control {% if form.email.errors %}is-invalid{% endif %}" 
-                                   id="{{ form.email.id_for_label }}" 
-                                   name="{{ form.email.name }}" 
+                            <input type="email"
+                                   class="form-control {% if form.email.errors %}is-invalid{% endif %}"
+                                   id="{{ form.email.id_for_label }}"
+                                   name="{{ form.email.name }}"
                                    value="{{ form.email.value|default:'' }}"
-                                   placeholder="{% trans 'Enter email' %}" 
+                                   autocomplete="email"
+                                   placeholder="{% trans 'Enter email' %}"
                                    required>
                             {% for error in form.email.errors %}
                                 <div class="invalid-feedback d-block">{{ error }}</div>
@@ -72,26 +76,39 @@
                         
                         <!-- Password -->
                         <div class="mb-3">
-                            <label for="{{ form.password1.id_for_label }}" class="form-label">
-                                <i class="bi bi-lock me-1"></i>{{ form.password1.label }}
-                            </label>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <label for="{{ form.password1.id_for_label }}" class="form-label mb-0">
+                                    <i class="bi bi-lock me-1"></i>{{ form.password1.label }}
+                                </label>
+                                <button type="button" id="pw-generate" class="btn btn-sm btn-gold">
+                                    <i class="bi bi-shield-lock me-1"></i>{% trans "Generate password" %}
+                                </button>
+                            </div>
                             <div class="position-relative">
-                                <input type="password" 
-                                       class="form-control {% if form.password1.errors %}is-invalid{% endif %}" 
-                                       id="{{ form.password1.id_for_label }}" 
-                                       name="{{ form.password1.name }}" 
-                                       placeholder="{% trans 'Enter password' %}" 
+                                <input type="password"
+                                       class="form-control {% if form.password1.errors %}is-invalid{% endif %}"
+                                       id="{{ form.password1.id_for_label }}"
+                                       name="{{ form.password1.name }}"
+                                       autocomplete="new-password"
+                                       placeholder="{% trans 'Enter password' %}"
                                        required>
                                 <span class="password-toggle" data-target="{{ form.password1.id_for_label }}">
                                     <i class="bi bi-eye"></i>
                                 </span>
                             </div>
                             {% if form.password1.help_text %}
-                                <small class="form-text text-muted">{{ form.password1.help_text|safe }}</small>
+                                <small class="form-text text-muted">{{ form.password1.help_text }}</small>
                             {% endif %}
                             {% for error in form.password1.errors %}
                                 <div class="invalid-feedback d-block">{{ error }}</div>
                             {% endfor %}
+                            <output id="pw-generated" class="pw-generated d-none">
+                                <div class="pw-generated-box">
+                                    <code id="pw-generated-value"></code>
+                                    <button type="button" id="pw-copy" class="btn btn-sm btn-gold">{% trans "Copy" %}</button>
+                                </div>
+                                <small class="form-text text-warning">{% trans "Password generated — copy and save it now, it is shown only once." %}</small>
+                            </output>
                         </div>
                         
                         <!-- Confirm Password -->
@@ -100,18 +117,19 @@
                                 <i class="bi bi-lock-fill me-1"></i>{{ form.password2.label }}
                             </label>
                             <div class="position-relative">
-                                <input type="password" 
-                                       class="form-control {% if form.password2.errors %}is-invalid{% endif %}" 
-                                       id="{{ form.password2.id_for_label }}" 
-                                       name="{{ form.password2.name }}" 
-                                       placeholder="{% trans 'Confirm password' %}" 
+                                <input type="password"
+                                       class="form-control {% if form.password2.errors %}is-invalid{% endif %}"
+                                       id="{{ form.password2.id_for_label }}"
+                                       name="{{ form.password2.name }}"
+                                       autocomplete="new-password"
+                                       placeholder="{% trans 'Confirm password' %}"
                                        required>
                                 <span class="password-toggle" data-target="{{ form.password2.id_for_label }}">
                                     <i class="bi bi-eye"></i>
                                 </span>
                             </div>
                             {% if form.password2.help_text %}
-                                <small class="form-text text-muted">{{ form.password2.help_text|safe }}</small>
+                                <small class="form-text text-muted">{{ form.password2.help_text }}</small>
                             {% endif %}
                             {% for error in form.password2.errors %}
                                 <div class="invalid-feedback d-block">{{ error }}</div>
@@ -158,6 +176,80 @@
                 }
             });
         });
+
+        // --- Crypto-strong password generator (client-side only) ---
+        // 22 chars from a 68-symbol alphabet ≈ 134 bits of entropy.
+        // Web Crypto (crypto.getRandomValues) with rejection sampling, so no
+        // modulo bias. The value fills both fields and is shown once + copy.
+        const genBtn = document.getElementById('pw-generate');
+        const copyBtn = document.getElementById('pw-copy');
+        const panel = document.getElementById('pw-generated');
+        const valueEl = document.getElementById('pw-generated-value');
+        const pw1 = document.getElementById('id_password1');
+        const pw2 = document.getElementById('id_password2');
+
+        function randBelow(max) {
+            const limit = Math.floor(0x100000000 / max) * max;
+            const buf = new Uint32Array(1);
+            do { crypto.getRandomValues(buf); } while (buf[0] >= limit);
+            return buf[0] % max;
+        }
+
+        function generatePassword() {
+            const groups = [
+                'ABCDEFGHJKLMNPQRSTUVWXYZ',
+                'abcdefghijkmnopqrstuvwxyz',
+                '23456789',
+                '!@#$%^&*_-=+',
+            ];
+            const all = groups.join('');
+            const chars = groups.map(g => g[randBelow(g.length)]);
+            while (chars.length < 22) chars.push(all[randBelow(all.length)]);
+            for (let i = chars.length - 1; i > 0; i--) {
+                const j = randBelow(i + 1);
+                [chars[i], chars[j]] = [chars[j], chars[i]];
+            }
+            return chars.join('');
+        }
+
+        function copyText(text) {
+            // clipboard API есть только в secure context (https/localhost),
+            // поэтому для http-превью — fallback через временную textarea.
+            if (navigator.clipboard && window.isSecureContext) {
+                return navigator.clipboard.writeText(text);
+            }
+            return new Promise((resolve) => {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                ta.remove();
+                resolve();
+            });
+        }
+
+        if (genBtn && pw1 && pw2 && window.crypto && crypto.getRandomValues) {
+            genBtn.addEventListener('click', function() {
+                const password = generatePassword();
+                pw1.value = password;
+                pw2.value = password;
+                valueEl.textContent = password;
+                panel.classList.remove('d-none');
+                copyBtn.focus();
+            });
+            copyBtn.addEventListener('click', function() {
+                copyText(valueEl.textContent).then(() => {
+                    const original = copyBtn.textContent;
+                    copyBtn.textContent = '\u2713';
+                    setTimeout(() => { copyBtn.textContent = original; }, 1200);
+                });
+            });
+        } else if (genBtn) {
+            genBtn.classList.add('d-none');
+        }
     });
 </script>
 {% endblock %}

@@ -1,48 +1,72 @@
 {% extends 'base.html' %}
-{% load i18n %}
+{% load i18n static %}
 
 {% block title %}{% trans "My Orders" %}{% endblock %}
 {% block meta_robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block body_class %}orders-3d-page{% endblock %}
+
+{% block extra_head %}
+<script type="importmap">
+{"imports": {"three": "{% static 'js/vendor/three/three.module.min.js' %}"}}
+</script>
+{% endblock %}
 
 {% block content %}
-<div class="container py-5">
-    <h1 class="mb-4">{% trans "My Orders" %}</h1>
-
-    {% if penalty_balance > 0 %}
-        <div class="alert alert-danger">
-            <strong>{% trans "Attention!" %}</strong> {% blocktrans %}You have an outstanding penalty of <strong>{{ penalty_balance|floatformat:2 }} zł</strong>. This amount will be automatically added to your next order.{% endblocktrans %}
-        </div>
-    {% endif %}
-
-    {% if orders %}
-        <div class="table-responsive">
-            <table class="table table-hover align-middle">
-                <thead>
-                    <tr>
-                        <th scope="col">{% trans "Order #" %}</th>
-                        <th scope="col">{% trans "Date" %}</th>
-                        <th scope="col">{% trans "Total Price" %}</th>
-                        <th scope="col">{% trans "Status" %}</th>
-                        <th scope="col"></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for order in orders %}
-                    <tr>
-                        <th scope="row">{{ order.id }}</th>
-                        <td>{{ order.created_at|date:"d M Y" }}</td>
-                        <td>{{ order.total_price|floatformat:2 }} zł</td>
-                        <td><span class="badge bg-primary">{{ order.get_status_display }}</span></td>
-                        <td>
-                            <a href="{% url 'order_detail' order.id %}" class="btn btn-outline-primary btn-sm">{% trans "View Details" %}</a>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    {% else %}
-        <div class="alert alert-info">{% trans "You don't have any orders yet." %}</div>
-    {% endif %} 
+{% comment %}Фоновая 3D-сцена (эмблема + золотые частицы) за стеклянной карточкой.
+   Классические шапка/подвал сохранены; контент читается и без WebGL.{% endcomment %}
+<div class="orders-ambient" id="orders-ambient" aria-hidden="true">
+    <div class="orders-ambient-fallback">
+        <img src="{% static 'images/textures/logo-emblem.png' %}" alt="" width="460" height="460">
+    </div>
+    <canvas id="orders-ambient-canvas" data-model-logo="{% static 'models/goldclean-logo.glb' %}"></canvas>
 </div>
+
+<div class="orders-3d-content container">
+    <div class="orders-glass">
+        <h1 class="orders-title">{% trans "My Orders" %}</h1>
+
+        {% if penalty_balance > 0 %}
+            <div class="orders-penalty" role="alert">
+                <strong>{% trans "Attention!" %}</strong> {% blocktrans %}You have an outstanding penalty of <strong>{{ penalty_balance|floatformat:2 }} zł</strong>. This amount will be automatically added to your next order.{% endblocktrans %}
+            </div>
+        {% endif %}
+
+        {% if orders %}
+            <div class="table-responsive">
+                <table class="table orders-table align-middle">
+                    <thead>
+                        <tr>
+                            <th scope="col">{% trans "Order #" %}</th>
+                            <th scope="col">{% trans "Date" %}</th>
+                            <th scope="col">{% trans "Total Price" %}</th>
+                            <th scope="col">{% trans "Status" %}</th>
+                            <th scope="col"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                        <tr>
+                            <th scope="row">{{ order.id }}</th>
+                            <td>{{ order.created_at|date:"d M Y" }}</td>
+                            <td>{{ order.total_price|floatformat:2 }} zł</td>
+                            <td><span class="order-status">{{ order.get_status_display }}</span></td>
+                            <td>
+                                <a href="{% url 'order_detail' order.id %}" class="btn-order-details">{% trans "View Details" %}</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="orders-empty">
+                <i class="bi bi-stars" aria-hidden="true"></i>
+                <p>{% trans "You don't have any orders yet." %}</p>
+                <a href="{% url 'index' %}" class="btn-orders-cta">{% trans "Book your first cleaning" %}</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<script type="module" src="{% static 'js/emblem-ambient.js' %}"></script>
 {% endblock %}

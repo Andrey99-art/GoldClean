@@ -38,6 +38,14 @@ if DEBUG:
 
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
+# Доверенные прокси (nginx/реверс-прокси): только от них принимаем X-Forwarded-For
+TRUSTED_PROXY_NETWORKS = [
+    net.strip() for net in os.environ.get(
+        'TRUSTED_PROXY_NETWORKS',
+        '127.0.0.1/32,::1/128,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16',
+    ).split(',') if net.strip()
+]
+
 # CSP сначала в режиме отчётов; после чистых логов выставить CSP_ENFORCE=True
 CSP_ENFORCE = os.environ.get('CSP_ENFORCE', 'False') == 'True'
 
@@ -134,7 +142,7 @@ DATABASES = {
 
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',},
-    {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',},
+    {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator', 'OPTIONS': {'min_length': 10}},
     {'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',},
     {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',},
 ]
@@ -162,6 +170,9 @@ STATICFILES_STORAGE = (
     else "whitenoise.storage.CompressedManifestStaticFilesStorage"
 )
 WHITENOISE_AUTOREFRESH = DEBUG
+# В prod имена статики хешированы манифестом — можно кешировать на год.
+# В DEBUG 0, чтобы правки CSS/JS подхватывались сразу.
+WHITENOISE_MAX_AGE = 0 if DEBUG else 31536000
 
 # Лимитер живёт в БД: LocMem у каждого gunicorn-воркера свой,
 # и лимит «5/мин» превращался бы в «15/мин» при трёх воркерах

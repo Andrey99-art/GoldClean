@@ -1,0 +1,140 @@
+/* File: static/css/order-form.css */
+/* Премиальная форма заказа: СВЕТЛЫЕ плитки, чипы времени, золотой календарь.
+   Подключается в extra_head ПОСЛЕ CDN-стиля flatpickr, поэтому при равной
+   специфичности побеждает порядком загрузки. */
+
+/* --- Плитка выбора даты: слоновая кость + золото --- */
+.schedule-tile {
+    position: relative;
+    display: flex;
+    align-items: center;
+    max-width: 420px;
+    border: 1.5px solid rgba(184, 158, 64, 0.4);
+    border-radius: 14px;
+    background: linear-gradient(160deg, #fffdf7 0%, #faf4e6 100%);
+    box-shadow: 0 6px 18px rgba(184, 158, 64, 0.1);
+    padding: 0.35rem 0.95rem;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.schedule-tile:focus-within {
+    border-color: var(--primary-gold);
+    box-shadow: 0 8px 22px rgba(184, 158, 64, 0.22), 0 0 0 3px rgba(184, 158, 64, 0.16);
+}
+.schedule-tile > i {
+    color: var(--primary-gold);
+    font-size: 1.3rem;
+    margin-right: 0.7rem;
+    pointer-events: none;
+    flex: 0 0 auto;
+}
+.schedule-tile input {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    color: #3a2f14;
+    padding: 0.65rem 0.15rem;
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    outline: none;
+    cursor: pointer;
+}
+/* Перекрываем белый фон Bootstrap .form-control:focus */
+.schedule-tile input:focus {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    outline: none;
+}
+.schedule-tile input::placeholder { color: #9a8c66; }
+
+/* --- Чипы времени в стиле Booksy (progressive enhancement поверх input) --- */
+.time-slots {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
+    gap: 0.5rem;
+    max-width: 640px;
+}
+.time-slot {
+    padding: 0.55rem 0.2rem;
+    border: 1.5px solid rgba(184, 158, 64, 0.35);
+    border-radius: 999px;
+    background: #fffdf7;
+    color: #3a2f14;
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+.time-slot:hover {
+    border-color: var(--primary-gold);
+    background: #f8efdb;
+    transform: translateY(-1px);
+}
+.time-slot:focus-visible {
+    outline: 2px solid var(--primary-gold);
+    outline-offset: 2px;
+}
+.time-slot.is-selected,
+.time-slot.is-selected:hover {
+    background: linear-gradient(135deg, #B89E40, #D4AF37);
+    border-color: var(--primary-gold);
+    color: #1c1503;
+    box-shadow: 0 6px 16px rgba(184, 158, 64, 0.35);
+}
+
+/* --- Календарь flatpickr: белый + золото --- */
+.flatpickr-calendar {
+    background: #fffdf7;
+    border: 1px solid rgba(184, 158, 64, 0.4);
+    border-radius: 16px;
+    box-shadow: 0 20px 50px rgba(60, 45, 10, 0.22);
+}
+.flatpickr-calendar.arrowTop:before { border-bottom-color: rgba(184, 158, 64, 0.4); }
+.flatpickr-calendar.arrowTop:after { border-bottom-color: #fffdf7; }
+.flatpickr-calendar .flatpickr-months,
+.flatpickr-calendar .flatpickr-month { background: transparent; color: #3a2f14; }
+.flatpickr-calendar .flatpickr-current-month { color: #3a2f14; }
+.flatpickr-calendar .flatpickr-current-month .flatpickr-monthDropdown-months { color: #3a2f14; background: transparent; }
+.flatpickr-calendar .flatpickr-current-month input.cur-year { color: #3a2f14; background: transparent; }
+.flatpickr-calendar .flatpickr-prev-month,
+.flatpickr-calendar .flatpickr-next-month { color: var(--primary-gold); fill: var(--primary-gold); }
+.flatpickr-calendar span.flatpickr-weekday { color: var(--primary-gold); background: transparent; font-weight: 600; }
+.flatpickr-calendar .flatpickr-day { color: #4a3f22; border-radius: 10px; }
+.flatpickr-calendar .flatpickr-day:hover {
+    background: rgba(212, 175, 55, 0.16);
+    border-color: transparent;
+    color: #3a2f14;
+}
+.flatpickr-calendar .flatpickr-day.today { border-color: var(--primary-gold); color: var(--primary-gold); }
+.flatpickr-calendar .flatpickr-day.selected,
+.flatpickr-calendar .flatpickr-day.selected:hover,
+.flatpickr-calendar .flatpickr-day.selected.today {
+    background: linear-gradient(135deg, #B89E40, #D4AF37);
+    border-color: transparent;
+    color: #1c1503;
+    font-weight: 700;
+}
+.flatpickr-calendar .flatpickr-day.flatpickr-disabled,
+.flatpickr-calendar .flatpickr-day.prevMonthDay,
+.flatpickr-calendar .flatpickr-day.nextMonthDay { color: #c9bfa4; }
+.flatpickr-calendar .flatpickr-day.inRange {
+    background: rgba(212, 175, 55, 0.14);
+    border-color: transparent;
+    box-shadow: -5px 0 0 rgba(212, 175, 55, 0.14), 5px 0 0 rgba(212, 175, 55, 0.14);
+}
+
+@media (max-width: 576px) {
+    .schedule-tile { max-width: 100%; }
+    .time-slots { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 0.4rem; }
+    .time-slot { font-size: 0.9rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .schedule-tile,
+    .time-slot { transition: none; }
+    .time-slot:hover { transform: none; }
+}

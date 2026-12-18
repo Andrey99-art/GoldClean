@@ -13,8 +13,8 @@
 {% endblock %}
 
 {% block content %}
-{# Progressive enhancement: stacked readable HTML by default (no-JS / reduced-motion /
-   no-WebGL). immersive.js adds .is-immersive + body.immersive-page for the POV stage. #}
+{% comment %}Progressive enhancement: stacked readable HTML by default (no-JS / reduced-motion /
+   no-WebGL). immersive.js adds .is-immersive + body.immersive-page for the POV stage.{% endcomment %}
 <div class="immersive-stage" id="immersive-stage"
      data-model="{% static 'models/goldclean-diorama.glb' %}"
      data-tex-painting="{% static 'images/textures/painting-living.jpg' %}"
