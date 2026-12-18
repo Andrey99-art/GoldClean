@@ -1,41 +1,39 @@
 # STATE
 
-Updated: 2026-12-19 (pre-prod readiness round complete; 42 uncommitted entries on main; next = owner commit → deploy)
+Updated: 2026-12-19 (readiness round DEPLOYED + verified: 22d66f9 + hotfixes 249b546/25a4046; live 3D boots, 0 errors)
 
 ## Goal
-Live multilingual Django site for Gold Clean (Warsaw cleaning service); security, SEO and performance hardening + opt-in Telegram lead bot; owner deploys (push → server pull → compose restart).
+Live multilingual Django site for Gold Clean (Warsaw cleaning); security/SEO/perf hardening + opt-in Telegram lead bot; owner deploys (push → server pull → compose restart).
 
-## Done (latest first, at most 8)
-- **Working tree, uncommitted on main — pre-prod readiness 2026-12-18/19:** auth rebuild (real-name username, unique email, Web Crypto generator, email-or-name login, safe `next`), premium gold toasts, 3D My Orders page (`emblem-ambient.js`), order form redesign (ivory tiles, 08:00–20:00 time chips, gold flatpickr), Blender payment icons, comment-leak fix, `safe_referer`, schedule validation server-side (`CleaningScheduleValidationMixin`), order↔account linkage (`order.user`), paid-edit block, Stripe webhook amount check, CSP `wasm-unsafe-eval`, 3D calc drawer persistence; 176 tests OK; reports `pre-prod-readiness-2026-12-18.md`, `architecture-2026-12-19.md`.
-- **4df24b5:** sync_leads loud failure — header-mapped columns, hash dedupe, Telegram ⚠️/⏰ heartbeat.
-- **3533e21:** STATE handoff (3D logo/map round).
-- **43b7b56 (not deployed):** 3D logo GLB + Warsaw map round.
-- **73724ee (not deployed):** full-screen 3D act on `/pl/`, order from map, mini-calculator.
-- **ef83c6f:** QWEN.md preview-route alias rule.
-- **641c1cd / 2cb2b46 / 1abf4d1 DEPLOYED:** card manipulation, card under hero, gyro tilt.
+## Done (latest first, ≤8)
+- **Deployed 2026-12-19:** 22d66f9 + 249b546 (place-marker.glb) + 25a4046 (meshopt decoder). Live /pl/ 200; headless is-live true, canvas on, fallback hidden, 0 console errors; sync ⏰ heartbeat telegram OK (518 rows).
+- **22d66f9:** readiness round — auth rebuild (real-name, unique email, Web Crypto, safe next), gold toasts, 3D My Orders, order form (ivory tiles, 08:00–20:00 chips, gold flatpickr), schedule-validation mixin, order.user linkage, paid-edit block, Stripe amount check, CSP wasm-unsafe-eval, 3D boot-veil + eased transitions + cabinet (act 1 only) + origin-locked language; 176 tests.
+- **4df24b5:** sync_leads loud failure — header-mapped columns, hash dedupe, Telegram ⚠️/ heartbeat.
+- **43b7b56 / 73724ee (deployed):** 3D logo GLB + Warsaw map; full-screen act on /pl/, order from map, mini-calculator.
+- **641c1cd / 2cb2b46 / 1abf4d1 (deployed):** card manipulation, card under hero, gyro tilt.
 
 ## Metrics
-- 2026-12-19: 176/176 tests (7 suites); executed attack matrix (crafted schedule POSTs blocked, spoofed Referer falls back, HMAC-signed webhook amount cases); desktop + phone 390×844 headless journeys green, 0 console errors.
-- Baseline to beat after deploy: PSI mobile 95 / LCP 2.3 s.
-- SSL Labs A+; SecurityHeaders B (CSP report-only; enforcement now safe — wasm fix in).
+- 176/176 tests; executed attack matrix; desktop + phone 390×844 headless green, 0 errors.
+- PSI mobile baseline 95 / LCP 2.3 s — recheck post-deploy (anonymous API quota exhausted; use pagespeed.web.dev).
+- SSL Labs A+; SecurityHeaders B (CSP report-only; enforcement safe — wasm fix in).
 
 ## Next
-1. Owner: review, commit the working tree, push → server pull → `docker compose restart web`; verify `/pl/` 200.
-2. After deploy: `CSP_ENFORCE=True` on the server (watch `/csp-report/` a day); PSI mobile vs 95/2.3 s.
-3. Server `.env` checklist (report §5): DEBUG=False, hosts, TRUSTED_PROXY_NETWORKS, ADMIN_URL_PATH; iOS Safari phone check.
+1. `CSP_ENFORCE=True` in server .env + `docker compose restart web`; watch /csp-report/ a day; confirm map loads, no CSP violation.
+2. PSI mobile vs 95/2.3 s (pagespeed.web.dev, /pl/).
+3. iOS Safari phone check; server .env checklist (DEBUG=False, hosts, TRUSTED_PROXY_NETWORKS, ADMIN_URL_PATH).
 
 ## Open
-- 2 New Year PNGs untracked; Blender `LogoAct` scene unsaved; MCP addon 2.3 vs 2.9.
-- 58 pre-fix orders unlinked to accounts (no backfill); email uniqueness form-level (12 historical dupes).
-- Cancelled PAID orders: refund is a manual Stripe-dashboard action.
-- `/3d/` tour media unlicensed/low-res; TV clip licence unclear.
-- Owner queue: og-image.jpg; .env.bak* gitignore; CAA record; Anna fixes Meta Email; 2026-12-04 incident cause unknown.
+- 2 New Year source PNGs untracked; Blender LogoAct unsaved; MCP addon 2.3 vs 2.9.
+- 58 pre-fix orders unlinked (no backfill); email uniqueness form-level (12 dupes).
+- Cancelled PAID orders: refund manual in Stripe dashboard.
+- /3d/ tour media unlicensed/low-res; TV clip licence unclear.
+- Owner queue: og-image.jpg; .env.bak* gitignore; CAA record; Anna Meta Email; 12-04 incident cause unknown.
 
 ## Decisions
-- Homepage = full-screen 3D act first, classic site behind; `/emblem/` 302 alias.
-- Server decides: session `order_summary` carries the price; UI rules (past-date, 08:00–20:00, 30-min step) re-enforced in `CleaningScheduleValidationMixin`; paid orders locked; webhook requires `amount_total == total`.
-- Order↔account: `order.user` set at creation for authenticated users; penalty on `Profile` (50 zł within 24 h, consumed once by next order).
-- Calc drawer: scroll-away transient close restores step+values on return; explicit close stays closed.
-- Order form style: light ivory tiles + gold flatpickr + Booksy time chips (black tiles rejected).
-- 3D logo = Blender GLB, loop/mist in JS; real powiat boundaries baked into `metro-outline.js`.
+- Homepage = full-screen 3D act first, classic behind; /emblem/ 302 alias.
+- Server decides: session order_summary carries price; UI rules re-enforced in mixin; paid locked; webhook amount_total == total.
+- order.user set at creation (authenticated); penalty on Profile (50 zł/24 h, consumed once).
+- Calc drawer: scroll-away transient close restores step+values; explicit close stays closed.
+- Order form: light ivory tiles + gold flatpickr + Booksy chips (black rejected).
+- 3D logo = Blender GLB, loop/mist in JS; real powiat boundaries in metro-outline.js.
 - Russian comments/commits, English chat; type annotations; WebP on create only; CSP report-only → env-enforced.
