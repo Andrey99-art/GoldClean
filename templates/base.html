@@ -745,6 +745,14 @@
                     header.classList.add('hidden');
                     successDiv.classList.add('show');
 
+                    // Трекинг: лид засчитывается только после успешного ответа сервера
+                    if (typeof window.gtag === 'function') {
+                        window.gtag('event', 'generate_lead', {
+                            'event_category': 'conversion',
+                            'event_label': 'Pop-up Lead Form'
+                        });
+                    }
+
                     // Сохраняем данные лида в sessionStorage
                     sessionStorage.setItem('leadData', JSON.stringify({
                         name: data.name,
@@ -866,15 +874,15 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
     
-    // 5. Клик "Оформить заказ" (десктоп)
+    // 5. Клик "Оформить заказ" (десктоп; на странице окон итог в #total-price-summary)
     var submitOrderBtn = document.getElementById('submit-order-btn');
     if (submitOrderBtn) {
         submitOrderBtn.addEventListener('click', function() {
-            var totalPrice = document.getElementById('total-price');
+            var totalPrice = document.getElementById('total-price') || document.getElementById('total-price-summary');
             gtag('event', 'begin_checkout', {
                 'event_category': 'conversion',
                 'event_label': 'Place Order Click',
-                'value': totalPrice ? parseFloat(totalPrice.textContent) || 0 : 0,
+                'value': totalPrice ? parseFloat(totalPrice.textContent.replace(',', '.')) || 0 : 0,
                 'currency': 'PLN'
             });
         });
@@ -888,23 +896,39 @@ document.addEventListener('DOMContentLoaded', function() {
             gtag('event', 'begin_checkout', {
                 'event_category': 'conversion',
                 'event_label': 'Place Order Click Mobile',
-                'value': stickyPrice ? parseFloat(stickyPrice.textContent) || 0 : 0,
+                'value': stickyPrice ? parseFloat(stickyPrice.textContent.replace(',', '.')) || 0 : 0,
                 'currency': 'PLN'
             });
         });
     }
-    
-    // 7. Отправка pop-up формы (заявка)
-    var leadForm = document.getElementById('lead-popup-form');
-    if (leadForm) {
-        leadForm.addEventListener('submit', function() {
-            gtag('event', 'generate_lead', {
+
+    // 6b. Кухонная форма и список услуг/цен — тоже начало оформления
+    // (generate_lead для попапа отправляется в обработчике успешной отправки выше)
+    var kitchenForm = document.getElementById('kitchen-order-form');
+    if (kitchenForm) {
+        kitchenForm.addEventListener('submit', function() {
+            var totalPrice = document.getElementById('total-price-value');
+            gtag('event', 'begin_checkout', {
                 'event_category': 'conversion',
-                'event_label': 'Pop-up Lead Form'
+                'event_label': 'Kitchen Order Click',
+                'value': totalPrice ? parseFloat(totalPrice.textContent.replace(',', '.')) || 0 : 0,
+                'currency': 'PLN'
             });
         });
     }
-    
+    var serviceListForm = document.getElementById('service-selection-form');
+    if (serviceListForm) {
+        serviceListForm.addEventListener('submit', function() {
+            var totalPrice = document.getElementById('total-price-value');
+            gtag('event', 'begin_checkout', {
+                'event_category': 'conversion',
+                'event_label': 'Services List Order Click',
+                'value': totalPrice ? parseFloat(totalPrice.textContent.replace(',', '.')) || 0 : 0,
+                'currency': 'PLN'
+            });
+        });
+    }
+
     // 8. Клик по кнопке CTA в hero-секции
     document.querySelectorAll('a[href*="#calculator"], a[href*="calculator-section"]').forEach(function(el) {
         el.addEventListener('click', function() {

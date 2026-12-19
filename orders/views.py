@@ -3,6 +3,7 @@
 import logging
 import stripe
 from decimal import Decimal
+from typing import Any
 from django.conf import settings
 from django.contrib import messages
 from django.db import transaction
@@ -304,10 +305,21 @@ def order_create(request: HttpRequest) -> HttpResponse:
     context = {'form': form, 'summary': summary, 'cities': cities, 'penalty_balance': penalty_balance}
     return render(request, 'orders/create_order.html', context)
 
+def _consume_purchase_tracking(request: HttpRequest, order: Order | None) -> bool:
+    """Событие purchase уходит один раз на заказ, даже если страницу успеха обновить."""
+    if order is None or request.session.get('purchase_tracked_order_id') == order.pk:
+        return False
+    request.session['purchase_tracked_order_id'] = order.pk
+    return True
+
+
 def order_success(request: HttpRequest) -> HttpResponse:
     # Заказ берём только из сессии этого посетителя: раньше анонимам показывался чужой последний заказ
     order = Order.objects.filter(pk=request.session.get('last_order_id')).first()
-    return render(request, 'orders/order_success.html', {'order': order})
+    return render(request, 'orders/order_success.html', {
+        'order': order,
+        'track_purchase': _consume_purchase_tracking(request, order),
+    })
 
 def start_kitchen_order(request):
     if request.method == 'POST':
@@ -387,6 +399,13 @@ def create_checkout_session(request: HttpRequest, order_id: int) -> HttpResponse
 
 class PaymentSuccessView(TemplateView):
     template_name = 'orders/payment_success.html'
+
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        context = super().get_context_data(**kwargs)
+        order = Order.objects.filter(pk=self.request.session.get('last_order_id')).first()
+        context['order'] = order
+        context['track_purchase'] = _consume_purchase_tracking(self.request, order)
+        return context
 
 class PaymentCancelView(TemplateView):
     template_name = 'orders/payment_cancel.html'

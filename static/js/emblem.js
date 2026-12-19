@@ -907,7 +907,9 @@ async function bookFromCalc() {
     if (calcTimer) { clearTimeout(calcTimer); calcTimer = null; await fetchPrice(); }
     if (calcPrice == null) return;
     const town = pickedCity ? pickedCity.name : (quoteTown ? quoteTown.value : '');
+    const total = Number(calcBook ? calcBook.dataset.total : 0) || 0;
     track('gc_calc_book', { town, total: calcBook ? calcBook.dataset.total : '' });
+    track('begin_checkout', { event_category: 'conversion', event_label: '3D Calculator', value: total, currency: 'PLN' });
     window.location.href = stage.dataset.orderUrl + (town ? '?city=' + encodeURIComponent(town) : '');
 }
 
@@ -977,6 +979,7 @@ async function submitQuote(e) {
             }
             quoteForm.reset();
             track('gc_quickquote_submit', { town: payload.message });
+            track('generate_lead', { event_category: 'conversion', event_label: '3D Quick Quote' });
         } else {
             quoteMsg.textContent = json.error || quoteForm.dataset.msgErr || 'Error';
         }

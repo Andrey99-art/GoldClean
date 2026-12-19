@@ -468,3 +468,48 @@ class OrderAccountAndPaymentHardeningTest(TestCase):
         self.assertEqual(resp.status_code, 200)
         order.refresh_from_db()
         self.assertEqual(order.payment_status, 'paid')
+
+
+class PurchaseTrackingTest(TestCase):
+    """dataLayer purchase: точка-разделитель, один раз на заказ, карта тоже учтена."""
+
+    def _login_last_order(self, order: Order) -> None:
+        session = self.client.session
+        session['last_order_id'] = order.pk
+        session.save()
+
+    def test_order_success_emits_unlocalized_purchase_once(self) -> None:
+        order = _make_order(payment_method='cash', total_price=Decimal('680.50'))
+        self._login_last_order(order)
+
+        first = self.client.get(reverse('orders:order_success'))
+        html = first.content.decode()
+        self.assertIn("'event': 'purchase'", html)
+        self.assertIn("'value': 680.50", html)
+        self.assertNotIn('680,50', html)
+        self.assertIn(f"'transaction_id': '{order.pk}'", html)
+        self.assertIn("'currency': 'PLN'", html)
+        self.assertIn("'item_name': 'Std'", html)
+
+        second = self.client.get(reverse('orders:order_success'))
+        self.assertEqual(second.status_code, 200)
+        self.assertNotIn("'event': 'purchase'", second.content.decode())
+
+    def test_payment_success_emits_purchase_for_card_order_once(self) -> None:
+        order = _make_order(payment_method='card', total_price=Decimal('123.45'))
+        self._login_last_order(order)
+
+        first = self.client.get(reverse('orders:payment_success'))
+        html = first.content.decode()
+        self.assertEqual(first.status_code, 200)
+        self.assertIn("'event': 'purchase'", html)
+        self.assertIn("'value': 123.45", html)
+        self.assertIn(f"'transaction_id': '{order.pk}'", html)
+        self.assertIn("'items': [{", html)
+
+        second = self.client.get(reverse('orders:payment_success'))
+        self.assertNotIn("'event': 'purchase'", second.content.decode())
+
+    def test_purchase_event_absent_without_session_order(self) -> None:
+        html = self.client.get(reverse('orders:payment_success')).content.decode()
+        self.assertNotIn("'event': 'purchase'", html)

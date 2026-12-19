@@ -1003,3 +1003,11 @@ class SendTelegramSummaryTest(TestCase):
             summary = send_telegram('привет')
         self.assertEqual(summary, [(333, False, 0, 'ReadTimeout')])
         self.assertNotIn('SECRET-TOKEN-XYZ', str(summary))
+
+
+class TrackingMarkupTest(TestCase):
+    def test_popup_lead_tracks_real_form_id(self) -> None:
+        html = self.client.get('/pl/').content.decode()
+        self.assertIn('id="popupForm"', html)
+        self.assertNotIn('lead-popup-form', html)
+        self.assertIn("'generate_lead'", html)

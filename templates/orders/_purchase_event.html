@@ -1,0 +1,20 @@
+{% load l10n %}
+{% if track_purchase and order %}
+<script>
+window.dataLayer = window.dataLayer || [];
+dataLayer.push({
+    'event': 'purchase',
+    'event_category': 'conversion',
+    'event_label': 'Order Completed',
+    'transaction_id': '{{ order.pk|escapejs }}',
+    'value': {{ order.total_price|default:0|unlocalize }},
+    'currency': 'PLN',
+    'items': [{
+        'item_id': '{{ order.service_id|default:""|escapejs }}',
+        'item_name': '{{ order.service.name|default:"Gold Clean"|escapejs }}',
+        'price': {{ order.total_price|default:0|unlocalize }},
+        'quantity': 1
+    }]
+});
+</script>
+{% endif %}
