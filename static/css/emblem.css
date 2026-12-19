@@ -666,6 +666,21 @@ body.emblem-page .emblem-footer::before {
     .emblem-nav nav a { font-size: .72rem; }
 }
 
+/* Touch devices: backdrop blur over the WebGL canvas is the main cost when a
+   form opens; opaque panels look the same and open instantly. */
+@media (pointer: coarse) {
+    .emblem-town-card,
+    .emblem-quote,
+    .emblem-nav {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+    .emblem-town-card { background: rgba(18, 16, 12, .97); }
+    .emblem-quote { background: rgba(15, 13, 10, .985); }
+    .emblem-nav { background: linear-gradient(rgba(6, 5, 5, .96), rgba(6, 5, 5, .82) 70%, transparent); }
+    .emblem-calc-step:not([hidden]) { animation-duration: .16s; }
+}
+
 /* act 2: town picker, geolocation and the dot-following town label */
 .emblem-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .emblem-map-label {

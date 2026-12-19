@@ -17,13 +17,17 @@ function makeGltfLoader() {
 
 // Touch devices get a lighter scene: lower DPR cap, no MSAA, fewer particles.
 const IS_COARSE = window.matchMedia('(pointer: coarse)').matches;
-const MAX_DPR = IS_COARSE ? 1.5 : 2;
+const MAX_DPR = IS_COARSE ? 1 : 2;
+const MIN_DPR = IS_COARSE ? 0.7 : 1;
+const DPR_STEP = IS_COARSE ? 0.15 : 0.25;
+const SLOW_FRAME = IS_COARSE ? 0.022 : 0.028;
+const FAST_FRAME = IS_COARSE ? 0.0155 : 0.0175;
 const GOLD = 0xD4BC5E;
-const PARTICLES = IS_COARSE ? 120 : 220;
+const PARTICLES = IS_COARSE ? 72 : 220;
 const SWAY = 0.4;
 const BOB = 0.1;
-const SPRAY_MAX = IS_COARSE ? 400 : 750;
-const SPRAY_RATE = IS_COARSE ? 400 : 700;
+const SPRAY_MAX = IS_COARSE ? 220 : 750;
+const SPRAY_RATE = IS_COARSE ? 240 : 700;
 // Bottle tilt window inside the 18 s Blender loop — mist only in this window.
 const SPRAY_START = 13.1;
 const SPRAY_END = 15.2;
@@ -69,6 +73,7 @@ const calcTownSelect = document.getElementById('emblem-calc-town');
 const calcTownMsg = document.getElementById('emblem-calc-town-msg');
 const heroCta = document.getElementById('emblem-hero-cta');
 const heroOrder = document.getElementById('emblem-hero-order');
+const leadPopupEl = document.getElementById('leadPopup');
 let footerVisible = false;
 let pickedCity = null;
 let selectedCity = null, selRing = null, warsawCityRef = null;
@@ -124,6 +129,7 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matc
 
 let renderer, scene, camera, clock, coin, map, glow, motes, mixer, spray;
 let running = true;
+let animTime = 0;
 let scrollT = 0;
 let spinVel = 0, dragYaw = 0, dragging = false, dragMoved = false, lastX = 0, lastY = 0;
 let dragAxis = null, dragPointerType = 'mouse', dragStartX = 0, dragStartY = 0;
@@ -1163,11 +1169,25 @@ function onResize() {
 function setRunning(v) { running = v; }
 function fade(list, o) { list.forEach((m) => { m.opacity = o * (m.userData.base ?? 1); }); }
 
+function overlaysBlockScene() {
+    if (document.hidden) return true;
+    if (leadPopupEl && leadPopupEl.classList.contains('active')) return true;
+    if (!IS_COARSE) return false;
+    return !!(
+        (calcDrawer && calcDrawer.classList.contains('is-open')) ||
+        (quoteForm && quoteForm.classList.contains('is-open')) ||
+        (townCard && townCard.classList.contains('is-open'))
+    );
+}
+
 function animate() {
     requestAnimationFrame(animate);
-    if (!running) return;
+    // While a form covers the act (or the tab is hidden) the 3D loop is paused:
+    // the last frame stays on screen and the phone spends its frames on the UI.
+    if (!running || overlaysBlockScene()) return;
     const dt = Math.min(clock.getDelta(), 0.05);
-    const t = clock.elapsedTime;
+    animTime += dt;
+    const t = animTime;
     const k = scrollT * scrollT * (3 - 2 * scrollT);
 
     // Adaptive resolution: keep full DPR at 60 fps, step down only on devices
@@ -1176,12 +1196,12 @@ function animate() {
     qualityClock += dt;
     if (qualityClock > 2) {
         qualityClock = 0;
-        if (frameTime > 0.028 && renderDpr > 1) {
-            renderDpr = Math.max(1, renderDpr - 0.25);
+        if (frameTime > SLOW_FRAME && renderDpr > MIN_DPR) {
+            renderDpr = Math.max(MIN_DPR, renderDpr - DPR_STEP);
             renderer.setPixelRatio(renderDpr);
             renderer.setSize(window.innerWidth, window.innerHeight, false);
-        } else if (frameTime < 0.0175 && renderDpr < baseDpr) {
-            renderDpr = Math.min(baseDpr, renderDpr + 0.25);
+        } else if (frameTime < FAST_FRAME && renderDpr < baseDpr) {
+            renderDpr = Math.min(baseDpr, renderDpr + DPR_STEP);
             renderer.setPixelRatio(renderDpr);
             renderer.setSize(window.innerWidth, window.innerHeight, false);
         }
@@ -1376,9 +1396,14 @@ function init() {
     if (!embedded) document.body.classList.add('emblem-page');
     renderer = new THREE.WebGLRenderer({
         canvas, antialias: !IS_COARSE, alpha: true, powerPreference: 'high-performance',
+        // Paused loop (form open / tab hidden) keeps the last rendered frame on
+        // screen instead of letting the drawing buffer clear to black.
+        preserveDrawingBuffer: true,
     });
     baseDpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
-    renderDpr = baseDpr;
+    // Touch starts just below CSS resolution so the first frames are smooth;
+    // adaptive quality steps up to baseDpr when the device has headroom.
+    renderDpr = IS_COARSE ? Math.min(baseDpr, 0.9) : baseDpr;
     renderer.setPixelRatio(renderDpr);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.3;

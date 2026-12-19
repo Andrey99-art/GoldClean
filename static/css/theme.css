@@ -2304,3 +2304,14 @@ footer.header-footer-bg .nav-link:hover {
     .btn-orders-cta,
     .btn-order-details { transition: none; }
 }
+@media (pointer: coarse) {
+    .cookie-banner,
+    .gc-toast,
+    .orders-glass {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+    .cookie-banner { background: rgba(30, 30, 30, 0.99); }
+    .gc-toast { background: #1c180d; }
+    .orders-glass { background: linear-gradient(150deg, rgba(28, 24, 13, 0.96), rgba(14, 12, 7, 0.96)); }
+}

@@ -273,6 +273,16 @@
     visibility: visible;
 }
 
+@media (pointer: coarse) {
+    .popup-overlay {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        background: rgba(0, 0, 0, 0.86);
+        transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+    .popup-container { transition: transform 0.22s ease; }
+}
+
 .popup-container {
     background: linear-gradient(145deg, #B89E40 0%, #D4BC5E 30%, #C9AD4A 70%, #B89E40 100%);
     border-radius: 1.5rem;
