@@ -209,6 +209,41 @@ class LeadValidationTest(TestCase):
         self.assertEqual(lead.utm_content, 'ad1')
         self.assertEqual(lead.gclid, 'abc123')
 
+    def test_admin_email_failure_still_saves_lead_and_notifies_telegram(self) -> None:
+        with mock.patch('core.views.send_mail', side_effect=RuntimeError('SMTP down')), \
+                mock.patch('core.telegram.notify_website_lead', return_value=[]) as tg_mock:
+            response = self._post()
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertTrue(data['success'])
+        lead = Lead.objects.get(pk=data['lead_id'])
+        self.assertEqual(lead.phone, '+48123123123')
+        tg_mock.assert_called_once()
+
+    def test_optin_email_failure_does_not_block_telegram(self) -> None:
+        with mock.patch('core.views.send_lead_optin_email', side_effect=RuntimeError('bad template')), \
+                mock.patch('core.telegram.notify_website_lead', return_value=[]) as tg_mock:
+            response = self._post()
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(Lead.objects.filter(email='jan@example.com').exists())
+        tg_mock.assert_called_once()
+
+    def test_telegram_failure_does_not_break_submit(self) -> None:
+        with mock.patch('core.telegram.notify_website_lead', side_effect=RuntimeError('api down')):
+            response = self._post()
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()['success'])
+        self.assertTrue(Lead.objects.filter(email='jan@example.com').exists())
+        self.assertTrue(len(mail.outbox) >= 1)
+
+    def test_all_channels_failed_returns_500(self) -> None:
+        with mock.patch('core.views.send_mail', side_effect=RuntimeError('SMTP down')), \
+                mock.patch('core.models.Lead.objects.create', side_effect=RuntimeError('DB down')), \
+                mock.patch('core.telegram.notify_website_lead', side_effect=RuntimeError('TG down')):
+            response = self._post()
+        self.assertEqual(response.status_code, 500)
+        self.assertFalse(response.json()['success'])
+
 
 @override_settings(**RATELIMIT_TEST_SETTINGS)
 class CalculatorBoundsTest(TestCase):

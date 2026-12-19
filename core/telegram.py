@@ -120,7 +120,7 @@ def notify_new_lead(lead: 'Lead') -> list[DeliveryResult]:
     return send_telegram(msg)
 
 
-def notify_website_lead(name, phone, email, message=''):
+def notify_website_lead(name: str, phone: str, email: str, message: str = '') -> list[DeliveryResult]:
     """Уведомление о заявке с pop-up формы сайта."""
     msg = '\U0001f4e9 <b>Заявка с сайта!</b>\n\n'
     msg += '\U0001f464 <b>Имя:</b> ' + _esc(name) + '\n'
@@ -129,7 +129,7 @@ def notify_website_lead(name, phone, email, message=''):
     if message:
         msg += '\U0001f4ac <b>Сообщение:</b>\n' + _esc(message) + '\n'
     msg += '\n\U0001f310 <i>Источник: pop-up форма на сайте goldclean2026.pl</i>'
-    send_telegram(msg)
+    return send_telegram(msg)
 
 
 def notify_new_order(order):

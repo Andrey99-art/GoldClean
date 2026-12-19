@@ -271,17 +271,7 @@ def submit_lead_form(request: HttpRequest) -> HttpResponse:
         </div>
         """
         
-        # Отправляем email
-        send_mail(
-            subject=subject,
-            message=text_content,
-            from_email=settings.DEFAULT_FROM_EMAIL,
-            recipient_list=[settings.ADMIN_EMAIL],
-            html_message=html_content,
-            fail_silently=False,
-        )
-        
-        # Создаём лид в базе
+        # 1) Сначала сохраняем лид в БД — это источник правды.
         lead = None
         try:
             from core.models import Lead
@@ -298,20 +288,61 @@ def submit_lead_form(request: HttpRequest) -> HttpResponse:
                 user_agent=request.META.get('HTTP_USER_AGENT', '')[:1000],
                 **attribution_for_request(request),
             )
-            # Подтверждение клиенту (на его языке, со ссылкой на бота)
-            send_lead_optin_email(lead)
-            # Отправляем уведомление в Telegram
-            from core.telegram import notify_website_lead
-            notify_website_lead(name, phone, email, message)
         except Exception:
-            # Клиенту отвечаем успехом (письмо админу уже ушло), но ошибку видно в логах
-            logger.exception('Lead save/telegram failed')
+            logger.exception('Lead save failed')
+
+        # 2) Письмо админу — best-effort: сбой SMTP не должен терять лид.
+        admin_email_sent = False
+        try:
+            send_mail(
+                subject=subject,
+                message=text_content,
+                from_email=settings.DEFAULT_FROM_EMAIL,
+                recipient_list=[settings.ADMIN_EMAIL],
+                html_message=html_content,
+                fail_silently=False,
+            )
+            admin_email_sent = True
+        except Exception:
+            logger.exception(
+                'Lead admin email failed (lead=%s)', lead.pk if lead else 'not saved'
+            )
+
+        # 3) Telegram владельцу — отдельно от писем.
+        telegram_delivered = False
+        try:
+            from core.telegram import notify_website_lead
+            results = notify_website_lead(name, phone, email, message)
+            telegram_delivered = any(r.ok for r in results) if results else False
+        except Exception:
+            logger.exception(
+                'Lead Telegram notify failed (lead=%s)', lead.pk if lead else 'not saved'
+            )
+
+        # 4) Подтверждение клиенту (на его языке, со ссылкой на бота).
+        if lead is not None:
+            try:
+                send_lead_optin_email(lead)
+            except Exception:
+                logger.exception('Lead opt-in email failed for lead %s', lead.pk)
+
+        # Ни БД, ни письмо, ни Telegram — только тогда честно просим повторить.
+        if lead is None and not admin_email_sent and not telegram_delivered:
+            logger.error('Lead delivery failed: no DB row, no admin email, no Telegram')
+            return JsonResponse({
+                'success': False,
+                'error': _('An error occurred. Please try again.')
+            }, status=500)
 
         # lead_id и telegram_url нужны попапу: JS прячет кнопку TG, если ссылки нет
         payload = {'success': True}
         if lead is not None:
             payload['lead_id'] = lead.pk
-            payload['telegram_url'] = build_telegram_url(lead)
+            try:
+                payload['telegram_url'] = build_telegram_url(lead)
+            except Exception:
+                logger.exception('Lead telegram_url failed for lead %s', lead.pk)
+                payload['telegram_url'] = ''
         return JsonResponse(payload)
         
     except json.JSONDecodeError:
