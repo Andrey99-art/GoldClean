@@ -94,6 +94,8 @@ const zoomEl = document.getElementById('emblem-zoom');
 const townLabelsEl = document.getElementById('emblem-town-labels');
 const cabinetBtn = document.getElementById('emblem-cabinet-btn');
 const cabinetPanel = document.getElementById('emblem-cabinet');
+const menuBtn = document.getElementById('emblem-menu-btn');
+const menuPanel = document.getElementById('emblem-menu');
 const wipeEl = document.getElementById('emblem-wipe');
 const heroEl = document.querySelector('.hero-section');
 // Embedded in the homepage the site chrome stays; standalone /emblem/ hides it.
@@ -1259,7 +1261,8 @@ function animate() {
     const hideOverlay = embedded
         ? window.scrollY + window.innerHeight > stage.offsetTop + stage.clientHeight - 40
         : footerVisible;
-    if (hideOverlay) { closeTownCard(); closeCalcTransient(); closeQuote(); }
+    if (hideOverlay) { closeTownCard(); closeCalcTransient(); closeQuote(); closeMenu(); }
+    if (menuBtn) menuBtn.classList.toggle('is-on', !hideOverlay);
     if (copy1) {
         const copy1Gone = hideOverlay || k >= 0.5;
         copy1.style.opacity = copy1Gone ? '0' : String(Math.max(0, 1 - k * 2));
@@ -1321,11 +1324,14 @@ function animate() {
                 });
                 const placed = [];
                 const maxLabels = userZoom > 1.5 ? 14 : 9;
+                // Embedded homepage shifts the picker below the Menu button on
+                // phones — keep projected town pills out from under it.
+                const topSafe = embedded ? 176 : 56;
                 items.forEach((it) => {
                     const half = it.w / 2;
                     const x = Math.max(half + 4, Math.min(vw - half - 4, it.x));
-                    const y = Math.max(64 + it.h / 2, Math.min(vh - 64 - it.h / 2, it.y));
-                    if (placed.length >= maxLabels || it.oy < 56 || it.oy > vh - 56) {
+                    const y = Math.max(topSafe + 12 + it.h / 2, Math.min(vh - 64 - it.h / 2, it.y));
+                    if (placed.length >= maxLabels || it.oy < topSafe - 20 || it.oy > vh - 56) {
                         it.el.style.display = 'none';
                         return;
                     }
@@ -1390,6 +1396,19 @@ function toggleCabinet() {
     const willOpen = cabinetPanel.hidden;
     cabinetPanel.hidden = !willOpen;
     if (cabinetBtn) cabinetBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    if (willOpen) closeMenu();
+}
+
+function closeMenu() {
+    if (menuPanel) menuPanel.hidden = true;
+    if (menuBtn) menuBtn.setAttribute('aria-expanded', 'false');
+}
+function toggleMenu() {
+    if (!menuPanel) return;
+    const willOpen = menuPanel.hidden;
+    menuPanel.hidden = !willOpen;
+    if (menuBtn) menuBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    if (willOpen) closeCabinet();
 }
 
 function init() {
@@ -1501,24 +1520,29 @@ function init() {
         if (cabinetBtn) cabinetBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleCabinet(); });
         const cabinetClose = document.getElementById('emblem-cabinet-close');
         if (cabinetClose) cabinetClose.addEventListener('click', closeCabinet);
-        const langForm = document.getElementById('emblem-lang-form');
-        if (langForm) {
-            langForm.querySelectorAll('[data-lang]').forEach((b) => {
-                b.addEventListener('click', () => {
-                    // Origin-locked switch: swap the language prefix on the current
-                    // host. The URL prefix selects the locale, so no server redirect
-                    // is involved and the switch can never leap to another domain.
-                    const lang = b.dataset.lang;
-                    const path = location.pathname.replace(/^\/(pl|en|ru|uk)(?=\/|$)/, '');
-                    location.assign(location.origin + '/' + lang + (path || '/') + location.search);
-                });
+        if (menuBtn) menuBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleMenu(); });
+        const menuCloseBtn = document.getElementById('emblem-menu-close');
+        if (menuCloseBtn) menuCloseBtn.addEventListener('click', closeMenu);
+        // Every language switcher inside the act shares the origin-locked handler.
+        document.querySelectorAll('.emblem-stage [data-lang]').forEach((b) => {
+            b.addEventListener('click', () => {
+                // Origin-locked switch: swap the language prefix on the current
+                // host. The URL prefix selects the locale, so no server redirect
+                // is involved and the switch can never leap to another domain.
+                const lang = b.dataset.lang;
+                const path = location.pathname.replace(/^\/(pl|en|ru|uk)(?=\/|$)/, '');
+                location.assign(location.origin + '/' + lang + (path || '/') + location.search);
             });
-        }
+        });
         document.addEventListener('click', (e) => {
             if (cabinetPanel && !cabinetPanel.hidden && !cabinetPanel.contains(e.target)
                 && cabinetBtn && !cabinetBtn.contains(e.target)) closeCabinet();
+            if (menuPanel && !menuPanel.hidden && !menuPanel.contains(e.target)
+                && menuBtn && !menuBtn.contains(e.target)) closeMenu();
         });
-        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeCabinet(); });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') { closeCabinet(); closeMenu(); }
+        });
         if (quoteClose) quoteClose.addEventListener('click', closeQuote);
         if (townQuoteBtn) {
             townQuoteBtn.addEventListener('click', () => openQuote(pickedCity ? pickedCity.name : ''));

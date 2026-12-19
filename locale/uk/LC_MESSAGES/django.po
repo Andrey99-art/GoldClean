@@ -2153,7 +2153,11 @@ msgstr "Gold Clean зобов'язується:"
 
 #: templates/core/_emblem_hero.html:255
 msgid "Main navigation"
-msgstr "Обов'язки Клієнта"
+msgstr "Головна навігація"
+
+#: templates/core/_emblem_hero.html
+msgid "Menu"
+msgstr "Меню"
 
 #: templates/core/_emblem_hero.html:257 templates/core/emblem.html:23
 #: templates/core/pricing.html:5 templates/core/pricing.html:14

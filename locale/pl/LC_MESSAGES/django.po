@@ -2156,7 +2156,11 @@ msgstr "Gold Clean zobowiązuje się do:"
 
 #: templates/core/_emblem_hero.html:255
 msgid "Main navigation"
-msgstr "Obowiązki Klienta"
+msgstr "Nawigacja główna"
+
+#: templates/core/_emblem_hero.html
+msgid "Menu"
+msgstr "Menu"
 
 #: templates/core/_emblem_hero.html:257 templates/core/emblem.html:23
 #: templates/core/pricing.html:5 templates/core/pricing.html:14

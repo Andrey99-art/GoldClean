@@ -2209,10 +2209,12 @@ msgid "Gold Clean logo"
 msgstr "Gold Clean, Inc"
 
 #: templates/core/_emblem_hero.html:255
-#, fuzzy
-#| msgid "Site Configuration"
 msgid "Main navigation"
-msgstr "Site Configuration"
+msgstr "Main navigation"
+
+#: templates/core/_emblem_hero.html
+msgid "Menu"
+msgstr "Menu"
 
 #: templates/core/_emblem_hero.html:257 templates/core/emblem.html:23
 #: templates/core/pricing.html:5 templates/core/pricing.html:14
