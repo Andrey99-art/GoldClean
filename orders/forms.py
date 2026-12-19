@@ -105,7 +105,8 @@ class OrderFullEditForm(CleaningScheduleValidationMixin, forms.ModelForm):
         widgets = {
             'rooms_count': forms.NumberInput(attrs={'class': 'form-control'}),
             'bathrooms_count': forms.NumberInput(attrs={'class': 'form-control'}),
-            'sqm': forms.NumberInput(attrs={'class': 'form-control'}),
+            'sqm': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.1', 'min': '10', 'max': '500'}),
+
             'bring_vacuum_cleaner': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
             'is_private_house': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
             'cleaning_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'text'}),

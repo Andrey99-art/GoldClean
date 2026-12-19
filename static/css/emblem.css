@@ -468,6 +468,22 @@ body.hero-anim .hero-section.is-entered .hero-background {
     font-family: Georgia, serif;
     font-size: 1.25rem;
 }
+.emblem-stepper input {
+    width: 5.6rem;
+    padding: .25rem .3rem;
+    text-align: center;
+    color: #f4efe4;
+    background: rgba(255, 255, 255, .06);
+    border: 1px solid rgba(212, 188, 94, .3);
+    border-radius: 10px;
+    font-family: Georgia, serif;
+    font-size: 1.25rem;   /* >=16px: prevents iOS focus zoom */
+    outline: none;
+    -moz-appearance: textfield;
+}
+.emblem-stepper input:focus { border-color: #D4BC5E; }
+.emblem-stepper input::-webkit-outer-spin-button,
+.emblem-stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 
 .emblem-calc-pricebox {
     display: flex;

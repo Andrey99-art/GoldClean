@@ -42,8 +42,13 @@
                     <strong>{{ summary.service_name }}</strong>
                 </li>
                 <li class="list-group-item d-flex justify-content-between">
-                    <span>{% trans "Rooms / Bathrooms" %}</span>
-                    <strong>{{ summary.rooms_count }} / {{ summary.bathrooms_count }}</strong>
+                    {% if summary.is_sqm_based %}
+                        <span>{% trans "Area, m²" %}</span>
+                        <strong>{{ summary.sqm }} m²</strong>
+                    {% else %}
+                        <span>{% trans "Rooms / Bathrooms" %}</span>
+                        <strong>{{ summary.rooms_count }} / {{ summary.bathrooms_count }}</strong>
+                    {% endif %}
                 </li>
                 
                 <li id="delivery-charge-summary" class="list-group-item d-flex justify-content-between" style="display: none;">

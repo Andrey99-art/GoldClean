@@ -4,7 +4,7 @@ import hmac
 import json
 import logging
 import re
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from datetime import datetime, timedelta
 
 from django.http import HttpRequest, HttpResponse, HttpResponseForbidden, JsonResponse
@@ -365,7 +365,10 @@ def _add_emblem_context(request: HttpRequest, context: dict) -> dict:
         })
     context['cities_json'] = json.dumps(cities, ensure_ascii=False)
     context['calc_services'] = [
-        {'id': s.id, 'name': s.name, 'is_sqm_based': s.is_sqm_based, 'base_price': float(s.base_price)}
+        {
+            'id': s.id, 'name': s.name, 'is_sqm_based': s.is_sqm_based,
+            'base_price': float(s.base_price), 'price_per_sqm': float(s.price_per_sqm),
+        }
         for s in Service.objects.filter(is_active=True, is_window_service=False)
     ]
     # Доп. услуги с иконками для 3D-калькулятора (цены считает /calculate/).
@@ -442,6 +445,21 @@ def _json_int(value: object) -> int | None:
         return None
 
 
+def _json_decimal(value: object) -> Decimal | None:
+    """Дробное число из JSON-поля (площадь): None/пусто -> 0, до 0.01 м²."""
+    if value is None or value == '':
+        return Decimal('0')
+    if isinstance(value, bool) or not isinstance(value, (int, float, str, Decimal)):
+        return None
+    try:
+        number = Decimal(str(value).replace(',', '.'))
+    except (InvalidOperation, ValueError):
+        return None
+    if not number.is_finite():
+        return None
+    return number.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
+
+
 @ratelimit(key=client_ip, rate='30/m', method='POST', block=False)
 def calculate_price(request: HttpRequest) -> HttpResponse:
     if getattr(request, 'limited', False):
@@ -492,21 +510,24 @@ def calculate_price(request: HttpRequest) -> HttpResponse:
             total_price = base_service.base_price
             total_duration = base_service.base_duration_minutes
             
-            details = {'base_service_name': base_service.name, 'base_price': float(base_service.base_price), 'is_sqm_based': base_service.is_sqm_based}
+            details = {
+                'base_service_name': base_service.name,
+                'base_price': float(base_service.base_price),
+                'price_per_sqm': float(base_service.price_per_sqm),
+                'is_sqm_based': base_service.is_sqm_based,
+            }
             sqm, rooms_count, bathrooms_count, window_count = 0, 0, 0, 0
 
             if base_service.is_sqm_based:
-                sqm_value = _json_int(data.get('sqm'))
+                sqm_value = _json_decimal(data.get('sqm'))
                 if sqm_value is None or not MIN_SQM <= sqm_value <= MAX_SQM:
                     return JsonResponse({'error': 'Некорректные данные'}, status=400)
                 sqm = sqm_value
-                sqm_price = Decimal(sqm) * base_service.price_per_sqm
+                sqm_price = (sqm * base_service.price_per_sqm).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
                 total_price += sqm_price
-                details.update({'sqm': sqm, 'sqm_price': float(sqm_price)})
+                details.update({'sqm': float(sqm), 'sqm_price': float(sqm_price)})
                 if base_service.duration_per_sqm > 0:
-                    total_duration += sqm * base_service.duration_per_sqm
-
-                details.update({'sqm': sqm, 'sqm_price': float(sqm_price)})
+                    total_duration += int(sqm * base_service.duration_per_sqm)
             else:
                 rooms_value = _json_int(data.get('rooms', 1))
                 bathrooms_value = _json_int(data.get('bathrooms', 1))
@@ -608,7 +629,7 @@ def calculate_price(request: HttpRequest) -> HttpResponse:
             _create_or_update_order_summary(
                 request, service_id=base_service.id, service_name=str(base_service.name),
                 is_sqm_based=base_service.is_sqm_based, is_window_service=base_service.is_window_service,
-                sqm=sqm, rooms_count=rooms_count, bathrooms_count=bathrooms_count,
+                sqm=float(sqm), rooms_count=rooms_count, bathrooms_count=bathrooms_count,
                 additional_services_details=additional_services_details_for_session,
                 estimated_duration_minutes=total_duration, bring_vacuum=bring_vacuum,
                 is_private_house=is_private_house, frequency=frequency, total_price=final_price

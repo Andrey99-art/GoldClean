@@ -230,6 +230,14 @@ class CalculatorBoundsTest(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()['total_price'], 150.0)
 
+    def test_fractional_sqm_priced_proportionally(self) -> None:
+        response = self._post({'service_id': self.sqm_service.id, 'sqm': 42.5})
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(data['total_price'], 135.0)
+        self.assertEqual(data['details']['sqm'], 42.5)
+        self.assertEqual(self.client.session['order_summary']['sqm'], 42.5)
+
     def test_zero_sqm_rejected(self) -> None:
         response = self._post({'service_id': self.sqm_service.id, 'sqm': 0})
         self.assertEqual(response.status_code, 400)

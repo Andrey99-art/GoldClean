@@ -59,7 +59,7 @@ class Order(models.Model):
 
     rooms_count = models.PositiveIntegerField(verbose_name=_("Number of rooms"), null=True, blank=True)
     bathrooms_count = models.PositiveIntegerField(verbose_name=_("Number of bathrooms"), null=True, blank=True)
-    sqm = models.PositiveIntegerField(_("Area (sqm)"), null=True, blank=True)
+    sqm = models.DecimalField(_("Area (sqm)"), max_digits=7, decimal_places=2, null=True, blank=True)
     window_count = models.PositiveIntegerField(_("Number of windows"), null=True, blank=True)
     additional_services_details = models.JSONField( default=list,  blank=True,  verbose_name=_("Additional Services Details"))
     total_price = models.DecimalField(max_digits=10, decimal_places=2, verbose_name=_("Total price"))

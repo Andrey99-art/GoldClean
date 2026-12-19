@@ -19,6 +19,28 @@
         <div class="row justify-content-center">
             {% for service in main_services %}
             <div class="col-lg-4 col-md-6 mb-4">
+                {% if service.is_sqm_based %}
+                <div class="h-100">
+                    <div class="card rounded-3 shadow-sm h-100">
+                        <div class="card-header py-3">
+                            <h4 class="my-0 fw-normal">{{ service.name }}</h4>
+                        </div>
+                        <div class="card-body d-flex flex-column">
+                            <h1 class="card-title pricing-card-title">
+                                {{ service.price_per_sqm|floatformat:"-2" }} zł<small class="text-muted fw-light">/m²</small>
+                            </h1>
+                            <ul class="list-unstyled mt-3 mb-4">
+                                {% for feature in service.features.all %}
+                                    <li>{{ feature.description }}</li>
+                                {% empty %}
+                                    <li>{% trans "Description coming soon." %}</li>
+                                {% endfor %}
+                            </ul>
+                            <a class="btn btn-primary mt-auto" href="{% url 'index' %}?service={{ service.id }}#calculator-section">{% trans "Calculate cleaning cost" %}</a>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
                 <label class="service-card-selectable h-100">
                     <input type="radio" name="main_service" value="{{ service.id }}" class="form-check-input" required data-price="{{ service.base_price }}">
                     <div class="card rounded-3 shadow-sm h-100">
@@ -39,6 +61,7 @@
                         </div>
                     </div>
                 </label>
+                {% endif %}
             </div>
             {% endfor %}
         </div>

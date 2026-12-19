@@ -816,7 +816,8 @@ function updateCalcSummary() {
     const svcName = calcDrawer.querySelector('.emblem-calc-service:has(input:checked) .emblem-calc-service-name');
     if (svcName) rows.push(row(L.lService, svcName.textContent));
     if (isSqm) {
-        rows.push(row(L.lArea, calcSqm.textContent));
+        const areaVal = parseFloat(String(calcSqm.value).replace(',', '.'));
+        rows.push(row(L.lArea, Number.isFinite(areaVal) ? `${Number(areaVal.toFixed(2))} m²` : calcSqm.value));
     } else {
         rows.push(row(L.lRooms, calcRooms.textContent));
         rows.push(row(L.lBathrooms, calcBath.textContent));
@@ -852,7 +853,7 @@ async function fetchPrice() {
     const isSqm = svc.dataset.sqm === '1';
     const payload = { service_id: Number(svc.value), frequency: checkedFreq(), additional_services: collectExtras() };
     if (isSqm) {
-        payload.sqm = parseInt(calcSqm.textContent, 10) || 40;
+        payload.sqm = parseFloat(String(calcSqm.value).replace(',', '.')) || 40;
     } else {
         payload.rooms = parseInt(calcRooms.textContent, 10) || 1;
         payload.bathrooms = parseInt(calcBath.textContent, 10) || 1;
@@ -1510,16 +1511,32 @@ function init() {
         document.querySelectorAll('input[name="calc_freq"]').forEach((el) => {
             el.addEventListener('change', requestPrice);
         });
+        if (calcSqm) {
+            calcSqm.addEventListener('input', requestPrice);
+            calcSqm.addEventListener('change', () => {
+                const v = parseFloat(String(calcSqm.value).replace(',', '.'));
+                if (Number.isFinite(v)) {
+                    const clamped = Math.min(500, Math.max(10, Number(v.toFixed(2))));
+                    if (clamped !== v) calcSqm.value = String(clamped);
+                }
+                requestPrice();
+            });
+        }
         if (calcDrawer) {
             calcDrawer.querySelectorAll('.emblem-stepper button[data-step]').forEach((btn) => {
                 btn.addEventListener('click', () => {
                     const wrap = btn.closest('.emblem-counter');
-                    const out = wrap && wrap.querySelector('output');
-                    if (!out) return;
+                    const field = wrap && wrap.querySelector('output, input');
+                    if (!field) return;
                     const min = Number(wrap.dataset.min || 1);
                     const max = Number(wrap.dataset.max || 10);
-                    const next = Math.min(max, Math.max(min, (parseInt(out.textContent, 10) || min) + Number(btn.dataset.step)));
-                    out.textContent = String(next);
+                    const isInput = field.tagName === 'INPUT';
+                    const raw = isInput ? field.value : field.textContent;
+                    const current = parseFloat(String(raw).replace(',', '.'));
+                    const base = Number.isFinite(current) ? current : min;
+                    const next = Math.min(max, Math.max(min, Number((base + Number(btn.dataset.step)).toFixed(2))));
+                    if (isInput) field.value = String(next);
+                    else field.textContent = String(next);
                     requestPrice();
                 });
             });

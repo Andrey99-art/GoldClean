@@ -197,7 +197,7 @@
                             <option value="">{% trans "Select..." %}</option>
                             {% for service in services %}
                             <option value="{{ service.id }}" data-is-sqm-based="{{ service.is_sqm_based|yesno:'true,false' }}">
-                                {{ service.name }}
+                                {{ service.name }}{% if service.is_sqm_based and service.price_per_sqm %} ({{ service.price_per_sqm|floatformat:"-2" }} zł/m²){% endif %}
                             </option>
                             {% endfor %}
                         </select>
@@ -219,7 +219,7 @@
                         <div id="sqm-container" class="row g-3" style="display: none;">
                             <div class="col-12">
                                 <label for="sqm" class="form-label">{% trans "Area in m²" %}</label>
-                                <input type="number" class="form-control" id="sqm" name="sqm" value="40" min="10">
+                                <input type="number" class="form-control" id="sqm" name="sqm" value="40" min="10" max="500" step="0.1" inputmode="decimal">
                             </div>
                         </div>
                     </div>
@@ -781,7 +781,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 service_id: serviceId,
                 rooms: parseInt(document.getElementById('rooms').value, 10),
                 bathrooms: parseInt(document.getElementById('bathrooms').value, 10),
-                sqm: parseInt(document.getElementById('sqm').value, 10),
+                sqm: parseFloat(String(document.getElementById('sqm').value).replace(',', '.')) || 40,
                 additional_services: additionalServicesData,
                 frequency: document.querySelector('input[name="frequency"]:checked').value,
                 bring_vacuum: document.getElementById('bring-vacuum').checked,
@@ -802,7 +802,9 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
 
                 baseServiceNameEl.textContent = result.details.base_service_name;
-                basePriceEl.textContent = result.details.base_price.toFixed(2) + ' zł';
+                basePriceEl.textContent = result.details.is_sqm_based
+                    ? Number(result.details.price_per_sqm || 0).toFixed(2) + ' zł/m²'
+                    : result.details.base_price.toFixed(2) + ' zł';
                 
                 if (result.details.is_sqm_based) {
                     roomsBathroomsHeadingEl.textContent = `{% trans "Area" %}`;
@@ -886,8 +888,11 @@ document.addEventListener('DOMContentLoaded', function() {
             
             // Услуга
             html += '<div style="display:flex;justify-content:space-between;margin-bottom:8px;">';
+            const basePriceText = result.details.is_sqm_based
+                ? Number(result.details.price_per_sqm || 0).toFixed(2) + ' z\u0142/m\u00b2'
+                : result.details.base_price.toFixed(2) + ' z\u0142';
             html += '<span style="font-weight:600;">' + result.details.base_service_name + '</span>';
-            html += '<span style="font-weight:600;">' + result.details.base_price.toFixed(2) + ' z\u0142</span>';
+            html += '<span style="font-weight:600;">' + basePriceText + '</span>';
             html += '</div>';
             
             // Комнаты и санузлы
@@ -996,6 +1001,12 @@ document.addEventListener('DOMContentLoaded', function() {
         handleQuantityButtons();
         serviceSelect.addEventListener('change', toggleInputFields);
         toggleInputFields();
+        const requestedService = new URLSearchParams(window.location.search).get('service');
+        if (requestedService && [...serviceSelect.options].some((o) => o.value === requestedService)) {
+            serviceSelect.value = requestedService;
+            toggleInputFields();
+            calculatePrice();
+        }
         
         if (mobileOrderBtn) {
             mobileOrderBtn.addEventListener('click', function() {

@@ -170,7 +170,8 @@ def _process_order_details_from_summary(order, summary):
     else:
         order.rooms_count = summary.get('rooms_count', 0)
         order.bathrooms_count = summary.get('bathrooms_count', 0)
-        order.sqm = summary.get('sqm', 0)
+        sqm_value = summary.get('sqm', 0)
+        order.sqm = Decimal(str(sqm_value)) if sqm_value else 0
         order.frequency = summary.get('frequency', 'one_time')
         order.bring_vacuum_cleaner = summary.get('bring_vacuum', False)
         order.is_private_house = summary.get('is_private_house', False)
@@ -432,6 +433,9 @@ def initialize_order_from_list(request):
 
         try:
             main_service = get_object_or_404(Service, id=main_service_id, is_active=True)
+            if main_service.is_sqm_based:
+                # Площадная услуга не считается в списке без площади — ведём в калькулятор.
+                return redirect(reverse('index') + f'?service={main_service.id}#calculator-section')
             total_price = main_service.base_price
 
             additional_services_details = []
