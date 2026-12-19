@@ -118,6 +118,13 @@ on-page calculator).
 
         <div class="emblem-calc-steps">
             <div class="emblem-calc-step" data-step="1">
+                <div class="emblem-calc-town">
+                    <label class="emblem-counter-label" for="emblem-calc-town">{% trans "Town" %}</label>
+                    <select id="emblem-calc-town">
+                        <option value="">{% trans "Select..." %}</option>
+                    </select>
+                    <p class="emblem-calc-town-msg" id="emblem-calc-town-msg" role="status"></p>
+                </div>
                 <div class="emblem-calc-services" role="radiogroup" aria-label="{% trans 'Service' %}">
                     {% for s in calc_services %}
                         <label class="emblem-calc-service">
@@ -272,6 +279,7 @@ on-page calculator).
     <div class="emblem-copy emblem-copy-1" id="emblem-copy-1">
         <h1>{% trans "A perfectly clean home." %}</h1>
         <p>{% trans "Premium home and office cleaning in Warsaw. Sparkling results, eco-friendly products, a guaranteed finish — booked online in one minute." %}</p>
+        <a class="btn btn-gold emblem-hero-cta" id="emblem-hero-cta" href="#calculator-section">{% trans "Calculate my price" %}</a>
     </div>
 
     <div class="emblem-copy emblem-copy-2" id="emblem-copy-2">

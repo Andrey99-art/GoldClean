@@ -65,6 +65,9 @@ const calcSum = document.getElementById('emblem-calc-sum');
 const calcBreakdown = document.getElementById('emblem-calc-breakdown');
 const calcMsg = document.getElementById('emblem-calc-msg');
 const calcBook = document.getElementById('emblem-calc-book');
+const calcTownSelect = document.getElementById('emblem-calc-town');
+const calcTownMsg = document.getElementById('emblem-calc-town-msg');
+const heroCta = document.getElementById('emblem-hero-cta');
 let footerVisible = false;
 let pickedCity = null;
 let selectedCity = null, selRing = null, warsawCityRef = null;
@@ -73,6 +76,7 @@ let calcTimer = null;
 let calcPrice = null;
 let calcAutoClosed = false;
 let calcClosedStep = 1;
+let calcFromHero = false;
 const tip = document.getElementById('emblem-city-tip');
 const mapLabel = document.getElementById('emblem-map-label');
 const pickerEl = document.getElementById('emblem-picker');
@@ -612,6 +616,52 @@ function onPickerInput() {
     pickerList.hidden = false;
 }
 
+function nearestCity(latitude, longitude) {
+    let best = null, bestD = Infinity;
+    MAP_CITIES.forEach((c) => {
+        const dx = (c.lon - longitude) * Math.cos(latitude * Math.PI / 180) * 111;
+        const dy = (c.lat - latitude) * 111;
+        const d = dx * dx + dy * dy;
+        if (d < bestD) { bestD = d; best = c; }
+    });
+    return best ? { city: best, distance: Math.sqrt(bestD) } : null;
+}
+
+// Shared town state: map card, calc select and saved town all stay in sync.
+function rememberTown(city) {
+    pickedCity = city;
+    if (calcTownSelect) calcTownSelect.value = city.name;
+    if (pickerInput) pickerInput.value = city.name;
+    if (calcTownMsg) calcTownMsg.textContent = '';
+    try { localStorage.setItem('gc_town', city.name); } catch (err) { /* storage may be blocked */ }
+}
+
+// Hero CTA: straight into the price drawer, with geolocation requested in the
+// same user gesture (contextual prompt). Denial / outside-area falls back to
+// the town select inside the drawer instead of a dead-end message.
+function onHeroCtaClick(e) {
+    e.preventDefault();
+    track('hero_cta_click', {});
+    openCalc(true);
+    if (!navigator.geolocation) {
+        if (calcTownMsg) calcTownMsg.textContent = pickerEl.dataset.msgUnsupported;
+        return;
+    }
+    navigator.geolocation.getCurrentPosition((pos) => {
+        const hit = nearestCity(pos.coords.latitude, pos.coords.longitude);
+        if (hit && hit.distance <= 60) {
+            rememberTown(hit.city);
+            selectedCity = hit.city;
+            updateCalcSummary();
+            requestPrice();
+        } else if (calcTownMsg) {
+            calcTownMsg.textContent = pickerEl.dataset.msgFar;
+        }
+    }, () => {
+        if (calcTownMsg) calcTownMsg.textContent = pickerEl.dataset.msgDenied;
+    }, { timeout: 9000, maximumAge: 300000 });
+}
+
 function useMyLocation() {
     if (!navigator.geolocation) {
         pickerMsg.textContent = pickerEl.dataset.msgUnsupported;
@@ -620,16 +670,9 @@ function useMyLocation() {
     geoBtn.disabled = true;
     navigator.geolocation.getCurrentPosition((pos) => {
         geoBtn.disabled = false;
-        const { latitude: la, longitude: lo } = pos.coords;
-        let best = null, bestD = Infinity;
-        MAP_CITIES.forEach((c) => {
-            const dx = (c.lon - lo) * Math.cos(la * Math.PI / 180) * 111;
-            const dy = (c.lat - la) * 111;
-            const d = dx * dx + dy * dy;
-            if (d < bestD) { bestD = d; best = c; }
-        });
+        const hit = nearestCity(pos.coords.latitude, pos.coords.longitude);
         // >60 km away is outside the metro: a wrong auto-pick would mislead.
-        if (best && Math.sqrt(bestD) <= 60) selectCity(best);
+        if (hit && hit.distance <= 60) selectCity(hit.city);
         else pickerMsg.textContent = pickerEl.dataset.msgFar;
     }, () => {
         geoBtn.disabled = false;
@@ -688,8 +731,9 @@ function syncCalcFields() {
     if (calcSqmWrap) calcSqmWrap.hidden = !isSqm;
 }
 
-function openCalc() {
+function openCalc(fromHero = false) {
     if (!calcDrawer) return;
+    calcFromHero = fromHero;
     // Если калькулятор свернули прокруткой — возвращаем клиента на тот же
     // шаг с теми же цифрами, а не заставляем проходить визард заново.
     const restore = calcAutoClosed ? calcClosedStep : 1;
@@ -697,6 +741,7 @@ function openCalc() {
     calcDrawer.classList.add('is-open');
     closeTownCard();
     if (quoteForm) quoteForm.classList.remove('is-open');
+    if (calcTownSelect && pickedCity) calcTownSelect.value = pickedCity.name;
     setCalcStep(restore);
     syncCalcFields();
     requestPrice();
@@ -706,6 +751,7 @@ function openCalc() {
 function closeCalc() {
     if (calcDrawer) calcDrawer.classList.remove('is-open');
     calcAutoClosed = false;
+    calcFromHero = false;
 }
 
 // Уход из акта карты сворачивает калькулятор, но НЕ стирает ввод: когда
@@ -869,13 +915,12 @@ function closeTownCard() {
 }
 
 function openTownCard(city) {
-    pickedCity = city;
+    rememberTown(city);
     if (townCard && townName && townCharge) {
         townName.textContent = city.name;
         townCharge.textContent = city.charge > 0 ? `+${city.charge.toFixed(2)} zł` : '0 zł';
         townCard.classList.add('is-open');
     }
-    try { localStorage.setItem('gc_town', city.name); } catch (err) { /* storage may be blocked */ }
     track('gc_town_click', { town: city.name, charge: city.charge });
 }
 
@@ -1071,7 +1116,7 @@ function onScroll() {
         if (heroEl) heroEl.classList.toggle('is-entered', heroTop < vh * 0.95);
         // no town UI may follow the visitor out of the map act
         if (tip) tip.style.display = 'none';
-        if (heroTop < vh || raw < 0.35) {
+        if (heroTop < vh || (raw < 0.35 && !calcFromHero)) {
             closeTownCard(); closeCalcTransient(); closeQuote();
         } else if (calcAutoClosed) {
             // вернулись в акт карты — калькулятор возвращается сам
@@ -1179,7 +1224,11 @@ function animate() {
         ? window.scrollY + window.innerHeight > stage.offsetTop + stage.clientHeight - 40
         : footerVisible;
     if (hideOverlay) { closeTownCard(); closeCalcTransient(); closeQuote(); }
-    if (copy1) { copy1.style.opacity = hideOverlay ? '0' : String(Math.max(0, 1 - k * 2)); copy1.style.visibility = hideOverlay ? 'hidden' : ''; }
+    if (copy1) {
+        const copy1Gone = hideOverlay || k >= 0.5;
+        copy1.style.opacity = copy1Gone ? '0' : String(Math.max(0, 1 - k * 2));
+        copy1.style.visibility = copy1Gone ? 'hidden' : '';
+    }
     if (copy2) { copy2.style.opacity = hideOverlay ? '0' : String(Math.max(0, k * 2 - 0.9)); copy2.style.visibility = hideOverlay ? 'hidden' : ''; }
     if (hint) hint.style.opacity = hideOverlay ? '0' : '1';
     if (pickerEl) pickerEl.classList.toggle('is-on', k > 0.45 && !hideOverlay);
@@ -1380,6 +1429,29 @@ function init() {
         if (townClose) townClose.addEventListener('click', closeTownCard);
         if (pickerInput) pickerInput.addEventListener('input', onPickerInput);
         if (geoBtn) geoBtn.addEventListener('click', useMyLocation);
+        if (heroCta) heroCta.addEventListener('click', onHeroCtaClick);
+        if (calcTownSelect) {
+            [...CITIES].sort((a, b) => a.name.localeCompare(b.name, 'pl')).forEach((c) => {
+                const opt = document.createElement('option');
+                opt.value = c.name;
+                opt.textContent = c.charge > 0 ? `${c.name} (+${c.charge.toFixed(2)} zł)` : c.name;
+                calcTownSelect.appendChild(opt);
+            });
+            calcTownSelect.addEventListener('change', () => {
+                const city = CITIES.find((c) => c.name === calcTownSelect.value);
+                if (!city) {
+                    pickedCity = null;
+                    if (calcTownMsg) calcTownMsg.textContent = '';
+                    updateCalcSummary();
+                    requestPrice();
+                    return;
+                }
+                rememberTown(city);
+                selectedCity = city;
+                updateCalcSummary();
+                requestPrice();
+            });
+        }
         const zoomInBtn = document.getElementById('emblem-zoom-in');
         const zoomOutBtn = document.getElementById('emblem-zoom-out');
         if (zoomInBtn) zoomInBtn.addEventListener('click', () => { zoomTarget = Math.min(2.5, zoomTarget * 1.25); });
@@ -1411,7 +1483,7 @@ function init() {
         }
         if (quoteForm) quoteForm.addEventListener('submit', submitQuote);
         if (townCalc) {
-            townCalc.addEventListener('click', openCalc);
+            townCalc.addEventListener('click', () => openCalc());
         }
         if (calcClose) calcClose.addEventListener('click', closeCalc);
         if (calcBook) calcBook.addEventListener('click', bookFromCalc);

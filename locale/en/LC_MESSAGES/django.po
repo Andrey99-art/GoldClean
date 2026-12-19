@@ -2031,10 +2031,8 @@ msgid "Log in"
 msgstr "Log in"
 
 #: templates/core/_emblem_hero.html:97 templates/core/immersive.html:54
-#, fuzzy
-#| msgid "Calculator"
 msgid "Calculate my price"
-msgstr "Go to calculator"
+msgstr "Calculate my price"
 
 #: templates/core/_emblem_hero.html:98
 msgid "Quick quote"

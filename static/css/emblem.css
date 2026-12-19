@@ -335,6 +335,22 @@ body.hero-anim .hero-section.is-entered .hero-background {
 .emblem-calc-service:has(input:checked) { border-color: #D4BC5E; background: rgba(212, 188, 94, .12); }
 .emblem-calc-service:has(input:focus-visible) { outline: 2px solid rgba(212, 188, 94, .5); outline-offset: 2px; }
 .emblem-calc-empty { color: #b9b2a4; font-size: .9rem; margin: 0; }
+.emblem-calc-town { display: flex; flex-direction: column; gap: .3rem; margin-bottom: .75rem; }
+.emblem-calc-town select {
+    box-sizing: border-box;
+    width: 100%;
+    padding: .7rem .8rem;
+    font-size: 16px;   /* prevents iOS focus zoom */
+    color: #f4efe4;
+    background: rgba(255, 255, 255, .06);
+    border: 1px solid rgba(212, 188, 94, .3);
+    border-radius: 10px;
+    outline: none;
+    color-scheme: dark;
+}
+.emblem-calc-town select:focus { border-color: #D4BC5E; }
+.emblem-calc-town select option { background: #14120e; color: #f4efe4; }
+.emblem-calc-town-msg { min-height: 1rem; margin: 0; color: #D4BC5E; font-size: .8rem; }
 
 .emblem-calc { font-family: Georgia, 'Times New Roman', serif; }
 .emblem-calc.is-open { display: flex; flex-direction: column; max-height: calc(100vh - 2rem); }
@@ -844,6 +860,39 @@ body.emblem-page .emblem-footer::before {
     text-shadow: 0 2px 26px rgba(0, 0, 0, .85);
 }
 .emblem-copy-1 p { color: #e6e2d9; }
+/* Primary hero CTA: the single big gold action above the fold. */
+.emblem-hero-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: min(100%, 360px);
+    min-height: 64px;
+    padding: .95rem 1.6rem;
+    border-radius: 999px;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(1.05rem, 1.8vw, 1.3rem);
+    font-weight: 700;
+    letter-spacing: .02em;
+    line-height: 1.2;
+    color: #1A1A1A;
+    background: linear-gradient(135deg, #C9AF52 0%, #E9D78A 52%, #D4BC5E 100%);
+    border: 1px solid rgba(255, 240, 180, .7);
+    box-shadow: 0 0 0 4px rgba(212, 188, 94, .16), 0 12px 36px rgba(212, 188, 94, .5);
+    text-decoration: none;
+    cursor: pointer;
+    pointer-events: auto;
+    transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+}
+.emblem-hero-cta:hover,
+.emblem-hero-cta:focus-visible {
+    color: #1A1A1A;
+    filter: brightness(1.06);
+    transform: translateY(-2px);
+    box-shadow: 0 0 0 4px rgba(212, 188, 94, .22), 0 16px 44px rgba(212, 188, 94, .6);
+}
+.emblem-hero-cta:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.emblem-hero-cta:active { transform: translateY(0); }
 
 /* Account cabinet button + panel: user info + language switch in the 3D act. */
 .emblem-cabinet-btn {
