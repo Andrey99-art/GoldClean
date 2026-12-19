@@ -2,6 +2,12 @@
 // Consent Mode v2: до согласия все рекламные/аналитические сигналы — denied.
 window.dataLayer = window.dataLayer || [];
 window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+// Все события сайта уходят обычными объектами {event: ...} в dataLayer —
+// их гарантированно видят Custom Event триггеры GTM и Previews.
+window.gcTrackEvent = window.gcTrackEvent || function (name, params) {
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push(Object.assign({ event: name }, params || {}));
+};
 
 window.gtag('consent', 'default', {
     ad_storage: 'denied',

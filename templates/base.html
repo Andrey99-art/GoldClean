@@ -752,8 +752,8 @@
                     successDiv.classList.add('show');
 
                     // Трекинг: лид засчитывается только после успешного ответа сервера
-                    if (typeof window.gtag === 'function') {
-                        window.gtag('event', 'generate_lead', {
+                    if (typeof window.gcTrackEvent === 'function') {
+                        window.gcTrackEvent('generate_lead', {
                             'event_category': 'conversion',
                             'event_label': 'Pop-up Lead Form'
                         });
@@ -835,15 +835,21 @@
 <!-- ======================================================= -->
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    // Проверяем что gtag доступен
+    // Проверяем что gtag доступен (нужен для Consent Mode команд из gtm-consent.js)
     if (typeof gtag !== 'function') {
         window.gtag = function() { window.dataLayer = window.dataLayer || []; window.dataLayer.push(arguments); };
+    }
+    if (typeof window.gcTrackEvent !== 'function') {
+        window.gcTrackEvent = function(name, params) {
+            window.dataLayer = window.dataLayer || [];
+            window.dataLayer.push(Object.assign({ event: name }, params || {}));
+        };
     }
     
     // 1. Клик по номеру телефона
     document.querySelectorAll('a[href^="tel:"]').forEach(function(el) {
         el.addEventListener('click', function() {
-            gtag('event', 'phone_click', {
+            gcTrackEvent('phone_click', {
                 'event_category': 'contact',
                 'event_label': this.href.replace('tel:', '')
             });
@@ -853,7 +859,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // 2. Клик по WhatsApp
     document.querySelectorAll('a[href*="wa.me"], a[title="WhatsApp"]').forEach(function(el) {
         el.addEventListener('click', function() {
-            gtag('event', 'whatsapp_click', {
+            gcTrackEvent('whatsapp_click', {
                 'event_category': 'contact',
                 'event_label': 'WhatsApp'
             });
@@ -863,7 +869,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // 3. Клик по Telegram
     document.querySelectorAll('a[href*="t.me"], a[title="Telegram"]').forEach(function(el) {
         el.addEventListener('click', function() {
-            gtag('event', 'telegram_click', {
+            gcTrackEvent('telegram_click', {
                 'event_category': 'contact',
                 'event_label': 'Telegram'
             });
@@ -873,7 +879,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // 4. Клик по Instagram
     document.querySelectorAll('a[href*="instagram.com"], a[title="Instagram"]').forEach(function(el) {
         el.addEventListener('click', function() {
-            gtag('event', 'instagram_click', {
+            gcTrackEvent('instagram_click', {
                 'event_category': 'social',
                 'event_label': 'Instagram'
             });
@@ -885,7 +891,7 @@ document.addEventListener('DOMContentLoaded', function() {
     if (submitOrderBtn) {
         submitOrderBtn.addEventListener('click', function() {
             var totalPrice = document.getElementById('total-price') || document.getElementById('total-price-summary');
-            gtag('event', 'begin_checkout', {
+            gcTrackEvent('begin_checkout', {
                 'event_category': 'conversion',
                 'event_label': 'Place Order Click',
                 'value': totalPrice ? parseFloat(totalPrice.textContent.replace(',', '.')) || 0 : 0,
@@ -899,7 +905,7 @@ document.addEventListener('DOMContentLoaded', function() {
     if (mobileOrderBtn) {
         mobileOrderBtn.addEventListener('click', function() {
             var stickyPrice = document.getElementById('sticky-total-price');
-            gtag('event', 'begin_checkout', {
+            gcTrackEvent('begin_checkout', {
                 'event_category': 'conversion',
                 'event_label': 'Place Order Click Mobile',
                 'value': stickyPrice ? parseFloat(stickyPrice.textContent.replace(',', '.')) || 0 : 0,
@@ -914,7 +920,7 @@ document.addEventListener('DOMContentLoaded', function() {
     if (kitchenForm) {
         kitchenForm.addEventListener('submit', function() {
             var totalPrice = document.getElementById('total-price-value');
-            gtag('event', 'begin_checkout', {
+            gcTrackEvent('begin_checkout', {
                 'event_category': 'conversion',
                 'event_label': 'Kitchen Order Click',
                 'value': totalPrice ? parseFloat(totalPrice.textContent.replace(',', '.')) || 0 : 0,
@@ -926,7 +932,7 @@ document.addEventListener('DOMContentLoaded', function() {
     if (serviceListForm) {
         serviceListForm.addEventListener('submit', function() {
             var totalPrice = document.getElementById('total-price-value');
-            gtag('event', 'begin_checkout', {
+            gcTrackEvent('begin_checkout', {
                 'event_category': 'conversion',
                 'event_label': 'Services List Order Click',
                 'value': totalPrice ? parseFloat(totalPrice.textContent.replace(',', '.')) || 0 : 0,
@@ -938,7 +944,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // 8. Клик по кнопке CTA в hero-секции
     document.querySelectorAll('a[href*="#calculator"], a[href*="calculator-section"]').forEach(function(el) {
         el.addEventListener('click', function() {
-            gtag('event', 'cta_click', {
+            gcTrackEvent('cta_click', {
                 'event_category': 'engagement',
                 'event_label': 'Hero CTA - Place Order'
             });
@@ -950,7 +956,7 @@ document.addEventListener('DOMContentLoaded', function() {
     if (serviceSelect) {
         serviceSelect.addEventListener('change', function() {
             if (this.value) {
-                gtag('event', 'select_service', {
+                gcTrackEvent('select_service', {
                     'event_category': 'calculator',
                     'event_label': this.options[this.selectedIndex].text
                 });
@@ -961,7 +967,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // 10. Смена языка
     document.querySelectorAll('.language-selector a, .lang-btn').forEach(function(el) {
         el.addEventListener('click', function() {
-            gtag('event', 'language_change', {
+            gcTrackEvent('language_change', {
                 'event_category': 'engagement',
                 'event_label': this.textContent.trim()
             });
