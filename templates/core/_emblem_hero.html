@@ -95,8 +95,8 @@ on-page calculator).
     </div>
 
     {% if hero_embedded %}
-    {# Navigation panel for the homepage 3D act: a compact Menu button + dropdown
-       so visitors can reach pages in both acts without crowding the hero or map. #}
+    {% comment %}Navigation panel for the homepage 3D act: a compact Menu button + dropdown
+       so visitors can reach pages in both acts without crowding the hero or map.{% endcomment %}
     <button type="button" class="emblem-menu-btn" id="emblem-menu-btn"
             aria-expanded="false" aria-controls="emblem-menu"
             aria-label="{% trans 'Main navigation' %}">
