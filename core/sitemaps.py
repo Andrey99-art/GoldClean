@@ -11,7 +11,10 @@ class StaticViewSitemap(Sitemap):
     i18n = True  # Генерирует ссылки для всех языков
 
     def items(self):
-        return ['index', 'services', 'pricing', 'about', 'window_cleaning', 'kitchen_cleaning']
+        return [
+            'index', 'services', 'pricing', 'about', 'window_cleaning', 'kitchen_cleaning',
+            'immersive_3d', 'privacy_policy', 'terms',
+        ]
 
     def location(self, item):
         return reverse(item)

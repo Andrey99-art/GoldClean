@@ -240,7 +240,8 @@ class LeadAdmin(admin.ModelAdmin):
     search_fields = ['name', 'phone', 'email', 'message', 'service_name', 'campaign']
     readonly_fields = ['created_at', 'updated_at', 'ip_address', 'user_agent', 'sheets_row_id',
                        'tg_token', 'tg_chat_id', 'tg_opted_in_at', 'tg_choices', 'tg_state',
-                       'telegram_link_btn']
+                       'telegram_link_btn', 'utm_source', 'utm_medium', 'utm_campaign',
+                       'utm_term', 'utm_content', 'gclid']
     ordering = ['-created_at']
     date_hierarchy = 'created_at'
     list_per_page = 25
@@ -261,7 +262,8 @@ class LeadAdmin(admin.ModelAdmin):
             'classes': ('collapse',)
         }),
         ('📢 Рекламная информация', {
-            'fields': ('source', 'platform', 'audience', 'campaign', 'ad_group', 'lead_received_at'),
+            'fields': ('source', 'platform', 'audience', 'campaign', 'ad_group', 'lead_received_at',
+                       'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid'),
         }),
         ('🔍 Мета-данные', {
             'fields': ('created_at', 'updated_at', 'ip_address', 'user_agent', 'sheets_row_id'),

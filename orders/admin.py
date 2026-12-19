@@ -159,6 +159,12 @@ class OrderAdmin(admin.ModelAdmin):
         'delivery_charge',
         'payment_status',
         'stripe_session_id',
+        'utm_source',
+        'utm_medium',
+        'utm_campaign',
+        'utm_term',
+        'utm_content',
+        'gclid',
         'get_additional_services_display'
     )
 
@@ -208,6 +214,10 @@ class OrderAdmin(admin.ModelAdmin):
         }),
         ('\U0001f4ac Комментарии', {
             'fields': ('comments',),
+            'classes': ('collapse',)
+        }),
+        ('\U0001f4e2 Реклама', {
+            'fields': ('utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid'),
             'classes': ('collapse',)
         }),
     )

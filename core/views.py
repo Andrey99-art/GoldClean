@@ -4,8 +4,10 @@ import hmac
 import json
 import logging
 import re
+from collections.abc import Iterable
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from datetime import datetime, timedelta
+from typing import Any
 
 from django.http import HttpRequest, HttpResponse, HttpResponseForbidden, JsonResponse
 from django.views.decorators.http import require_POST
@@ -25,6 +27,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import render, redirect, get_object_or_404
+from django.templatetags.static import static
 from django.urls import reverse
 from django.db.models import Sum
 from django.utils.translation import gettext_lazy as _
@@ -35,6 +38,7 @@ from orders.models import Order, City
 from products.models import AdditionalService, KitchenCleaningFeature, Service
 from reviews.models import Review
 
+from .attribution import attribution_for_request
 from .models import CleaningArea
 from .outreach import build_telegram_url, send_lead_optin_email
 from .structured_data import localbusiness_jsonld
@@ -292,6 +296,7 @@ def submit_lead_form(request: HttpRequest) -> HttpResponse:
                 language=translation.get_language() or 'pl',
                 ip_address=client_ip(None, request) or None,
                 user_agent=request.META.get('HTTP_USER_AGENT', '')[:1000],
+                **attribution_for_request(request),
             )
             # Подтверждение клиенту (на его языке, со ссылкой на бота)
             send_lead_optin_email(lead)
@@ -322,12 +327,22 @@ def submit_lead_form(request: HttpRequest) -> HttpResponse:
         }, status=500)
 
 
-def _get_base_context_data():
+def _jsonld_context(request: HttpRequest, services: Iterable[Any]) -> str:
+    """LocalBusiness JSON-LD с абсолютной картинкой и списком обслуживаемых городов."""
+    image_url = request.build_absolute_uri(static('images/diorama-poster.webp'))
+    areas = City.objects.order_by('name').values_list('name', flat=True)
+    return localbusiness_jsonld(services, image_url=image_url, area_served=areas)
+
+
+def _get_base_context_data(request: HttpRequest | None = None) -> dict[str, Any]:
     """Возвращает базовый контекст для страниц с выбором услуг."""
-    return {
+    data: dict[str, Any] = {
         'main_services': Service.objects.all(),
         'additional_services': AdditionalService.objects.filter(is_active=True),
     }
+    if request is not None:
+        data['jsonld'] = _jsonld_context(request, Service.objects.filter(is_active=True))
+    return data
 
 
 def _create_or_update_order_summary(request, **kwargs):
@@ -415,7 +430,7 @@ def index(request: HttpRequest) -> HttpResponse:
         'reviews': reviews,
         'vacuum_price': settings.VACUUM_CLEANER_PRICE,
         'cleaning_areas': cleaning_areas,
-        'jsonld': localbusiness_jsonld(main_services),
+        'jsonld': _jsonld_context(request, main_services),
     }
     context = _add_emblem_context(request, context)
     return render(request, 'core/index.html', context)
@@ -423,7 +438,7 @@ def index(request: HttpRequest) -> HttpResponse:
 
 def immersive_3d(request: HttpRequest) -> HttpResponse:
     """Full-page interactive 3D tour; separate route so the homepage stays untouched."""
-    return render(request, 'core/immersive.html', _get_base_context_data())
+    return render(request, 'core/immersive.html', _get_base_context_data(request))
 
 
 def emblem(request: HttpRequest) -> HttpResponse:
@@ -658,7 +673,10 @@ def calculate_price(request: HttpRequest) -> HttpResponse:
 def window_cleaning_view(request):
     try:
         window_service = Service.objects.get(is_window_service=True)
-        return render(request, 'core/windows.html', {'service': window_service})
+        return render(request, 'core/windows.html', {
+            'service': window_service,
+            'jsonld': _jsonld_context(request, Service.objects.filter(is_active=True)),
+        })
     except Service.DoesNotExist:
         logger.warning("No window cleaning service found, redirecting to index.")
         messages.error(request, _("Window cleaning service is currently unavailable."))
@@ -701,17 +719,17 @@ def calculate_window_price(request):
     return JsonResponse({'error': 'Неверный метод запроса'}, status=405)
 
 
-def services_view(request):
-    return render(request, 'core/services.html', _get_base_context_data())
+def services_view(request: HttpRequest) -> HttpResponse:
+    return render(request, 'core/services.html', _get_base_context_data(request))
 
 
-def pricing_view(request):
-    return render(request, 'core/pricing.html', _get_base_context_data())
+def pricing_view(request: HttpRequest) -> HttpResponse:
+    return render(request, 'core/pricing.html', _get_base_context_data(request))
 
 
 def about_view(request: HttpRequest) -> HttpResponse:
     services = Service.objects.filter(is_active=True)
-    return render(request, 'core/about.html', {'jsonld': localbusiness_jsonld(services)})
+    return render(request, 'core/about.html', {'jsonld': _jsonld_context(request, services)})
 
 
 def kitchen_cleaning_view(request):
@@ -728,6 +746,7 @@ def kitchen_cleaning_view(request):
     context = {
         'kitchen_service': kitchen_service, 'features': features,
         'base_price_str': str(base_price), 'additional_services': additional_services,
+        'jsonld': _jsonld_context(request, Service.objects.filter(is_active=True)),
     }
     return render(request, 'core/kitchen_cleaning.html', context)
 

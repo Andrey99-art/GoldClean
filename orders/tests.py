@@ -119,6 +119,37 @@ class OrderFlowIntegrationTest(TestCase):
 
         print(f"\n✅ TEST PASSED: Order created for {created_order.customer_name} with total {created_order.total_price} PLN")
 
+    def test_order_creation_captures_ad_attribution(self) -> None:
+        self.client.get('/pl/?utm_source=google&utm_medium=cpc&utm_campaign=warsaw&gclid=gcl-123')
+        calc_payload = {
+            'service_id': self.service.id, 'rooms': 2, 'bathrooms': 1,
+            'frequency': 'one_time', 'additional_services': [],
+        }
+        resp_calc = self.client.post(
+            reverse('calculate_price'), data=calc_payload, content_type='application/json'
+        )
+        self.assertEqual(resp_calc.status_code, 200)
+        order_payload = {
+            'customer_name': 'Ad User',
+            'customer_phone': '123456789',
+            'customer_email': 'ad@example.com',
+            'city': self.city.id,
+            'street': 'Test St',
+            'postal_code': '00-001',
+            'building_number': '1',
+            'cleaning_date': (date.today() + timedelta(days=7)).isoformat(),
+            'cleaning_time': '10:00',
+            'payment_method': 'cash',
+        }
+        response_order = self.client.post(reverse('orders:order_create'), data=order_payload)
+        self.assertRedirects(response_order, reverse('orders:order_success'))
+        order = Order.objects.order_by('-id').first()
+        self.assertEqual(order.utm_source, 'google')
+        self.assertEqual(order.utm_medium, 'cpc')
+        self.assertEqual(order.utm_campaign, 'warsaw')
+        self.assertEqual(order.gclid, 'gcl-123')
+        self.assertEqual(order.utm_term, '')
+
 
 def _make_order(**overrides) -> Order:
     """Заказ с минимальным набором полей для тестов доступа и webhook."""

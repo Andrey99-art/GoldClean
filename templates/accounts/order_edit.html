@@ -207,7 +207,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
 
     async function calculatePrice() {
-        const serviceId = serviceSelect.value;
+        const serviceId = Number(serviceSelect.value);
         if (!serviceId) return;
 
         const data = {
@@ -215,7 +215,7 @@ document.addEventListener('DOMContentLoaded', function() {
             rooms: roomsInput.value,
             bathrooms: bathroomsInput.value,
             sqm: sqmInput.value,
-            additional_services: Array.from(calculatorForm.querySelectorAll('input[name="additional_services"]:checked')).map(el => el.value),
+            additional_services: Array.from(calculatorForm.querySelectorAll('input[name="additional_services"]:checked')).map(el => ({ id: Number(el.value), quantity: 1 })),
             bring_vacuum: vacuumCheckbox.checked,
             is_private_house: houseCheckbox.checked,
             frequency: 'one_time', // На странице редактирования скидки не применяются

@@ -33,9 +33,14 @@
     <!-- Open Graph (Для красивых ссылок в соцсетях) -->
     <meta property="og:title" content="{% block og_title %}Gold Clean{% endblock %}">
     <meta property="og:description" content="{% block og_description %}{% trans 'Professional cleaning services. Click to calculate price.' %}{% endblock %}">
-    <meta property="og:image" content="{% block og_image %}https://goldclean2026.pl{% static 'images/logo.webp' %}{% endblock %}">
+    <meta property="og:image" content="{% block og_image %}https://goldclean2026.pl{% static 'images/diorama-poster.webp' %}{% endblock %}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="678">
+    <meta property="og:site_name" content="Gold Clean">
+    <meta property="og:locale" content="{% if request.LANGUAGE_CODE == 'pl' %}pl_PL{% elif request.LANGUAGE_CODE == 'ru' %}ru_RU{% elif request.LANGUAGE_CODE == 'uk' %}uk_UA{% else %}en_US{% endif %}">
     <meta property="og:url" content="{{ request.build_absolute_uri }}">
     <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
     
     <!-- Hreflang (Для правильной индексации языков в Google) -->
     {% get_available_languages as LANGUAGES %}
@@ -624,7 +629,8 @@
         acceptBtn.addEventListener('click', function() {
             localStorage.setItem('cookieConsent', 'accepted');
             banner.style.display = 'none';
-            if (window.loadGTM) { window.loadGTM(); }
+            if (window.acceptCookieConsent) { window.acceptCookieConsent(); }
+            else if (window.loadGTM) { window.loadGTM(); }
         });
         
         declineBtn.addEventListener('click', function() {

@@ -15,6 +15,7 @@ from django.views.generic import TemplateView
 from django.views.decorators.csrf import csrf_exempt
 from django.http import Http404, HttpRequest, HttpResponse
 from django_ratelimit.decorators import ratelimit
+from core.attribution import apply_attribution
 from core.ratelimit_keys import client_ip
 from accounts.models import Profile
 from core.utils import format_duration, safe_referer, send_gmail_message
@@ -232,7 +233,10 @@ def order_create(request: HttpRequest) -> HttpResponse:
                 # и клиент не может отменить его сам — штраф тогда не срабатывает.
                 order.user = request.user
             _process_order_details_from_summary(order, summary)
+            attribution_fields = apply_attribution(order, request)
             order.save()
+            if attribution_fields:
+                order.save(update_fields=attribution_fields)
             # Метка в сессии: success-страница и оплата читают только свой заказ
             request.session['last_order_id'] = order.id
             # Отключаем скидку нового клиента после первого заказа

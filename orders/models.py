@@ -95,6 +95,12 @@ class Order(models.Model):
     PAYMENT_STATUS_CHOICES = [('pending', _('Pending')), ('paid', _('Paid')), ('failed', _('Failed')),]
     payment_status = models.CharField(max_length=20, choices=PAYMENT_STATUS_CHOICES, default='pending', verbose_name=_("Payment Status"))
     stripe_session_id = models.CharField(max_length=255, blank=True, verbose_name=_("Stripe Session ID"))
+    utm_source = models.CharField(_("UTM Source"), max_length=255, blank=True, default='')
+    utm_medium = models.CharField(_("UTM Medium"), max_length=255, blank=True, default='')
+    utm_campaign = models.CharField(_("UTM Campaign"), max_length=255, blank=True, default='')
+    utm_term = models.CharField(_("UTM Term"), max_length=255, blank=True, default='')
+    utm_content = models.CharField(_("UTM Content"), max_length=255, blank=True, default='')
+    gclid = models.CharField(_("Google Click ID"), max_length=255, blank=True, default='')
     created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Creation date"))
     updated_at = models.DateTimeField(auto_now=True, verbose_name=_("Update date"))
 

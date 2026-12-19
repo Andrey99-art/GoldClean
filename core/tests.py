@@ -8,6 +8,7 @@ import re
 from contextlib import ExitStack
 from decimal import Decimal
 from io import StringIO
+from pathlib import Path
 from unittest import mock
 
 import requests
@@ -193,6 +194,21 @@ class LeadValidationTest(TestCase):
         self.assertNotIn('<script>', html_body)
         self.assertIn('&lt;script&gt;', html_body)
 
+    def test_lead_stores_utm_and_gclid_from_landing(self) -> None:
+        self.client.get(
+            '/pl/?utm_source=google&utm_medium=cpc&utm_campaign=warsaw_clean'
+            '&utm_term=cleaning&utm_content=ad1&gclid=abc123'
+        )
+        response = self._post()
+        self.assertEqual(response.status_code, 200)
+        lead = Lead.objects.get(email='jan@example.com')
+        self.assertEqual(lead.utm_source, 'google')
+        self.assertEqual(lead.utm_medium, 'cpc')
+        self.assertEqual(lead.utm_campaign, 'warsaw_clean')
+        self.assertEqual(lead.utm_term, 'cleaning')
+        self.assertEqual(lead.utm_content, 'ad1')
+        self.assertEqual(lead.gclid, 'abc123')
+
 
 @override_settings(**RATELIMIT_TEST_SETTINGS)
 class CalculatorBoundsTest(TestCase):
@@ -306,6 +322,20 @@ class StructuredDataTest(TestCase):
         self.assertEqual(data['@type'], 'LocalBusiness')
         self.assertEqual(data['makesOffer'][0]['price'], 100.0)
         self.assertEqual(data['makesOffer'][0]['priceCurrency'], 'PLN')
+        self.assertIn('diorama-poster', data['image'])
+
+    def test_sqm_service_offer_uses_per_sqm_price(self) -> None:
+        Service.objects.create(
+            name='Po remoncie', slug='sqm-jsonld', base_price=Decimal('0.00'),
+            price_per_sqm=Decimal('16.00'), price_per_room=Decimal('0'),
+            price_per_bathroom=Decimal('0'), base_duration_minutes=60,
+            is_active=True, is_sqm_based=True,
+        )
+        data = self._jsonld()
+        offer = next(o for o in data['makesOffer'] if o['itemOffered']['name'] == 'Po remoncie')
+        self.assertEqual(offer['price'], 16.0)
+        self.assertEqual(offer['priceSpecification']['@type'], 'UnitPriceSpecification')
+        self.assertEqual(offer['priceSpecification']['unitCode'], 'MTK')
 
     def test_price_stays_dot_decimal_under_ru_locale(self) -> None:
         with translation.override('ru'):
@@ -332,6 +362,15 @@ class SeoHeadTest(TestCase):
         self.assertIn('Gold Clean', html)
         self.assertNotIn('O.L.A.', html)
 
+    def test_services_page_has_structured_data_and_page_og(self) -> None:
+        html = self.client.get('/pl/services/').content.decode()
+        self.assertIn('application/ld+json', html)
+        self.assertIn('LocalBusiness', html)
+        self.assertIn('property="og:site_name"', html)
+        self.assertIn('name="twitter:card"', html)
+        self.assertIn('diorama-poster', html)
+        self.assertNotIn('property="og:title" content="Gold Clean">', html)
+
     def test_robots_matches_language_prefixes(self) -> None:
         body = self.client.get('/robots.txt').content.decode()
         self.assertIn('/*/order/', body)
@@ -354,13 +393,25 @@ class ConsentGateTest(TestCase):
         self.assertNotIn('googletagmanager.com/gtm.js', html)
         self.assertIn('js/gtm-consent.js', html)
 
+    def test_consent_mode_v2_signals_present(self) -> None:
+        script = (
+            Path(__file__).resolve().parent.parent / 'static' / 'js' / 'gtm-consent.js'
+        ).read_text(encoding='utf-8')
+        self.assertIn("'consent', 'default'", script)
+        self.assertIn("ad_user_data: 'denied'", script)
+        self.assertIn("ad_personalization: 'denied'", script)
+        self.assertIn("'consent', 'update'", script)
+        self.assertIn('acceptCookieConsent', self.client.get('/pl/').content.decode())
+
 
 class SitemapTest(TestCase):
     def test_sitemap_uses_real_domain_and_all_languages(self) -> None:
         body = self.client.get('/sitemap.xml').content.decode()
         self.assertIn('goldclean2026.pl/pl/', body)
+        self.assertIn('/pl/3d/', body)
+        self.assertIn('/pl/privacy-policy/', body)
         self.assertNotIn('example.com', body)
-        self.assertEqual(body.count('<loc>'), 24)
+        self.assertEqual(body.count('<loc>'), 36)
 
 
 class SecurityHeadersTest(TestCase):
@@ -371,6 +422,7 @@ class SecurityHeadersTest(TestCase):
             'camera=(), microphone=(), geolocation=(self), payment=()',
         )
         self.assertIn("default-src 'self'", response.headers['Content-Security-Policy-Report-Only'])
+        self.assertIn('googleads.g.doubleclick.net', response.headers['Content-Security-Policy-Report-Only'])
         self.assertNotIn('Content-Security-Policy', response.headers)
 
     @override_settings(CSP_ENFORCE=True)

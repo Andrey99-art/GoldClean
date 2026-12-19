@@ -4,8 +4,11 @@
 
 {% block title %}{% trans "3D home tour" %} | Gold Clean{% endblock %}
 {% block meta_description %}{% trans "Walk through a perfectly clean Warsaw home in first-person 3D: living room, kitchen and bathroom. Book cleaning online in 1 minute." %}{% endblock %}
+{% block og_title %}{% trans "3D home tour" %} | Gold Clean{% endblock %}
+{% block og_description %}{% trans "Walk through a perfectly clean Warsaw home in first-person 3D: living room, kitchen and bathroom. Book cleaning online in 1 minute." %}{% endblock %}
 
 {% block extra_head %}
+{% if jsonld %}<script type="application/ld+json">{{ jsonld|safe }}</script>{% endif %}
 <script type="importmap">
 {"imports": {"three": "{% static 'js/vendor/three/three.module.min.js' %}"}}
 </script>

@@ -6,6 +6,9 @@
 
 {% block title %}{% trans "Window Cleaning" %} - Gold Clean{% endblock %}
 {% block meta_description %}{% trans "Professional window cleaning in Warsaw. Streak-free guarantee. We wash windows, frames, and sills in apartments and private houses." %}{% endblock %}
+{% block og_title %}{% trans "Window Cleaning" %} - Gold Clean{% endblock %}
+{% block og_description %}{% trans "Professional window cleaning in Warsaw. Streak-free guarantee. We wash windows, frames, and sills in apartments and private houses." %}{% endblock %}
+{% block extra_head %}{% if jsonld %}<script type="application/ld+json">{{ jsonld|safe }}</script>{% endif %}{% endblock %}
 
 {% block content %}
 <!-- ======================================================= -->
