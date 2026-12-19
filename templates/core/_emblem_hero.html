@@ -116,7 +116,6 @@ on-page calculator).
             <a href="{% url 'window_cleaning' %}">{% trans "Window Cleaning" %}</a>
             <a href="{% url 'kitchen_cleaning' %}">{% trans "Kitchen Cleaning" %}</a>
             <a href="{% url 'about' %}">{% trans "About us" %}</a>
-            <a href="{% url 'immersive_3d' %}">{% trans "3D tour" %}</a>
         </nav>
         <div class="emblem-menu-account">
             {% if user.is_authenticated %}
@@ -315,7 +314,6 @@ on-page calculator).
                 <a href="{% url 'services' %}">{% trans "Services" %}</a>
                 <a href="{% url 'pricing' %}">{% trans "Pricing" %}</a>
                 <a href="{% url 'orders:order_create' %}">{% trans "Book" %}</a>
-                <a href="{% url 'immersive_3d' %}">{% trans "3D tour" %}</a>
             </nav>
         </div>
     {% endif %}
