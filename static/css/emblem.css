@@ -659,6 +659,7 @@ body.emblem-page .emblem-footer::before {
         padding: 0 1rem;
         background: none;
     }
+    .emblem-copy-1 .emblem-hero-actions { margin: 0 auto; align-items: center; }
     .emblem-hint { display: none; }
     .emblem-nav { padding: .8rem 1rem; }
     .emblem-nav nav { gap: .8rem; }
@@ -876,6 +877,14 @@ body.emblem-page .emblem-footer::before {
     text-shadow: 0 2px 26px rgba(0, 0, 0, .85);
 }
 .emblem-copy-1 p { color: #e6e2d9; }
+.emblem-copy-1 .emblem-hero-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .65rem;
+    width: min(100%, 360px);
+    pointer-events: auto;
+}
 /* Primary hero CTA: the single big gold action above the fold. */
 .emblem-hero-cta {
     display: inline-flex;
@@ -909,6 +918,41 @@ body.emblem-page .emblem-footer::before {
 }
 .emblem-hero-cta:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .emblem-hero-cta:active { transform: translateY(0); }
+.emblem-hero-actions .emblem-hero-cta { width: 100%; }
+/* Secondary hero CTA: opens the callback/lead popup — same action as the classic hero button. */
+.emblem-hero-order {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 54px;
+    padding: .8rem 1.4rem;
+    border-radius: 999px;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(.95rem, 1.4vw, 1.08rem);
+    font-weight: 700;
+    letter-spacing: .05em;
+    line-height: 1.2;
+    color: #E9D78A;
+    background: rgba(18, 16, 12, .78);
+    border: 1px solid rgba(212, 188, 94, .75);
+    box-shadow: 0 8px 26px rgba(0, 0, 0, .4);
+    text-decoration: none;
+    cursor: pointer;
+    pointer-events: auto;
+    transition: transform .2s ease, background .2s ease, color .2s ease, box-shadow .2s ease;
+}
+.emblem-hero-order:hover,
+.emblem-hero-order:focus-visible {
+    color: #1A1A1A;
+    background: linear-gradient(135deg, #C9AF52 0%, #E9D78A 52%, #D4BC5E 100%);
+    transform: translateY(-2px);
+    text-decoration: none;
+    box-shadow: 0 12px 32px rgba(212, 188, 94, .5);
+}
+.emblem-hero-order:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.emblem-hero-order:active { transform: translateY(0); }
 
 /* Account cabinet button + panel: user info + language switch in the 3D act. */
 .emblem-cabinet-btn {

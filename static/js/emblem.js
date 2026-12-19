@@ -68,6 +68,7 @@ const calcBook = document.getElementById('emblem-calc-book');
 const calcTownSelect = document.getElementById('emblem-calc-town');
 const calcTownMsg = document.getElementById('emblem-calc-town-msg');
 const heroCta = document.getElementById('emblem-hero-cta');
+const heroOrder = document.getElementById('emblem-hero-order');
 let footerVisible = false;
 let pickedCity = null;
 let selectedCity = null, selRing = null, warsawCityRef = null;
@@ -660,6 +661,17 @@ function onHeroCtaClick(e) {
     }, () => {
         if (calcTownMsg) calcTownMsg.textContent = pickerEl.dataset.msgDenied;
     }, { timeout: 9000, maximumAge: 300000 });
+}
+
+// Hero secondary CTA: opens the callback/lead popup (same as the classic hero
+// "Place your order" button). Fallback without 3D stays a #calculator-section link.
+function onHeroOrderClick(e) {
+    const leadPopup = document.getElementById('leadPopup');
+    if (!leadPopup) return;
+    e.preventDefault();
+    track('hero_order_click', {});
+    leadPopup.classList.add('active');
+    document.body.style.overflow = 'hidden';
 }
 
 function useMyLocation() {
@@ -1434,6 +1446,7 @@ function init() {
         if (pickerInput) pickerInput.addEventListener('input', onPickerInput);
         if (geoBtn) geoBtn.addEventListener('click', useMyLocation);
         if (heroCta) heroCta.addEventListener('click', onHeroCtaClick);
+        if (heroOrder) heroOrder.addEventListener('click', onHeroOrderClick);
         if (calcTownSelect) {
             [...CITIES].sort((a, b) => a.name.localeCompare(b.name, 'pl')).forEach((c) => {
                 const opt = document.createElement('option');
