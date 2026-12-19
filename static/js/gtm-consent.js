@@ -39,7 +39,7 @@ window.loadGTM = function () {
         j.async = true;
         j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
         f.parentNode.insertBefore(j, f);
-    })(window, document, 'script', 'dataLayer', 'GTM-K7BKQ53X');
+    })(window, document, 'script', 'dataLayer', 'GTM-T69CBQ63');
 };
 
 window.acceptCookieConsent = function () {
