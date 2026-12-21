@@ -2,6 +2,7 @@
 
 import logging
 import stripe
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 from typing import Any
 from django.conf import settings
@@ -10,10 +11,12 @@ from django.db import transaction
 from django.db.models import Sum
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import TemplateView
 from django.views.decorators.csrf import csrf_exempt
-from django.http import Http404, HttpRequest, HttpResponse
+from django.views.decorators.http import require_GET
+from django.http import Http404, HttpRequest, HttpResponse, JsonResponse
 from django_ratelimit.decorators import ratelimit
 from core.attribution import apply_attribution
 from core.ratelimit_keys import client_ip
@@ -22,6 +25,14 @@ from core.utils import format_duration, safe_referer, send_gmail_message
 from products.models import Service, AdditionalService
 from .forms import OrderCreateForm
 from .models import Order, City, ProcessedStripeEvent
+from .scheduling import (
+    SLOT_STEP_MINUTES,
+    WORK_DAY_END,
+    WORK_DAY_START,
+    order_duration,
+    resolve_duration,
+    slot_is_booked,
+)
 
 # --- НАСТРОЙКА STRIPE ---
 stripe.api_key = settings.STRIPE_SECRET_KEY
@@ -203,13 +214,17 @@ def order_create(request: HttpRequest) -> HttpResponse:
         messages.error(request, _("Invalid order summary data. Please calculate the cost again."))
         if 'order_summary' in request.session: del request.session['order_summary']
         return redirect('index')
+    # Длительность новой брони для проверки занятости: оценка калькулятора →
+    # базовая длительность услуги → дефолт (та же цепочка, что в available_slots).
+    summary_service = Service.objects.filter(id=summary_service_id).first()
+    booking_duration = resolve_duration(summary.get('estimated_duration_minutes'), summary_service)
     cities = City.objects.order_by('delivery_charge', 'name')
     user_profile = None
     if request.user.is_authenticated:
         user_profile, created = Profile.objects.get_or_create(user=request.user)
 
     if request.method == 'POST':
-        form = OrderCreateForm(request.POST)
+        form = OrderCreateForm(request.POST, booking_duration=booking_duration)
         if form.is_valid():
             order = form.save(commit=False)
             selected_city = form.cleaned_data['city']
@@ -303,11 +318,68 @@ def order_create(request: HttpRequest) -> HttpResponse:
             city = cities.filter(name__iexact=str(map_city)[:100]).first()
             if city:
                 initial_data['city'] = city
-        form = OrderCreateForm(initial=initial_data)
+        form = OrderCreateForm(initial=initial_data, booking_duration=booking_duration)
     
     penalty_balance = user_profile.penalty_balance if user_profile else Decimal('0.00')
     context = {'form': form, 'summary': summary, 'cities': cities, 'penalty_balance': penalty_balance}
     return render(request, 'orders/create_order.html', context)
+
+
+@ratelimit(key=client_ip, rate='30/m', method='GET', block=False)
+@require_GET
+def available_slots(request: HttpRequest) -> JsonResponse:
+    """Занятые 30-минутные слоты на дату для чипов времени на странице
+    заказа. UI дизейблит чипы поверх ответа; crafted POST всё равно ловит
+    форма — эндпоинт только прогрессивное улучшение."""
+    if getattr(request, 'limited', False):
+        return JsonResponse({'error': _('Too many requests. Please try again in a minute.')}, status=429)
+
+    summary = request.session.get('order_summary')
+    if not summary:
+        # Как и order_create: расписание показываем только в живой сессии
+        # калькулятора, иначе слоты дёргают посторонние запросы.
+        return JsonResponse(
+            {'error': _('Your session has expired. Please calculate the cost again.')}, status=400
+        )
+    raw_date = request.GET.get('date')
+    try:
+        target_date = date.fromisoformat(raw_date)
+    except (TypeError, ValueError):
+        return JsonResponse({'error': _('Invalid date.')}, status=400)
+    if target_date < timezone.localdate():
+        return JsonResponse({'error': _('Please choose today or a later date.')}, status=400)
+
+    # Сервис может быть удалён из сессии — цепочка fallback-ов переживёт и это.
+    service = Service.objects.filter(id=summary.get('service_id')).first()
+    duration = resolve_duration(summary.get('estimated_duration_minutes'), service)
+    # Активные заказы дня → интервалы [cleaning_time, +длительность)
+    intervals = [
+        (order.cleaning_time, order_duration(order))
+        for order in (
+            Order.objects
+            .filter(cleaning_date=target_date)
+            .exclude(status='canceled')
+            .select_related('service')
+        )
+    ]
+
+    now_local = timezone.localtime()
+    disabled = []
+    slot_dt = datetime.combine(target_date, WORK_DAY_START)
+    end_dt = datetime.combine(target_date, WORK_DAY_END)
+    while slot_dt <= end_dt:
+        slot = slot_dt.time()
+        overlaps = slot_is_booked(slot, duration, intervals)
+        # На сегодня прошедшие слоты тоже закрыты — брони задним числом нет.
+        already_past = target_date == now_local.date() and slot <= now_local.time()
+        if overlaps or already_past:
+            disabled.append(slot.strftime('%H:%M'))
+        slot_dt += timedelta(minutes=SLOT_STEP_MINUTES)
+    return JsonResponse({
+        'date': target_date.isoformat(),
+        'duration_minutes': duration,
+        'disabled': disabled,
+    })
 
 def _consume_purchase_tracking(request: HttpRequest, order: Order | None) -> bool:
     """Событие purchase уходит один раз на заказ, даже если страницу успеха обновить."""

@@ -196,6 +196,8 @@
                             <i class="bi bi-clock" aria-hidden="true"></i>
                             {{ form.cleaning_time }}
                         </div>
+                        {# Подпись появляется вместе с чипами: JS снимает hidden после сборки сетки #}
+                        <p class="time-slots-hint" hidden>{% trans "Greyed-out times are already booked." %}</p>
                         {% if form.cleaning_time.errors %}
                             <div class="invalid-feedback d-block">{{ form.cleaning_time.errors.0 }}</div>
                         {% endif %}
@@ -286,11 +288,16 @@ document.addEventListener('DOMContentLoaded', function() {
         updatePrice(); // Первоначальный вызов при загрузке
     }
 
-    // --- ВАШИ СТАРЫЕ СКРИПТЫ ДЛЯ КАЛЕНДАРЯ ---
+    // --- КАЛЕНДАРЬ ---
     const currentLocale = "{{ request.LANGUAGE_CODE }}";
-    flatpickr("#{{ form.cleaning_date.id_for_label }}", {
+    const dateInput = document.getElementById('{{ form.cleaning_date.id_for_label }}');
+    // Перезаписывается ниже построителем чипов; до него — no-op, чтобы
+    // onChange не зависел от порядка инициализации на странице.
+    let refreshBookedSlots = function () {};
+    flatpickr(dateInput, {
         "locale": currentLocale, "dateFormat": "Y-m-d", "altInput": true,
-        "altFormat": "d.m.Y", "minDate": "today"
+        "altFormat": "d.m.Y", "minDate": "today",
+        "onChange": function (_selectedDates, dateStr) { refreshBookedSlots(dateStr); }
     });
     // Время — чипы-слоты в стиле Booksy: шаг 30 минут, рабочее окно 08:00–20:00.
     // Прогрессивное улучшение: без JS остаётся обычное поле ввода времени.
@@ -332,6 +339,51 @@ document.addEventListener('DOMContentLoaded', function() {
         } else {
             input.after(grid);
         }
+
+        // --- Занятые слоты с сервера (/order/slots/?date=...) ---
+        const slotsUrl = '{% url "orders:available_slots" %}';
+        const bookedTitle = '{% trans "Already booked" %}';
+        const hint = document.querySelector('.time-slots-hint');
+
+        function applyDisabled(disabledSet) {
+            let selectionCleared = false;
+            grid.querySelectorAll('.time-slot').forEach((btn) => {
+                const off = disabledSet.has(btn.textContent.trim());
+                btn.disabled = off;
+                btn.classList.toggle('is-booked', off);
+                btn.setAttribute('aria-disabled', off ? 'true' : 'false');
+                if (off) { btn.title = bookedTitle; } else { btn.removeAttribute('title'); }
+                // Выбранный слот оказался занят — выбор сбрасываем, свободное
+                // время клиент берёт осознанно.
+                if (off && btn.classList.contains('is-selected')) {
+                    btn.classList.remove('is-selected');
+                    btn.setAttribute('aria-pressed', 'false');
+                    selectionCleared = true;
+                }
+            });
+            if (selectionCleared) { input.value = ''; }
+        }
+
+        function loadSlots(dateStr) {
+            if (!dateStr) return; // дата не выбрана — не спрашиваем, форма проверит
+            fetch(slotsUrl + '?date=' + encodeURIComponent(dateStr))
+                .then((response) => {
+                    if (!response.ok) { throw new Error('HTTP ' + response.status); }
+                    return response.json();
+                })
+                .then((data) => applyDisabled(new Set(data.disabled || [])))
+                .catch((error) => {
+                    // Сбой сети/429: чипы не блокируем (прогрессивное улучшение),
+                    // занятый слот всё равно отвергнет валидация формы.
+                    console.warn('Slot availability check failed:', error);
+                    applyDisabled(new Set());
+                });
+        }
+
+        refreshBookedSlots = loadSlots;
+        if (hint) { hint.hidden = false; }
+        // После ошибок POST дата уже в поле — блокируем занятые сразу.
+        loadSlots(dateInput.value);
     })();
 });
 </script>

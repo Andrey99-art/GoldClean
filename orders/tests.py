@@ -1,17 +1,20 @@
 # ПУТЬ: cleaning_service/orders/tests/test_integration.py
 # КОНТЕКСТ: Проверка сквозного флоу "Калькулятор -> Сессия -> Заказ"
 
-from datetime import date, time, timedelta
+from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 from types import SimpleNamespace
 from unittest.mock import patch
 
 from django.core import mail
-from django.test import TestCase, Client, override_settings
+from django.test import SimpleTestCase, TestCase, Client, override_settings
 from django.urls import reverse
+from django.utils import timezone
 from django.contrib.auth.models import User
 from products.models import Service, AdditionalService
+from orders.forms import OrderCreateForm, OrderFullEditForm
 from orders.models import Order, City, ProcessedStripeEvent
+from orders.scheduling import DEFAULT_BOOKING_MINUTES, resolve_duration, slot_is_booked
 from core.models import Lead
 
 class OrderFlowIntegrationTest(TestCase):
@@ -544,3 +547,187 @@ class PurchaseTrackingTest(TestCase):
     def test_purchase_event_absent_without_session_order(self) -> None:
         html = self.client.get(reverse('orders:payment_success')).content.decode()
         self.assertNotIn("'event': 'purchase'", html)
+
+
+# --- АВТОМАТИЧЕСКОЕ РАСПИСАНИЕ: занятые слоты без ручного подтверждения ---
+
+class SchedulingMathTest(SimpleTestCase):
+    """Полуоткрытые интервалы [start, start+d): стык — не конфликт."""
+
+    def test_touching_endpoints_do_not_conflict(self) -> None:
+        self.assertFalse(slot_is_booked(time(10, 0), 120, [(time(12, 0), 60)]))
+        self.assertFalse(slot_is_booked(time(12, 0), 60, [(time(10, 0), 120)]))
+
+    def test_overlap_detected_both_sides(self) -> None:
+        intervals = [(time(10, 0), 150)]  # [10:00, 12:30)
+        self.assertTrue(slot_is_booked(time(10, 30), 120, intervals))
+        self.assertTrue(slot_is_booked(time(9, 30), 120, intervals))
+        self.assertTrue(slot_is_booked(time(12, 0), 60, intervals))
+
+    def test_duration_past_work_day_end_still_blocks(self) -> None:
+        # конец чужой брони уходит за 20:00 — считаем минутами от полуночи
+        self.assertTrue(slot_is_booked(time(19, 30), 60, [(time(20, 0), 60)]))
+        self.assertFalse(slot_is_booked(time(18, 30), 60, [(time(20, 0), 60)]))
+
+    def test_resolve_duration_fallback_chain(self) -> None:
+        service = Service(base_duration_minutes=90)  # без save: БД не нужна
+        self.assertEqual(resolve_duration(150, service), 150)
+        self.assertEqual(resolve_duration(None, service), 90)
+        self.assertEqual(resolve_duration(0, service), 90)  # 0 = «неизвестно»
+        self.assertEqual(resolve_duration(None, None), DEFAULT_BOOKING_MINUTES)
+        self.assertEqual(resolve_duration(0, None), DEFAULT_BOOKING_MINUTES)
+
+
+class AvailableSlotsEndpointTest(TestCase):
+    """GET /order/slots/?date=...: занятые слоты дня с учётом длительности
+    брони из сессии; отменённые заказы и чужие даты не мешают."""
+
+    def setUp(self) -> None:
+        # несколько GET за минуту — лимит 30/m не должен словить сам тест
+        from django.core.cache import caches
+        caches['ratelimit'].clear()
+        self.date = timezone.localdate() + timedelta(days=7)
+        self.service = Service.objects.create(
+            name='Std', slug='std-slots', base_price=Decimal('100.00'),
+            price_per_room=Decimal('20.00'), price_per_bathroom=Decimal('30.00'),
+            base_duration_minutes=60, is_active=True,
+        )
+        session = self.client.session
+        session['order_summary'] = {
+            'service_id': self.service.id, 'service_name': 'Std',
+            'is_window_service': False, 'rooms_count': 1, 'bathrooms_count': 1,
+            'sqm': 0, 'additional_services_details': [], 'frequency': 'one_time',
+            'bring_vacuum': False, 'is_private_house': False,
+            'estimated_duration_minutes': 120, 'total_price': '100.00',
+        }
+        session.save()
+
+    def _slots(self, date_value: str | None = None):
+        params = {'date': date_value} if date_value else {}
+        return self.client.get(reverse('orders:available_slots'), params)
+
+    def test_active_order_blocks_overlapping_slots_only(self) -> None:
+        # активный заказ 10:00 на 150 минут → [10:00, 12:30); новая брони 120
+        _make_order(service=self.service, cleaning_date=self.date,
+                    cleaning_time=time(10, 0), estimated_duration_minutes=150)
+        # заказ на другую дату не должен влиять
+        _make_order(service=self.service, cleaning_date=self.date + timedelta(days=1),
+                    cleaning_time=time(10, 0), estimated_duration_minutes=150)
+
+        response = self._slots(self.date.isoformat())
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(data['date'], self.date.isoformat())
+        self.assertEqual(data['duration_minutes'], 120)
+        # конфликт: слоты, чей [start, start+120) пересекает [600, 750) минут,
+        # т.е. строго внутри (480, 750) → 08:30..12:00; стыки 08:00 и 12:30 свободны
+        expected = ['08:30', '09:00', '09:30', '10:00', '10:30',
+                    '11:00', '11:30', '12:00']
+        self.assertEqual(data['disabled'], expected)
+        self.assertNotIn('08:00', data['disabled'])
+        self.assertNotIn('12:30', data['disabled'])
+
+    def test_canceled_order_does_not_block(self) -> None:
+        _make_order(service=self.service, cleaning_date=self.date,
+                    cleaning_time=time(15, 0), estimated_duration_minutes=150,
+                    status='canceled')
+        data = self._slots(self.date.isoformat()).json()
+        self.assertEqual(data['disabled'], [])
+
+    def test_no_session_summary_returns_400(self) -> None:
+        session = self.client.session
+        del session['order_summary']
+        session.save()
+        response = self._slots()
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('error', response.json())
+
+    def test_invalid_or_past_date_returns_400(self) -> None:
+        yesterday = (timezone.localdate() - timedelta(days=1)).isoformat()
+        for bad in (None, 'not-a-date', '2026-13-40', yesterday):
+            with self.subTest(date=bad):
+                response = self._slots(bad)
+                self.assertEqual(response.status_code, 400)
+                self.assertIn('error', response.json())
+
+    def test_today_past_slots_disabled(self) -> None:
+        # «сейчас» = 10:30 сегодня: слоты до 10:30 включительно недоступны
+        fixed_now = timezone.make_aware(
+            datetime.combine(timezone.localdate(), time(10, 30))
+        )
+        with patch('django.utils.timezone.localtime', return_value=fixed_now):
+            data = self._slots(timezone.localdate().isoformat()).json()
+        self.assertEqual(
+            data['disabled'],
+            ['08:00', '08:30', '09:00', '09:30', '10:00', '10:30'],
+        )
+
+
+class BookingConflictFormTest(TestCase):
+    """Формы обязаны отвергать crafted POST поверх чужого активного заказа;
+    редактирование своего заказа на его же время — валидно."""
+
+    def setUp(self) -> None:
+        self.city = City.objects.create(name='Warsaw', delivery_charge=Decimal('10.00'))
+        self.service = Service.objects.create(
+            name='Std', slug='std-conflict', base_price=Decimal('100.00'),
+            price_per_room=Decimal('20.00'), price_per_bathroom=Decimal('30.00'),
+            base_duration_minutes=60, is_active=True,
+        )
+        self.date = timezone.localdate() + timedelta(days=7)
+        # активный заказ [10:00, 12:30) на эту дату
+        self.existing = _make_order(
+            service=self.service, cleaning_date=self.date,
+            cleaning_time=time(10, 0), estimated_duration_minutes=150,
+        )
+
+    def _create_data(self, cleaning_time: str) -> dict:
+        return {
+            'customer_name': 'Anna Kowalska', 'customer_phone': '+48 123 456 789',
+            'customer_email': 'anna@example.com', 'city': self.city.id,
+            'street': 'Marszałkowska', 'postal_code': '00-000',
+            'building_number': '1', 'cleaning_date': self.date.isoformat(),
+            'cleaning_time': cleaning_time, 'payment_method': 'cash',
+        }
+
+    def _edit_form(self, order: Order, cleaning_time: str) -> OrderFullEditForm:
+        return OrderFullEditForm(data={
+            'service': self.service.id, 'rooms_count': 1, 'bathrooms_count': 1,
+            'sqm': '50', 'cleaning_date': self.date.isoformat(),
+            'cleaning_time': cleaning_time, 'comments': '',
+        }, instance=order)
+
+    def test_create_form_rejects_overlap(self) -> None:
+        # [10:30, 12:30) пересекает [10:00, 12:30)
+        form = OrderCreateForm(data=self._create_data('10:30'), booking_duration=120)
+        self.assertFalse(form.is_valid())
+        self.assertIn('cleaning_time', form.errors)
+
+    def test_create_form_accepts_free_and_touching_slots(self) -> None:
+        # [08:00, 10:00) и [12:30, 14:30) — стыки, не конфликт; 15:00 свободно
+        for good in ('08:00', '12:30', '15:00'):
+            with self.subTest(time=good):
+                form = OrderCreateForm(data=self._create_data(good), booking_duration=120)
+                self.assertTrue(form.is_valid())
+
+    def test_create_form_without_duration_uses_default(self) -> None:
+        # старые вызовы без kwarg-а: дефолт 60 минут; 10:00 всё ещё занят
+        form = OrderCreateForm(data=self._create_data('10:00'))
+        self.assertFalse(form.is_valid())
+        self.assertIn('cleaning_time', form.errors)
+        # 13:00 + 60 — свободно даже с дефолтом
+        self.assertTrue(OrderCreateForm(data=self._create_data('13:00')).is_valid())
+
+    def test_edit_form_allows_own_current_slot(self) -> None:
+        # Своё время не конфликтует само с собой: existing [10:00, 12:30)
+        # редактируется на его же 10:00 — свой pk исключается из конфликтов.
+        # Реальное пересечение с чужим заказом проверяет тест ниже.
+        self.assertTrue(self._edit_form(self.existing, '10:00').is_valid())
+
+    def test_edit_form_rejects_move_onto_other_order(self) -> None:
+        own = _make_order(service=self.service, cleaning_date=self.date,
+                          cleaning_time=time(15, 0), estimated_duration_minutes=60)
+        # перенос на 10:30 → [10:30, 11:30) пересекает [10:00, 12:30)
+        form = self._edit_form(own, '10:30')
+        self.assertFalse(form.is_valid())
+        self.assertIn('cleaning_time', form.errors)

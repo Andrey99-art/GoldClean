@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 05:59+0000\n"
+"POT-Creation-Date: 2026-12-21 11:57+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME EMAIL@ADDRESS\n"
 "Language-Team: Ukrainian uk@li.org\n"
@@ -13,10 +13,30 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-#: accounts/forms.py:10 core/models.py:407 orders/models.py:29
-#: templates/core/_emblem_hero.html:242
+#: accounts/forms.py:15
+msgid "Username"
+msgstr "Ім'я користувача"
+
+#: accounts/forms.py:16 accounts/validators.py:15
+msgid "Letters, spaces, hyphens and apostrophes — your real name."
+msgstr "Літери, пробіли, дефіси та апострофи — ваше справжнє ім'я."
+
+#: accounts/forms.py:24 core/models.py:407 orders/models.py:29
+#: templates/core/_emblem_hero.html:302
 msgid "Email"
 msgstr "Електронна пошта"
+
+#: accounts/forms.py:42
+msgid "This name is already taken."
+msgstr "Це ім'я вже зайняте."
+
+#: accounts/forms.py:51
+msgid "This email is already registered."
+msgstr "Ця адреса електронної пошти вже зареєстрована."
+
+#: accounts/forms.py:60 templates/accounts/login.html:37
+msgid "Username or email"
+msgstr "Ім'я користувача або email"
 
 #: accounts/models.py:18 orders/models.py:50
 msgid "User"
@@ -27,7 +47,7 @@ msgid "Penalty Balance"
 msgstr "Штрафний баланс"
 
 #: accounts/models.py:31 core/models.py:406 orders/models.py:28
-#: templates/core/_emblem_hero.html:241
+#: templates/core/_emblem_hero.html:301
 #: templates/core/legal/privacy_policy.html:16
 msgid "Phone"
 msgstr "Телефон"
@@ -72,24 +92,32 @@ msgstr "Профіль"
 msgid "Profiles"
 msgstr "Профілі"
 
-#: accounts/views.py:58
+#: accounts/views.py:65
+msgid "You are already logged in."
+msgstr "Ви вже увійшли в систему."
+
+#: accounts/views.py:84
 #, python-brace-format
 msgid "You have registered successfully. Welcome, {username}!"
 msgstr "Ви успішно зареєструвалися. Ласкаво просимо, {username}!"
 
-#: accounts/views.py:89
+#: accounts/views.py:115
 msgid "This order can no longer be edited."
 msgstr "Це замовлення більше не можна редагувати."
 
-#: accounts/views.py:112
+#: accounts/views.py:121
+msgid "This order is already paid and can no longer be edited."
+msgstr "Це замовлення вже оплачене і більше не може бути змінене."
+
+#: accounts/views.py:144
 msgid "Order has been updated successfully."
 msgstr "Замовлення було успішно оновлено."
 
-#: accounts/views.py:131
+#: accounts/views.py:163
 msgid "This order can no longer be canceled."
 msgstr "Це замовлення більше не можна скасувати."
 
-#: accounts/views.py:156
+#: accounts/views.py:188
 #, python-brace-format
 msgid ""
 "\n"
@@ -100,29 +128,29 @@ msgstr ""
 "\n"
 "[Система] Скасовано зі штрафом у розмірі {fee} zł."
 
-#: accounts/views.py:158
+#: accounts/views.py:190
 #, python-brace-format
 msgid "A penalty of {fee} zł has been added to your account balance."
 msgstr "До балансу вашого рахунку було додано штраф у розмірі {fee} злотих."
 
-#: accounts/views.py:162
+#: accounts/views.py:194
 #, python-brace-format
 msgid "Order #{id} has been successfully canceled."
 msgstr "Замовлення №{id} було успішно скасовано."
 
-#: config/settings.py:153
+#: config/settings.py:154
 msgid "Polish"
 msgstr "Польська"
 
-#: config/settings.py:154
+#: config/settings.py:155
 msgid "English"
 msgstr "Англійська"
 
-#: config/settings.py:155
+#: config/settings.py:156
 msgid "Russian"
 msgstr "Російська"
 
-#: config/settings.py:156
+#: config/settings.py:157
 msgid "Ukrainian"
 msgstr "Українська"
 
@@ -199,7 +227,6 @@ msgid "e.g., 'Bathroom', 'Kitchen'"
 msgstr "наприклад, 'Ванна', 'Кухня'"
 
 #: core/models.py:16
-#: venv/Lib/site-packages/django/db/models/fields/files.py:393
 msgid "Image"
 msgstr "Зображення"
 
@@ -623,8 +650,7 @@ msgstr "Повідомлення"
 
 #: core/models.py:411 orders/models.py:33
 #: templates/accounts/order_detail.html:29
-#: templates/accounts/order_list.html:25
-#: venv/Lib/site-packages/django_apscheduler/admin.py:159
+#: templates/accounts/order_list.html:43
 msgid "Status"
 msgstr "Статус"
 
@@ -695,8 +721,8 @@ msgid "Ordered"
 msgstr "Замовлення"
 
 #: core/models.py:453 orders/models.py:56 products/models.py:89
-#: templates/accounts/order_detail.html:30 templates/core/_emblem_hero.html:115
-#: templates/core/_emblem_hero.html:194 templates/core/legal/terms.html:23
+#: templates/accounts/order_detail.html:30 templates/core/_emblem_hero.html:173
+#: templates/core/_emblem_hero.html:254 templates/core/legal/terms.html:23
 msgid "Service"
 msgstr "Послуга"
 
@@ -720,80 +746,104 @@ msgstr ""
 msgid "Ad Group"
 msgstr ""
 
-#: core/models.py:459
+#: core/models.py:459 orders/models.py:98
+msgid "UTM Source"
+msgstr "Джерело UTM"
+
+#: core/models.py:460 orders/models.py:99
+msgid "UTM Medium"
+msgstr "Канал UTM"
+
+#: core/models.py:461 orders/models.py:100
+msgid "UTM Campaign"
+msgstr "Кампанія UTM"
+
+#: core/models.py:462 orders/models.py:101
+msgid "UTM Term"
+msgstr "Ключове слово UTM"
+
+#: core/models.py:463 orders/models.py:102
+msgid "UTM Content"
+msgstr "Вміст UTM"
+
+#: core/models.py:464 orders/models.py:103
+msgid "Google Click ID"
+msgstr "Ідентифікатор кліку Google"
+
+#: core/models.py:465
 #, fuzzy
 #| msgid "Professionalism"
 msgid "Processing Time"
 msgstr "Професіоналізм"
 
-#: core/models.py:460
+#: core/models.py:466
 #, fuzzy
 #| msgid "Payment Status"
 msgid "Processing Status"
 msgstr "Статус оплати"
 
-#: core/models.py:461 orders/models.py:92
+#: core/models.py:467 orders/models.py:92
 msgid "Order Status"
 msgstr "Статус замовлення"
 
-#: core/models.py:462
+#: core/models.py:468
 #, fuzzy
 #| msgid "Order placement"
 msgid "Order Amount"
 msgstr "Оформлення замовлення"
 
-#: core/models.py:463
+#: core/models.py:469
 msgid "Lead Received At"
 msgstr ""
 
-#: core/models.py:464
+#: core/models.py:470
 msgid "Sheets Row ID"
 msgstr ""
 
-#: core/models.py:466
+#: core/models.py:472
 #, fuzzy
 #| msgid "Website Content"
 msgid "Sheets Content Hash"
 msgstr "Вміст сайту"
 
-#: core/models.py:477 templates/base.html:354
-#: templates/core/_emblem_hero.html:76
+#: core/models.py:483 templates/base.html:365
+#: templates/core/_emblem_hero.html:83 templates/core/_emblem_hero.html:131
 msgid "Language"
 msgstr "Мова"
 
-#: core/models.py:483
+#: core/models.py:489
 #, fuzzy
 #| msgid "Telegram Link"
 msgid "Telegram token"
 msgstr "Посилання на Telegram"
 
-#: core/models.py:492
+#: core/models.py:498
 #, fuzzy
 #| msgid "Telegram Link"
 msgid "Telegram chat id"
 msgstr "Посилання на Telegram"
 
-#: core/models.py:498
+#: core/models.py:504
 #, fuzzy
 #| msgid "Telegram Link"
 msgid "Telegram opt-in at"
 msgstr "Посилання на Telegram"
 
-#: core/models.py:504
+#: core/models.py:510
 #, fuzzy
 #| msgid "Telegram Link"
 msgid "Telegram choices"
 msgstr "Посилання на Telegram"
 
-#: core/models.py:510
+#: core/models.py:516
 msgid "Telegram funnel state"
 msgstr ""
 
-#: core/models.py:518
+#: core/models.py:524
 msgid "Lead"
 msgstr ""
 
-#: core/models.py:519
+#: core/models.py:525
 msgid "Leads"
 msgstr ""
 
@@ -821,67 +871,67 @@ msgstr "Хочете швидшу відповідь? Продовжте в Tele
 msgid "Best regards,"
 msgstr "З повагою,"
 
-#: core/utils.py:21
+#: core/utils.py:36
 msgid "Not specified"
 msgstr "Не вказано"
 
-#: core/utils.py:26
+#: core/utils.py:41
 msgid "hour"
 msgstr "година"
 
-#: core/utils.py:27
+#: core/utils.py:42
 msgid "hours_2_4"
 msgstr "години"
 
-#: core/utils.py:28
+#: core/utils.py:43
 msgid "hours_5_plus"
 msgstr "годин"
 
-#: core/utils.py:31
+#: core/utils.py:46
 msgid "min"
 msgstr "хв."
 
-#: core/views.py:133 core/views.py:448 core/views.py:650
+#: core/views.py:137 core/views.py:512 core/views.py:720 orders/views.py:335
 msgid "Too many requests. Please try again in a minute."
 msgstr ""
 
-#: core/views.py:141 core/views.py:315
+#: core/views.py:145 core/views.py:351
 msgid "Invalid data format."
 msgstr "Неправильний формат даних."
 
-#: core/views.py:152 core/views.py:169 core/views.py:181
+#: core/views.py:156 core/views.py:173 core/views.py:185
 #, fuzzy
 #| msgid "Invalid data format."
 msgid "Invalid data."
 msgstr "Неправильний формат даних."
 
-#: core/views.py:163 templates/core/_emblem_hero.html:231
+#: core/views.py:167 templates/core/_emblem_hero.html:291
 msgid "Please fill in all required fields."
 msgstr "Будь ласка, заповніть всі обов'язкові поля."
 
-#: core/views.py:189
+#: core/views.py:193
 #, fuzzy
 #| msgid "Enter a valid email address."
 msgid "Please provide a valid email address."
 msgstr "Введіть правильну адресу електронної пошти."
 
-#: core/views.py:321
+#: core/views.py:334 core/views.py:357
 msgid "An error occurred. Please try again."
 msgstr "Сталася несподівана помилка. Будь ласка, спробуйте ще раз."
 
-#: core/views.py:632 core/views.py:677
+#: core/views.py:699 core/views.py:749
 msgid "Произошла непредвиденная ошибка."
 msgstr "Виникла непередбачувана помилка."
 
-#: core/views.py:643
+#: core/views.py:713
 msgid "Window cleaning service is currently unavailable."
 msgstr "Послуга миття вікон на даний момент недоступна."
 
-#: core/views.py:718
+#: core/views.py:791
 msgid "Please select a main cleaning service."
 msgstr "Будь ласка, оберіть основну послугу прибирання."
 
-#: core/views.py:746
+#: core/views.py:819
 msgid "An unexpected error occurred while starting your order."
 msgstr "Під час оформлення замовлення виникла непередбачувана помилка."
 
@@ -909,65 +959,81 @@ msgstr "Зображення галереї"
 msgid "Gallery Images"
 msgstr "Зображення галереї"
 
-#: orders/forms.py:13 orders/models.py:12 orders/models.py:80
+#: orders/forms.py:36 orders/views.py:350
+msgid "Please choose today or a later date."
+msgstr "Виберіть сьогоднішню або пізнішу дату."
+
+#: orders/forms.py:43
+msgid "Please pick a time between 08:00 and 20:00."
+msgstr "Виберіть час з 08:00 до 20:00."
+
+#: orders/forms.py:45
+msgid "Please pick a time on the hour or half hour."
+msgstr "Виберіть час, кратний півгодини."
+
+#: orders/forms.py:68
+msgid "This time slot is already booked. Please choose another time."
+msgstr "Цей час уже зайнятий. Будь ласка, оберіть інший."
+
+#: orders/forms.py:76 orders/models.py:12 orders/models.py:80
 msgid "City"
 msgstr "Місто"
 
-#: orders/forms.py:18 orders/models.py:94
-#: templates/orders/create_order.html:202
+#: orders/forms.py:81 orders/models.py:94
+#: templates/orders/create_order.html:216
 msgid "Payment method"
 msgstr "Спосіб оплати"
 
-#: orders/forms.py:32
+#: orders/forms.py:95
 msgid "Your full name"
 msgstr "Ваше повне ім'я"
 
-#: orders/forms.py:35 orders/models.py:81
+#: orders/forms.py:98 orders/models.py:81
 msgid "Street"
 msgstr "Вулиця"
 
-#: orders/forms.py:36 orders/models.py:82
+#: orders/forms.py:99 orders/models.py:82
 msgid "Postal code"
 msgstr "Поштовий індекс"
 
-#: orders/forms.py:37
+#: orders/forms.py:100
 msgid "Building No."
 msgstr "Номер будинку"
 
-#: orders/forms.py:38
+#: orders/forms.py:101
 msgid "Apartment No."
 msgstr "Номер квартири"
 
-#: orders/forms.py:39 orders/models.py:85 templates/core/immersive.html:31
+#: orders/forms.py:102 orders/models.py:85 templates/core/immersive.html:35
 msgid "Entrance"
 msgstr "Під'їзд"
 
-#: orders/forms.py:40 orders/models.py:86
+#: orders/forms.py:103 orders/models.py:86
 msgid "Floor"
 msgstr "Поверх"
 
-#: orders/forms.py:41 orders/models.py:87
+#: orders/forms.py:104 orders/models.py:87
 msgid "Intercom code"
 msgstr "Код домофону"
 
-#: orders/forms.py:42
+#: orders/forms.py:105
 msgid "Select date"
 msgstr "Виберіть дату"
 
-#: orders/forms.py:43
+#: orders/forms.py:106
 msgid "Select time"
 msgstr "Виберіть час"
 
-#: orders/forms.py:44
+#: orders/forms.py:107
 msgid "e.g., parking details, how to find the entrance..."
 msgstr "наприклад, деталі паркування, як знайти вхід..."
 
-#: orders/forms.py:64
+#: orders/forms.py:129
 msgid "Cleaning Type"
 msgstr "Тип прибирання"
 
-#: orders/forms.py:69 orders/models.py:113 templates/core/pricing.html:46
-#: templates/core/services.html:39
+#: orders/forms.py:134 orders/models.py:119 templates/core/pricing.html:72
+#: templates/core/services.html:59
 msgid "Additional Services"
 msgstr "Додаткові послуги"
 
@@ -1019,11 +1085,11 @@ msgstr "Очистити"
 msgid "Cleaners"
 msgstr "Очистити"
 
-#: orders/models.py:60 templates/core/index.html:211
+#: orders/models.py:60 templates/core/index.html:212
 msgid "Number of rooms"
 msgstr "Кількість кімнат"
 
-#: orders/models.py:61 templates/core/index.html:215
+#: orders/models.py:61 templates/core/index.html:216
 msgid "Number of bathrooms"
 msgstr "Кількість ванних кімнат"
 
@@ -1043,8 +1109,8 @@ msgstr "Деталі додаткових послуг"
 msgid "Total price"
 msgstr "Загальна вартість"
 
-#: orders/models.py:67 templates/core/_emblem_hero.html:182
-#: templates/core/_emblem_hero.html:199 templates/core/index.html:965
+#: orders/models.py:67 templates/core/_emblem_hero.html:242
+#: templates/core/_emblem_hero.html:259 templates/core/index.html:973
 msgid "Frequency"
 msgstr "Частота"
 
@@ -1057,7 +1123,7 @@ msgid "Assigned Cleaner"
 msgstr ""
 
 #: orders/models.py:75 templates/accounts/order_edit.html:70
-#: templates/core/index.html:185 templates/core/index.html:930
+#: templates/core/index.html:186 templates/core/index.html:938
 msgid "Private house"
 msgstr "Приватний будинок"
 
@@ -1074,7 +1140,6 @@ msgid "Phone number"
 msgstr "Номер телефону"
 
 #: orders/models.py:79 templates/core/legal/privacy_policy.html:24
-#: venv/Lib/site-packages/django/db/models/fields/__init__.py:1845
 msgid "Email address"
 msgstr "Адреса електронної пошти"
 
@@ -1134,50 +1199,48 @@ msgstr "Статус оплати"
 msgid "Stripe Session ID"
 msgstr "ID сесії Stripe"
 
-#: orders/models.py:98
+#: orders/models.py:104
 msgid "Creation date"
 msgstr "Дата створення"
 
-#: orders/models.py:99
+#: orders/models.py:105
 msgid "Update date"
 msgstr "Дата оновлення"
 
-#: orders/models.py:124 products/models.py:91 templates/core/index.html:443
+#: orders/models.py:130 products/models.py:91 templates/core/index.html:444
 #: templates/core/legal/terms.html:24
-#: venv/Lib/site-packages/django/forms/formsets.py:484
-#: venv/Lib/site-packages/django/forms/formsets.py:491
 msgid "Order"
 msgstr "Замовлення"
 
-#: orders/models.py:125
+#: orders/models.py:131
 msgid "Orders"
 msgstr "Замовлення"
 
-#: orders/models.py:145
+#: orders/models.py:151
 msgid "Processed Stripe Event"
 msgstr ""
 
-#: orders/models.py:146
+#: orders/models.py:152
 #, fuzzy
 #| msgid "Payment Status"
 msgid "Processed Stripe Events"
 msgstr "Статус оплати"
 
-#: orders/views.py:190
+#: orders/views.py:204
 #, python-format
 msgid "Town selected: %(city)s. Calculate your price."
 msgstr ""
 
-#: orders/views.py:193
+#: orders/views.py:207 orders/views.py:342
 msgid "Your session has expired. Please calculate the cost again."
 msgstr "Ваша сесія закінчилася. Будь ласка, розрахуйте вартість знову."
 
-#: orders/views.py:200
+#: orders/views.py:214
 msgid "Invalid order summary data. Please calculate the cost again."
 msgstr ""
 "Недійсні дані підсумку замовлення. Будь ласка, розрахуйте вартість знову."
 
-#: orders/views.py:219
+#: orders/views.py:237
 #, python-brace-format
 msgid ""
 "\n"
@@ -1186,34 +1249,38 @@ msgstr ""
 "\n"
 "[Система] Додано непогашений штраф у розмірі {fee} zł."
 
-#: orders/views.py:274
+#: orders/views.py:300
 msgid "Please correct the errors below."
 msgstr "Будь ласка, виправте помилки нижче."
 
-#: orders/views.py:338
+#: orders/views.py:348
+msgid "Invalid date."
+msgstr "Некорректна дата."
+
+#: orders/views.py:432
 msgid "Kitchen Cleaning service is not available at the moment."
 msgstr "Послуга 'Прибирання кухні' на даний момент недоступна."
 
-#: orders/views.py:342 orders/views.py:413 orders/views.py:462
+#: orders/views.py:436 orders/views.py:514 orders/views.py:566
 msgid "An unexpected error occurred. Please try again."
 msgstr "Сталася несподівана помилка. Будь ласка, спробуйте ще раз."
 
-#: orders/views.py:354
+#: orders/views.py:448
 msgid "This order has already been paid for."
 msgstr "Це замовлення вже оплачено."
 
-#: orders/views.py:380
+#: orders/views.py:474
 msgid ""
 "An error occurred while creating the payment session. Please try again later."
 msgstr ""
 "Сталася помилка під час створення платіжної сесії. Будь ласка, спробуйте "
 "пізніше."
 
-#: orders/views.py:393
+#: orders/views.py:494
 msgid "Please select a service."
 msgstr "Будь ласка, виберіть послугу."
 
-#: orders/views.py:425
+#: orders/views.py:526
 msgid "Please select a main service to proceed."
 msgstr "Будь ласка, оберіть основну послугу, щоб продовжити."
 
@@ -1460,9 +1527,9 @@ msgstr "Ваш відгук було надіслано і він очікує �
 msgid "We appreciate you taking the time to share your feedback."
 msgstr "Ми цінуємо, що ви знайшли час, щоб поділитися своїм відгуком."
 
-#: reviews/review_success.html:13 templates/orders/order_success.html:26
+#: reviews/review_success.html:13 templates/orders/order_success.html:16
 #: templates/orders/payment_cancel.html:11
-#: templates/orders/payment_success.html:12
+#: templates/orders/payment_success.html:13
 #: templates/reviews/review_success.html:14
 msgid "Back to main page"
 msgstr "Повернутися на головну сторінку"
@@ -1481,7 +1548,7 @@ msgid "scheduled for"
 msgstr "заплановане на"
 
 #: templates/accounts/cancel_order_confirm.html:16
-#: templates/accounts/order_list.html:13
+#: templates/accounts/order_list.html:31
 msgid "Attention!"
 msgstr "Увага!"
 
@@ -1516,8 +1583,8 @@ msgid "No, Go Back"
 msgstr "Ні, повернутися"
 
 #: templates/accounts/login.html:3 templates/accounts/login.html:17
-#: templates/accounts/login.html:63 templates/accounts/register.html:134
-#: templates/base.html:262 templates/base.html:387
+#: templates/accounts/login.html:66 templates/accounts/register.html:152
+#: templates/base.html:273 templates/base.html:398
 msgid "Login"
 msgstr "Увійти"
 
@@ -1525,46 +1592,39 @@ msgstr "Увійти"
 msgid "Welcome back! Please enter your details."
 msgstr "З поверненням! Введіть ваші дані."
 
-#: templates/accounts/login.html:28
+#: templates/accounts/login.html:29
 msgid "Invalid username or password. Please try again."
 msgstr "Невірне ім'я користувача або пароль. Спробуйте ще раз."
 
-#: templates/accounts/login.html:35
-#, fuzzy
-#| msgid "User"
-msgid "Username"
-msgstr "Користувач"
-
-#: templates/accounts/login.html:43
+#: templates/accounts/login.html:46
 #, fuzzy
 #| msgid "password"
 msgid "Password"
 msgstr "пароль"
 
-#: templates/accounts/login.html:56
+#: templates/accounts/login.html:59
 msgid "Remember me"
 msgstr "Запам'ятати мене"
 
-#: templates/accounts/login.html:59
+#: templates/accounts/login.html:62
 msgid "Forgot password?"
 msgstr "Забули пароль?"
 
-#: templates/accounts/login.html:69 templates/accounts/register.html:128
-#: templates/core/index.html:170
-#: venv/Lib/site-packages/django/utils/text.py:323
+#: templates/accounts/login.html:72 templates/accounts/register.html:146
+#: templates/core/index.html:171
 msgid "or"
 msgstr "або"
 
-#: templates/accounts/login.html:74
+#: templates/accounts/login.html:77
 msgid "Don't have an account?"
 msgstr "Немає акаунту?"
 
-#: templates/accounts/login.html:75
+#: templates/accounts/login.html:78
 msgid "Sign up"
 msgstr "Зареєструватися"
 
 #: templates/accounts/order_detail.html:4
-#: templates/accounts/order_detail.html:10 templates/core/index.html:454
+#: templates/accounts/order_detail.html:10 templates/core/index.html:455
 msgid "Order Details"
 msgstr "Деталі замовлення"
 
@@ -1610,13 +1670,13 @@ msgid "Options"
 msgstr "Опції"
 
 #: templates/accounts/order_edit.html:66 templates/accounts/order_edit.html:143
-#: templates/core/index.html:339
+#: templates/core/index.html:340
 msgid "Bring a vacuum cleaner"
 msgstr "Привезти пилосос"
 
 #: templates/accounts/order_edit.html:73 templates/accounts/order_edit.html:156
-#: templates/core/_emblem_hero.html:160 templates/core/_emblem_hero.html:161
-#: templates/core/index.html:247 templates/core/index.html:364
+#: templates/core/_emblem_hero.html:220 templates/core/_emblem_hero.html:221
+#: templates/core/index.html:248 templates/core/index.html:365
 msgid "Additional services"
 msgstr "Додаткові послуги"
 
@@ -1636,21 +1696,21 @@ msgstr "Скасувати"
 msgid "New Cost"
 msgstr "Нова вартість"
 
-#: templates/accounts/order_edit.html:128 templates/core/index.html:320
+#: templates/accounts/order_edit.html:128 templates/core/index.html:321
 msgid "Base cost"
 msgstr "Базова вартість"
 
-#: templates/accounts/order_edit.html:142 templates/core/index.html:228
-#: templates/core/index.html:338
+#: templates/accounts/order_edit.html:142 templates/core/index.html:229
+#: templates/core/index.html:339
 msgid "Equipment"
 msgstr "Обладнання"
 
-#: templates/accounts/order_edit.html:149 templates/core/index.html:178
-#: templates/core/index.html:355
+#: templates/accounts/order_edit.html:149 templates/core/index.html:179
+#: templates/core/index.html:356
 msgid "Object Type"
 msgstr "Тип об'єкта"
 
-#: templates/accounts/order_edit.html:150 templates/core/index.html:356
+#: templates/accounts/order_edit.html:150 templates/core/index.html:357
 msgid "Private House"
 msgstr "Приватний будинок"
 
@@ -1658,30 +1718,30 @@ msgstr "Приватний будинок"
 msgid "The final price will be recalculated upon saving."
 msgstr "Остаточна ціна буде перерахована після збереження."
 
-#: templates/accounts/order_edit.html:239 templates/core/index.html:810
-#: templates/core/index.html:904
+#: templates/accounts/order_edit.html:239 templates/core/index.html:811
+#: templates/core/index.html:912
 msgid "Area"
 msgstr "Площа"
 
-#: templates/accounts/order_edit.html:243 templates/core/index.html:329
-#: templates/core/index.html:814
+#: templates/accounts/order_edit.html:243 templates/core/index.html:330
+#: templates/core/index.html:815
 msgid "Rooms and bathrooms"
 msgstr "Кімнати та ванні"
 
-#: templates/accounts/order_edit.html:244 templates/core/index.html:815
+#: templates/accounts/order_edit.html:244 templates/core/index.html:816
 msgid "room(s)"
 msgstr "кімната(и)"
 
-#: templates/accounts/order_edit.html:244 templates/core/index.html:815
+#: templates/accounts/order_edit.html:244 templates/core/index.html:816
 msgid "bathroom(s)"
 msgstr "ванна(і)"
 
-#: templates/accounts/order_list.html:4 templates/accounts/order_list.html:9
-#: templates/base.html:251 templates/base.html:377
+#: templates/accounts/order_list.html:4 templates/accounts/order_list.html:27
+#: templates/base.html:262 templates/base.html:388
 msgid "My Orders"
 msgstr "Мої замовлення"
 
-#: templates/accounts/order_list.html:13
+#: templates/accounts/order_list.html:31
 #, python-format
 msgid ""
 "You have an outstanding penalty of <strong>%(penalty_balance|floatformat:2)s "
@@ -1691,28 +1751,32 @@ msgstr ""
 "<strong>%(penalty_balance|floatformat:2)s zł</strong>. Ця сума буде "
 "автоматично додана до вашого наступного замовлення."
 
-#: templates/accounts/order_list.html:22
+#: templates/accounts/order_list.html:40
 msgid "Order #"
 msgstr "Замовлення №"
 
-#: templates/accounts/order_list.html:23
+#: templates/accounts/order_list.html:41
 msgid "Date"
 msgstr "Дата"
 
-#: templates/accounts/order_list.html:24
+#: templates/accounts/order_list.html:42
 msgid "Total Price"
 msgstr "Загальна ціна"
 
-#: templates/accounts/order_list.html:37
+#: templates/accounts/order_list.html:55
 msgid "View Details"
 msgstr "Переглянути деталі"
 
-#: templates/accounts/order_list.html:45
+#: templates/accounts/order_list.html:65
 msgid "You don't have any orders yet."
 msgstr "У вас ще немає замовлень."
 
-#: templates/accounts/register.html:4 templates/accounts/register.html:122
-#: templates/base.html:263 templates/base.html:388
+#: templates/accounts/order_list.html:66
+msgid "Book your first cleaning"
+msgstr "Замовити перше прибирання"
+
+#: templates/accounts/register.html:4 templates/accounts/register.html:140
+#: templates/base.html:274 templates/base.html:399
 msgid "Register"
 msgstr "Зареєструватися"
 
@@ -1724,23 +1788,35 @@ msgstr "Створити акаунт"
 msgid "Join us and enjoy our services!"
 msgstr "Приєднуйтесь та користуйтесь нашими послугами!"
 
-#: templates/accounts/register.html:46
+#: templates/accounts/register.html:49
 msgid "Enter username"
 msgstr "Введіть ім'я користувача"
 
-#: templates/accounts/register.html:66
+#: templates/accounts/register.html:70
 msgid "Enter email"
 msgstr "Введіть email"
 
-#: templates/accounts/register.html:83
+#: templates/accounts/register.html:84
+msgid "Generate password"
+msgstr "Згенерувати пароль"
+
+#: templates/accounts/register.html:93
 msgid "Enter password"
 msgstr "Введіть пароль"
 
-#: templates/accounts/register.html:107
+#: templates/accounts/register.html:108
+msgid "Copy"
+msgstr "Копіювати"
+
+#: templates/accounts/register.html:110
+msgid "Password generated — copy and save it now, it is shown only once."
+msgstr "Пароль згенеровано — скопіюйте та збережіть його зараз, його показано лише один раз."
+
+#: templates/accounts/register.html:125
 msgid "Confirm password"
 msgstr "Підтвердіть пароль"
 
-#: templates/accounts/register.html:133
+#: templates/accounts/register.html:151
 msgid "Already have an account?"
 msgstr "Вже є акаунт?"
 
@@ -1748,11 +1824,11 @@ msgstr "Вже є акаунт?"
 msgid "Auto-translate and Save"
 msgstr "Автоматичний переклад та збереження"
 
-#: templates/base.html:21
+#: templates/base.html:27
 msgid "Cleaning Services in Warsaw"
 msgstr "Послуги прибирання у Варшаві"
 
-#: templates/base.html:24
+#: templates/base.html:30
 msgid ""
 "Professional cleaning of apartments, houses and offices in Warsaw. Order "
 "online in 1 minute."
@@ -1760,157 +1836,162 @@ msgstr ""
 "Професійне прибирання квартир, будинків та офісів у Варшаві. Замовляйте "
 "онлайн за 1 хвилину."
 
-#: templates/base.html:30
+#: templates/base.html:36
 msgid "Professional cleaning services. Click to calculate price."
 msgstr "Професійні клінінгові послуги. Натисніть, щоб розрахувати вартість."
 
-#: templates/base.html:160 templates/base.html:287 templates/base.html:312
-#: templates/core/index.html:470
+#: templates/base.html:171 templates/base.html:298 templates/base.html:323
+#: templates/core/index.html:471
 msgid "An individual approach to the cleanliness of your space."
 msgstr "Індивідуальний підхід до чистоти вашого простору."
 
-#: templates/base.html:232 templates/base.html:317 templates/base.html:418
-#: templates/core/index.html:5
+#: templates/base.html:243 templates/base.html:328 templates/base.html:450
+#: templates/core/_emblem_hero.html:115 templates/core/index.html:5
+#: templates/core/index.html:7
 msgid "Home"
 msgstr "Головна"
 
-#: templates/base.html:234 templates/base.html:319 templates/base.html:420
-#: templates/core/_emblem_hero.html:256 templates/core/emblem.html:22
-#: templates/core/legal/terms.html:29
+#: templates/base.html:245 templates/base.html:330 templates/base.html:452
+#: templates/core/_emblem_hero.html:116 templates/core/_emblem_hero.html:316
+#: templates/core/emblem.html:22 templates/core/legal/terms.html:29
 msgid "Services"
 msgstr "Послуги"
 
-#: templates/base.html:236 templates/base.html:321 templates/base.html:422
-#: templates/core/windows.html:7 templates/core/windows.html:21
+#: templates/base.html:247 templates/base.html:332 templates/base.html:454
+#: templates/core/_emblem_hero.html:118 templates/core/windows.html:7
+#: templates/core/windows.html:9 templates/core/windows.html:24
 msgid "Window Cleaning"
 msgstr "Миття вікон"
 
-#: templates/base.html:237 templates/base.html:322 templates/base.html:423
-#: templates/core/kitchen_cleaning.html:6
+#: templates/base.html:248 templates/base.html:333 templates/base.html:455
+#: templates/core/_emblem_hero.html:119 templates/core/kitchen_cleaning.html:6
+#: templates/core/kitchen_cleaning.html:8
 msgid "Kitchen Cleaning"
 msgstr "Прибирання кухні"
 
-#: templates/base.html:238 templates/base.html:323 templates/base.html:424
+#: templates/base.html:249 templates/base.html:334 templates/base.html:456
 msgid "Our Services & Pricing"
 msgstr "Наші послуги та вартість"
 
-#: templates/base.html:239 templates/base.html:324 templates/base.html:425
-#: templates/core/about.html:4
+#: templates/base.html:250 templates/base.html:335 templates/base.html:457
+#: templates/core/_emblem_hero.html:120 templates/core/about.html:4
+#: templates/core/about.html:6
 msgid "About us"
 msgstr "Про нас"
 
-#: templates/base.html:256 templates/base.html:382
+#: templates/base.html:267 templates/base.html:393
 msgid "Logout"
 msgstr "Вийти"
 
-#: templates/base.html:329 templates/core/legal/terms.html:15
+#: templates/base.html:340 templates/core/legal/terms.html:15
 msgid "Contact"
 msgstr "Контакт"
 
-#: templates/base.html:373 templates/core/_emblem_hero.html:51
+#: templates/base.html:384 templates/core/_emblem_hero.html:58
 msgid "Account"
 msgstr "Рахунок"
 
-#: templates/base.html:426 templates/base.html:458
+#: templates/base.html:458 templates/base.html:490
 #: templates/core/legal/privacy_policy.html:4
 #: templates/core/legal/privacy_policy.html:9
 msgid "Privacy Policy"
 msgstr "Політика конфіденційності"
 
-#: templates/base.html:427
+#: templates/base.html:459
 msgid "Terms"
 msgstr "Умови користування"
 
-#: templates/base.html:457
+#: templates/base.html:489
 msgid "We use cookies to ensure the proper functioning of our website."
 msgstr ""
 "Ми використовуємо файли cookie для забезпечення належної роботи нашого веб-"
 "сайту."
 
-#: templates/base.html:461
+#: templates/base.html:493
 msgid "Accept"
 msgstr "Прийняти"
 
-#: templates/base.html:462
+#: templates/base.html:494
 msgid "Decline"
 msgstr "Відхилити"
 
-#: templates/base.html:473 templates/core/_emblem_hero.html:55
-#: templates/core/_emblem_hero.html:93 templates/core/_emblem_hero.html:104
-#: templates/core/_emblem_hero.html:236 templates/core/index.html:455
+#: templates/base.html:505 templates/core/_emblem_hero.html:62
+#: templates/core/_emblem_hero.html:112 templates/core/_emblem_hero.html:144
+#: templates/core/_emblem_hero.html:155 templates/core/_emblem_hero.html:296
+#: templates/core/index.html:456
 msgid "Close"
 msgstr "Закрити"
 
-#: templates/base.html:480
+#: templates/base.html:512
 msgid "Zostaw swoje dane"
 msgstr "Залиште свої дані"
 
-#: templates/base.html:481
+#: templates/base.html:513
 msgid "Skontaktujemy się z Tobą w ciągu 15 minut"
 msgstr "Ми зв'яжемося з вами протягом 15 хвилин"
 
-#: templates/base.html:496
+#: templates/base.html:528
 msgid "Twój numer telefonu"
 msgstr "Ваш номер телефону"
 
-#: templates/base.html:507
+#: templates/base.html:539
 msgid "Twoje imię"
 msgstr "Ваше ім'я"
 
-#: templates/base.html:518
+#: templates/base.html:550
 msgid "Twój email"
 msgstr "Ваша електронна адреса"
 
-#: templates/base.html:528
+#: templates/base.html:560
 msgid "Wiadomość (opcjonalnie)"
 msgstr "Повідомлення (опціонально)"
 
-#: templates/base.html:535
+#: templates/base.html:567
 msgid "Wyrażam zgodę na przetwarzanie moich danych osobowych."
 msgstr "Я даю згоду на обробку моїх персональних даних."
 
-#: templates/base.html:536
+#: templates/base.html:568
 msgid "Polityka Prywatności"
 msgstr "Політика конфіденційності"
 
-#: templates/base.html:541
+#: templates/base.html:573
 msgid "WYŚLIJ ZGŁOSZENIE"
 msgstr "НАДІСЛАТИ ЗАЯВКУ"
 
-#: templates/base.html:547
+#: templates/base.html:579
 #, python-format
 msgid "-25%% dla nowych klientów!"
 msgstr "-25%% для нових клієнтів!"
 
-#: templates/base.html:558
+#: templates/base.html:590
 msgid "Dziękujemy!"
 msgstr "Дякуємо!"
 
-#: templates/base.html:559
+#: templates/base.html:591
 msgid "Skontaktujemy się z Tobą wkrótce."
 msgstr "Ми зв'яжемося з вами найближчим часом."
 
-#: templates/base.html:561
+#: templates/base.html:593
 msgid "Oblicz cenę teraz"
 msgstr "Розрахуйте ціну зараз"
 
-#: templates/base.html:565
+#: templates/base.html:597
 msgid "Otrzymaj odpowiedź na Telegramie"
 msgstr "Отримайте відповідь у Telegram"
 
-#: templates/base.html:572
+#: templates/base.html:604
 msgid "Lub zadzwoń:"
 msgstr "Або зателефонуйте:"
 
-#: templates/base.html:687
+#: templates/base.html:720
 msgid "Proszę wypełnić wszystkie wymagane pola."
 msgstr "Будь ласка, заповніть всі обов'язкові поля."
 
-#: templates/base.html:695
+#: templates/base.html:728
 msgid "Proszę podać prawidłowy adres email."
 msgstr "Введіть правильну адресу електронної пошти."
 
-#: templates/base.html:737 templates/base.html:742
+#: templates/base.html:778 templates/base.html:783
 msgid "Wystąpił błąd. Spróbuj ponownie."
 msgstr "Сталася помилка. Спробуйте ще раз."
 
@@ -1918,269 +1999,274 @@ msgstr "Сталася помилка. Спробуйте ще раз."
 msgid "Gold Clean emblem"
 msgstr "Емблема Gold Clean"
 
-#: templates/core/_emblem_hero.html:22
+#: templates/core/_emblem_hero.html:29
 msgid "Pick your town."
 msgstr "Виберіть своє місто."
 
-#: templates/core/_emblem_hero.html:23
+#: templates/core/_emblem_hero.html:30
 msgid "See your price."
 msgstr "Дізнайтеся свою ціну."
 
-#: templates/core/_emblem_hero.html:24
+#: templates/core/_emblem_hero.html:31
 msgid "Book in a minute."
 msgstr "Замовлення за хвилину."
 
-#: templates/core/_emblem_hero.html:30
+#: templates/core/_emblem_hero.html:37
 msgid "Location is not supported here — pick your town manually."
 msgstr "Геолокація не підтримується — виберіть місто вручну."
 
-#: templates/core/_emblem_hero.html:31
+#: templates/core/_emblem_hero.html:38
 msgid "Location unavailable — pick your town manually."
 msgstr "Геолокація недоступна — виберіть місто вручну."
 
-#: templates/core/_emblem_hero.html:32
+#: templates/core/_emblem_hero.html:39
 msgid "You seem to be outside the Warsaw area — pick your town manually."
 msgstr "Схоже, ви за межами Варшави — виберіть місто вручну."
 
-#: templates/core/_emblem_hero.html:33
+#: templates/core/_emblem_hero.html:40
 msgid "Find your town"
 msgstr "Знайдіть своє місто"
 
-#: templates/core/_emblem_hero.html:34
+#: templates/core/_emblem_hero.html:41
 msgid "Start typing your town…"
 msgstr "Почніть вводити назву вашого міста…"
 
-#: templates/core/_emblem_hero.html:36
+#: templates/core/_emblem_hero.html:43
 msgid "Use my location"
 msgstr "Використати мою геолокацію"
 
-#: templates/core/_emblem_hero.html:41
+#: templates/core/_emblem_hero.html:48
 msgid "Zoom in"
 msgstr "Збільшити"
 
-#: templates/core/_emblem_hero.html:42
+#: templates/core/_emblem_hero.html:49
 msgid "Zoom out"
 msgstr "Зменшити"
 
-#: templates/core/_emblem_hero.html:60
+#: templates/core/_emblem_hero.html:67
 #, fuzzy, python-format
 #| msgid "New client? Get -25% on your first order!"
 msgid "25%% off your first order"
 msgstr "Новий клієнт? Отримайте -25% на перше замовлення!"
 
-#: templates/core/_emblem_hero.html:62
+#: templates/core/_emblem_hero.html:69 templates/core/_emblem_hero.html:124
 #, fuzzy
 #| msgid "My Orders"
 msgid "My orders"
 msgstr "Мої замовлення"
 
-#: templates/core/_emblem_hero.html:65
-#| msgid "Zoom out"
+#: templates/core/_emblem_hero.html:72
 msgid "Log out"
 msgstr "Вийти"
 
-#: templates/core/_emblem_hero.html:69
+#: templates/core/_emblem_hero.html:76
 msgid "Sign in to see your orders and recurring discounts."
-msgstr "Увійдіть, щоб бачити свої замовлення та знижки на регулярне прибирання."
+msgstr ""
+"Увійдіть, щоб бачити свої замовлення та знижки на регулярне прибирання."
 
-#: templates/core/_emblem_hero.html:71 templates/core/_emblem_hero.html:206
+#: templates/core/_emblem_hero.html:78 templates/core/_emblem_hero.html:127
+#: templates/core/_emblem_hero.html:266
 msgid "Create an account"
 msgstr "Створити акаунт"
 
-#: templates/core/_emblem_hero.html:72 templates/core/_emblem_hero.html:207
-#: templates/core/index.html:170
+#: templates/core/_emblem_hero.html:79 templates/core/_emblem_hero.html:126
+#: templates/core/_emblem_hero.html:267 templates/core/index.html:171
 #: templates/registration/password_reset_complete.html:9
 msgid "Log in"
 msgstr "Увійти"
 
-#: templates/core/_emblem_hero.html:97 templates/core/immersive.html:54
+#: templates/core/_emblem_hero.html:104 templates/core/_emblem_hero.html:114
+#: templates/core/_emblem_hero.html:315
+msgid "Main navigation"
+msgstr "Головна навігація"
+
+#: templates/core/_emblem_hero.html:108
+msgid "Menu"
+msgstr "Меню"
+
+#: templates/core/_emblem_hero.html:117 templates/core/_emblem_hero.html:317
+#: templates/core/emblem.html:23 templates/core/pricing.html:5
+#: templates/core/pricing.html:7 templates/core/pricing.html:17
+msgid "Pricing"
+msgstr "Ціни"
+
+#: templates/core/_emblem_hero.html:148 templates/core/_emblem_hero.html:329
+#: templates/core/immersive.html:58
 msgid "Calculate my price"
 msgstr "Розрахувати мою ціну"
 
-#: templates/core/_emblem_hero.html:98
+#: templates/core/_emblem_hero.html:149
 msgid "Quick quote"
 msgstr "Швидка оцінка"
 
-#: templates/core/_emblem_hero.html:105
+#: templates/core/_emblem_hero.html:156
 msgid "Price in 30 seconds"
 msgstr "Ціна за 30 секунд"
 
-#: templates/core/_emblem_hero.html:106
+#: templates/core/_emblem_hero.html:157
 msgid "Pick your service and see the price instantly."
 msgstr "Виберіть послугу і одразу побачите ціну."
 
-#: templates/core/_emblem_hero.html:109
+#: templates/core/_emblem_hero.html:160
 msgid "Step"
 msgstr "Крок"
 
-#: templates/core/_emblem_hero.html:121 templates/core/services.html:31
-msgid "from"
-msgstr "від"
-
-#: templates/core/_emblem_hero.html:124
-msgid "No services available yet"
-msgstr "Послуги поки недоступні"
-
-#: templates/core/_emblem_hero.html:130 templates/core/_emblem_hero.html:195
-#: templates/core/index.html:894
-msgid "Rooms"
-msgstr "Кімнати"
-
-#: templates/core/_emblem_hero.html:132
-msgid "Fewer rooms"
-msgstr "Кількість кімнат"
-
-#: templates/core/_emblem_hero.html:134
-msgid "More rooms"
-msgstr "Більше кімнат"
-
-#: templates/core/_emblem_hero.html:138 templates/core/_emblem_hero.html:196
-#: templates/core/index.html:894
-msgid "Bathrooms"
-msgstr "Санвузли"
-
-#: templates/core/_emblem_hero.html:140
-msgid "Fewer bathrooms"
-msgstr "Кількість ванних кімнат"
-
-#: templates/core/_emblem_hero.html:142
-msgid "More bathrooms"
-msgstr "ванна(і)"
-
-#: templates/core/_emblem_hero.html:146 templates/core/_emblem_hero.html:197
-msgid "Area, m²"
-msgstr "Площа в м²"
-
-#: templates/core/_emblem_hero.html:148
-msgid "Less area"
-msgstr "Менша площа"
-
-#: templates/core/_emblem_hero.html:150
-msgid "More area"
-msgstr "Більше"
-
-#: templates/core/_emblem_hero.html:159
-msgid "Add extras"
-msgstr "Додати додаткові послуги"
-
-#: templates/core/_emblem_hero.html:169
-msgid "Less"
-msgstr "Менше"
-
-#: templates/core/_emblem_hero.html:171
-msgid "More"
-msgstr "Більше"
-
-#: templates/core/_emblem_hero.html:183 templates/core/index.html:877
-msgid "One-time"
-msgstr "Разове прибирання"
-
-#: templates/core/_emblem_hero.html:185 templates/core/index.html:878
-msgid "Weekly"
-msgstr "Щотижня"
-
-#: templates/core/_emblem_hero.html:186 templates/core/index.html:157
-#: templates/core/index.html:879
-msgid "Every 2 weeks"
-msgstr "Кожні 2 тижні"
-
-#: templates/core/_emblem_hero.html:187 templates/core/index.html:880
-msgid "Monthly"
-msgstr "Щомісяця"
-
-#: templates/core/_emblem_hero.html:198
-msgid "Extras"
-msgstr "Додати додаткові послуги"
-
-#: templates/core/_emblem_hero.html:200 templates/core/_emblem_hero.html:243
+#: templates/core/_emblem_hero.html:167 templates/core/_emblem_hero.html:260
+#: templates/core/_emblem_hero.html:303
 msgid "Town"
 msgstr "Місто"
 
-#: templates/core/_emblem_hero.html:201
-#: venv/Lib/site-packages/modeltranslation/widgets.py:32
+#: templates/core/_emblem_hero.html:169 templates/core/index.html:198
+msgid "Select..."
+msgstr "Виберіть..."
+
+#: templates/core/_emblem_hero.html:180 templates/core/services.html:50
+msgid "from"
+msgstr "від"
+
+#: templates/core/_emblem_hero.html:184
+msgid "No services available yet"
+msgstr "Послуги поки недоступні"
+
+#: templates/core/_emblem_hero.html:190 templates/core/_emblem_hero.html:255
+#: templates/core/index.html:902
+msgid "Rooms"
+msgstr "Кімнати"
+
+#: templates/core/_emblem_hero.html:192
+msgid "Fewer rooms"
+msgstr "Кількість кімнат"
+
+#: templates/core/_emblem_hero.html:194
+msgid "More rooms"
+msgstr "Більше кімнат"
+
+#: templates/core/_emblem_hero.html:198 templates/core/_emblem_hero.html:256
+#: templates/core/index.html:902
+msgid "Bathrooms"
+msgstr "Санвузли"
+
+#: templates/core/_emblem_hero.html:200
+msgid "Fewer bathrooms"
+msgstr "Кількість ванних кімнат"
+
+#: templates/core/_emblem_hero.html:202
+msgid "More bathrooms"
+msgstr "ванна(і)"
+
+#: templates/core/_emblem_hero.html:206 templates/core/_emblem_hero.html:209
+#: templates/core/_emblem_hero.html:257 templates/orders/create_order.html:46
+msgid "Area, m²"
+msgstr "Площа в м²"
+
+#: templates/core/_emblem_hero.html:208
+msgid "Less area"
+msgstr "Менша площа"
+
+#: templates/core/_emblem_hero.html:210
+msgid "More area"
+msgstr "Більше"
+
+#: templates/core/_emblem_hero.html:219
+msgid "Add extras"
+msgstr "Додати додаткові послуги"
+
+#: templates/core/_emblem_hero.html:229
+msgid "Less"
+msgstr "Менше"
+
+#: templates/core/_emblem_hero.html:231
+msgid "More"
+msgstr "Більше"
+
+#: templates/core/_emblem_hero.html:243 templates/core/index.html:882
+msgid "One-time"
+msgstr "Разове прибирання"
+
+#: templates/core/_emblem_hero.html:245 templates/core/index.html:883
+msgid "Weekly"
+msgstr "Щотижня"
+
+#: templates/core/_emblem_hero.html:246 templates/core/index.html:158
+#: templates/core/index.html:884
+msgid "Every 2 weeks"
+msgstr "Кожні 2 тижні"
+
+#: templates/core/_emblem_hero.html:247 templates/core/index.html:885
+msgid "Monthly"
+msgstr "Щомісяця"
+
+#: templates/core/_emblem_hero.html:258
+msgid "Extras"
+msgstr "Додати додаткові послуги"
+
+#: templates/core/_emblem_hero.html:261
 msgid "None"
 msgstr "Немає"
 
-#: templates/core/_emblem_hero.html:204
+#: templates/core/_emblem_hero.html:264
 msgid "Weekly and monthly discounts are available for registered clients."
 msgstr "Щотижневі та щомісячні знижки доступні зареєстрованим клієнтам."
 
-#: templates/core/_emblem_hero.html:215
+#: templates/core/_emblem_hero.html:275
 msgid "Back"
 msgstr "Назад"
 
-#: templates/core/_emblem_hero.html:216 templates/core/index.html:575
+#: templates/core/_emblem_hero.html:276 templates/core/index.html:576
 msgid "Next"
 msgstr "Наступний"
 
-#: templates/core/_emblem_hero.html:225
+#: templates/core/_emblem_hero.html:285
 msgid "Book this price"
 msgstr "Оформити за цією ціною"
 
-#: templates/core/_emblem_hero.html:226
+#: templates/core/_emblem_hero.html:286
 msgid "You finish on the classic order page — your selection carries over."
 msgstr ""
 "Оформлення завершиться на класичній сторінці замовлення — ваш вибір "
 "збережеться."
 
-#: templates/core/_emblem_hero.html:232
+#: templates/core/_emblem_hero.html:292
 msgid "Thank you! We will contact you shortly."
 msgstr "Ми отримали ваш запит і зв'яжемося з вами найближчим часом."
 
-#: templates/core/_emblem_hero.html:233
+#: templates/core/_emblem_hero.html:293
 msgid "Something went wrong. Please try again."
 msgstr "Сталася несподівана помилка. Будь ласка, спробуйте ще раз."
 
-#: templates/core/_emblem_hero.html:237
+#: templates/core/_emblem_hero.html:297
 msgid "Quick quote in 1 minute"
 msgstr "Швидка оцінка за 1 хвилину"
 
-#: templates/core/_emblem_hero.html:238
+#: templates/core/_emblem_hero.html:298
 msgid "Leave your details — we will call you back with a price."
 msgstr "Залиште контакти — передзвонимо з ціною."
 
-#: templates/core/_emblem_hero.html:240
+#: templates/core/_emblem_hero.html:300
 msgid "Your name"
 msgstr "Ваше повне ім'я"
 
-#: templates/core/_emblem_hero.html:246
+#: templates/core/_emblem_hero.html:306
 msgid "Send request"
 msgstr "1. Залиште заявку"
 
-#: templates/core/_emblem_hero.html:250
+#: templates/core/_emblem_hero.html:310
 msgid "Gold Clean logo"
 msgstr "Gold Clean зобов'язується:"
 
-#: templates/core/_emblem_hero.html:255
-msgid "Main navigation"
-msgstr "Головна навігація"
-
-#: templates/core/_emblem_hero.html
-msgid "Menu"
-msgstr "Меню"
-
-#: templates/core/_emblem_hero.html:257 templates/core/emblem.html:23
-#: templates/core/pricing.html:5 templates/core/pricing.html:14
-msgid "Pricing"
-msgstr "Ціни"
-
-#: templates/core/_emblem_hero.html:258 templates/core/emblem.html:24
+#: templates/core/_emblem_hero.html:318 templates/core/emblem.html:24
 msgid "Book"
 msgstr "Замовити"
 
-#: templates/core/_emblem_hero.html:259 templates/core/emblem.html:25
-msgid "3D tour"
-msgstr "3D-тур"
-
-#: templates/core/_emblem_hero.html:264
+#: templates/core/_emblem_hero.html:323
 msgid "Drag to spin · scroll to explore Warsaw"
 msgstr "Потягніть для обертання · прокручуйте, щоб досліджувати Варшаву"
 
-#: templates/core/_emblem_hero.html:267
+#: templates/core/_emblem_hero.html:326
 msgid "A perfectly clean home."
 msgstr "Ідеально чистий дім."
 
-#: templates/core/_emblem_hero.html:268
+#: templates/core/_emblem_hero.html:327
 msgid ""
 "Premium home and office cleaning in Warsaw. Sparkling results, eco-friendly "
 "products, a guaranteed finish — booked online in one minute."
@@ -2188,11 +2274,15 @@ msgstr ""
 "Преміум-прибирання домів і офісів у Варшаві. Блискучі результати, екологічні "
 "засоби, гарантоване завершення — онлайн-бронювання за одну хвилину."
 
-#: templates/core/_emblem_hero.html:272
+#: templates/core/_emblem_hero.html:330 templates/core/index.html:78
+msgid "ZŁÓŻ ZAMÓWIENIE"
+msgstr "ЗРОБИТИ ЗАМОВЛЕННЯ"
+
+#: templates/core/_emblem_hero.html:335
 msgid "Based in Warsaw."
 msgstr "Базуємося у Варшаві."
 
-#: templates/core/_emblem_hero.html:273
+#: templates/core/_emblem_hero.html:336
 msgid ""
 "Our city on the map — every gold dot is a town we serve. Tap yours, or start "
 "typing its name above."
@@ -2200,7 +2290,7 @@ msgstr ""
 "Наше місто на мапі — кожна золота крапка це місто, яке ми обслуговуємо. "
 "Торкніться свого або почніть вводити його назву вище."
 
-#: templates/core/about.html:5
+#: templates/core/about.html:5 templates/core/about.html:7
 msgid ""
 "Gold Clean is a team of professional cleaners in Warsaw. We use eco-friendly "
 "products and vetted staff to ensure the cleanliness of your home."
@@ -2209,11 +2299,11 @@ msgstr ""
 "використовуємо екологічно чисті засоби та перевірений персонал, щоб "
 "забезпечити чистоту вашої оселі."
 
-#: templates/core/about.html:12
+#: templates/core/about.html:14
 msgid "Our values and approach"
 msgstr "Наші цінності та підхід"
 
-#: templates/core/about.html:13
+#: templates/core/about.html:15
 msgid ""
 "We understand that in today's fast-paced world, every minute counts. We have "
 "an individual approach to the cleanliness of your space."
@@ -2221,11 +2311,11 @@ msgstr ""
 "Ми розуміємо, що в сучасному швидкому світі кожна хвилина на рахунку. У нас "
 "індивідуальний підхід до чистоти вашого простору."
 
-#: templates/core/about.html:21
+#: templates/core/about.html:23
 msgid "Personal Approach"
 msgstr "Індивідуальний підхід"
 
-#: templates/core/about.html:22
+#: templates/core/about.html:24
 msgid ""
 "We know that every home and office is unique, just like the people who live "
 "and work in them. Before we start cleaning, we carefully listen to your "
@@ -2237,11 +2327,11 @@ msgstr ""
 "звички. Наша мета — створити простір, у якому ви почуватиметеся "
 "найкомфортніше."
 
-#: templates/core/about.html:29
+#: templates/core/about.html:31
 msgid "Professionalism"
 msgstr "Професіоналізм"
 
-#: templates/core/about.html:30
+#: templates/core/about.html:32
 msgid ""
 "We work only with proven methods and safe products, paying attention to "
 "every detail. Our team consists of specialists who know how to find "
@@ -2253,11 +2343,11 @@ msgstr ""
 "вміють знаходити індивідуальні рішення для будь-якого завдання — від "
 "підтримуючого прибирання до складних генеральних."
 
-#: templates/core/about.html:37
+#: templates/core/about.html:39
 msgid "Time Saving"
 msgstr "Економія часу"
 
-#: templates/core/about.html:38
+#: templates/core/about.html:40
 msgid ""
 "We value your schedule. The cleaning is built around your timetable—quickly, "
 "precisely, without unnecessary calls or waiting. You can be sure: on the "
@@ -2269,11 +2359,11 @@ msgstr ""
 "призначений день і час наші фахівці будуть на місці та зроблять все, як "
 "домовлено."
 
-#: templates/core/about.html:45
+#: templates/core/about.html:47
 msgid "Reliability"
 msgstr "Надійність"
 
-#: templates/core/about.html:46
+#: templates/core/about.html:48
 msgid ""
 "We understand how important trust is when it comes to your home or office. "
 "We handle your property with care, guarantee confidentiality, and honestly "
@@ -2283,11 +2373,11 @@ msgstr ""
 "дбайливо ставимося до вашого майна, гарантуємо конфіденційність та чесно "
 "виконуємо свої зобов'язання."
 
-#: templates/core/about.html:53
+#: templates/core/about.html:55
 msgid "Health Care"
 msgstr "Турбота про здоров'я"
 
-#: templates/core/about.html:54
+#: templates/core/about.html:56
 msgid ""
 "We use hypoallergenic and safe products so that your space is always clean, "
 "fresh, and safe for the whole family, employees, and pets. Cleanliness is "
@@ -2297,11 +2387,11 @@ msgstr ""
 "був чистим, свіжим та безпечним для всієї родини, співробітників та домашніх "
 "тварин. Чистота — це не просто порядок; це здоров'я та легкість дихання."
 
-#: templates/core/about.html:60
+#: templates/core/about.html:62
 msgid "Our philosophy is simple:"
 msgstr "Наша філософія проста:"
 
-#: templates/core/about.html:62
+#: templates/core/about.html:64
 msgid ""
 "“When it’s clean around you—thoughts are clearer, energy is greater, and "
 "there is enough time for what’s important.”"
@@ -2327,122 +2417,122 @@ msgstr ""
 msgid "Footer navigation"
 msgstr "Увага!"
 
-#: templates/core/immersive.html:5
+#: templates/core/immersive.html:5 templates/core/immersive.html:7
 msgid "3D home tour"
 msgstr ""
 
-#: templates/core/immersive.html:6
+#: templates/core/immersive.html:6 templates/core/immersive.html:8
 msgid ""
 "Walk through a perfectly clean Warsaw home in first-person 3D: living room, "
 "kitchen and bathroom. Book cleaning online in 1 minute."
 msgstr ""
 
-#: templates/core/immersive.html:28
+#: templates/core/immersive.html:32
 msgid "Drag to look · WASD / arrows to walk · click a gold dot to enter a room"
 msgstr ""
 
-#: templates/core/immersive.html:30
+#: templates/core/immersive.html:34
 #, fuzzy
 #| msgid "Rooms / Bathrooms"
 msgid "Rooms of the home"
 msgstr "Кімнати / Ванні"
 
-#: templates/core/immersive.html:32 templates/core/immersive.html:57
+#: templates/core/immersive.html:36 templates/core/immersive.html:61
 msgid "Living room"
 msgstr ""
 
-#: templates/core/immersive.html:33 templates/core/immersive.html:62
+#: templates/core/immersive.html:37 templates/core/immersive.html:66
 #, fuzzy
 #| msgid "Kitchen Cleaning"
 msgid "Kitchen"
 msgstr "Прибирання кухні"
 
-#: templates/core/immersive.html:34 templates/core/immersive.html:67
+#: templates/core/immersive.html:38 templates/core/immersive.html:71
 msgid "Bathroom"
 msgstr "Санвузли"
 
-#: templates/core/immersive.html:38
+#: templates/core/immersive.html:42
 msgid "Auto tour"
 msgstr ""
 
-#: templates/core/immersive.html:39
+#: templates/core/immersive.html:43
 #, fuzzy
 #| msgid "Total price"
 msgid "Book / price"
 msgstr "Загальна вартість"
 
-#: templates/core/immersive.html:40
+#: templates/core/immersive.html:44
 msgid "Exit tour"
 msgstr ""
 
-#: templates/core/immersive.html:43
+#: templates/core/immersive.html:47
 msgid "Move"
 msgstr ""
 
-#: templates/core/immersive.html:44
+#: templates/core/immersive.html:48
 msgid "Walk forward"
 msgstr ""
 
-#: templates/core/immersive.html:45
+#: templates/core/immersive.html:49
 msgid "Walk left"
 msgstr ""
 
-#: templates/core/immersive.html:46
+#: templates/core/immersive.html:50
 msgid "Walk back"
 msgstr ""
 
-#: templates/core/immersive.html:47
+#: templates/core/immersive.html:51
 msgid "Walk right"
 msgstr ""
 
-#: templates/core/immersive.html:52
+#: templates/core/immersive.html:56
 msgid "Walk through a perfectly clean home"
 msgstr ""
 
-#: templates/core/immersive.html:53
+#: templates/core/immersive.html:57
 msgid ""
 "You are standing in the entrance. Look around, walk with WASD or the arrows, "
 "or jump straight to a room. Every surface you see is part of our standard, "
 "deep and post-renovation cleaning."
 msgstr ""
 
-#: templates/core/immersive.html:58
+#: templates/core/immersive.html:62
 msgid ""
 "Sofas, carpets, floors, windows and every shelf — dust-free and disinfected. "
 "We move carefully around your furniture and put everything back."
 msgstr ""
 
-#: templates/core/immersive.html:59
+#: templates/core/immersive.html:63
 #, fuzzy
 #| msgid "Window cleaning"
 msgid "See living-room cleaning"
 msgstr "Миття вікон"
 
-#: templates/core/immersive.html:63
+#: templates/core/immersive.html:67
 msgid ""
 "Degreased counters, cabinets, appliances and tiles. Eco-friendly products "
 "safe for food surfaces, with a guaranteed finish."
 msgstr ""
 
-#: templates/core/immersive.html:64
+#: templates/core/immersive.html:68
 #, fuzzy
 #| msgid "Kitchen cleaning"
 msgid "See kitchen cleaning"
 msgstr "Прибирання кухні"
 
-#: templates/core/immersive.html:68
+#: templates/core/immersive.html:72
 msgid ""
 "Limescale-free tiles, sanitised toilet, tub and sink, streak-free mirror and "
 "chrome. Hospital-grade hygiene for the room that needs it most."
 msgstr ""
 
-#: templates/core/immersive.html:69
+#: templates/core/immersive.html:73
 #, fuzzy
 #| msgid "Window cleaning"
 msgid "Book a cleaning"
 msgstr "Миття вікон"
 
-#: templates/core/index.html:6
+#: templates/core/index.html:6 templates/core/index.html:8
 msgid ""
 "Professional cleaning of apartments, houses and offices in Warsaw. We offer "
 "standard, deep, and post-renovation cleaning. Book online in 1 minute!"
@@ -2451,169 +2541,162 @@ msgstr ""
 "стандартне, глибоке та післяремонтне прибирання. Замовляйте онлайн за 1 "
 "хвилину!"
 
-#: templates/core/index.html:39
+#: templates/core/index.html:40
 msgid "Sprzątanie dla domu i biznesu w Warszawie"
 msgstr "Прибирання для дому та бізнесу у Варшаві"
 
-#: templates/core/index.html:43
+#: templates/core/index.html:44
 msgid "Dlaczego warto wybrać Gold Clean?"
 msgstr "Чому варто вибрати Gold Clean?"
 
-#: templates/core/index.html:51
+#: templates/core/index.html:52
 msgid "Doświadczony, sprawdzony personel"
 msgstr "Досвідчений, перевірений персонал"
 
-#: templates/core/index.html:58
+#: templates/core/index.html:59
 msgid "Ekologiczne i bezpieczne środki czystości"
 msgstr "Екологічні та безпечні засоби для прибирання"
 
-#: templates/core/index.html:65
+#: templates/core/index.html:66
 msgid "Przejrzyste ceny i szybkie terminy"
 msgstr "Прозорі ціни та швидкі терміни"
 
-#: templates/core/index.html:72
+#: templates/core/index.html:73
 msgid "Wszystkie ryzyka ubezpieczamy. Efekt gwarantujemy"
 msgstr "Ризики застраховані. Результат гарантовано"
 
-#: templates/core/index.html:77
-msgid "ZŁÓŻ ZAMÓWIENIE"
-msgstr "ЗРОБИТИ ЗАМОВЛЕННЯ"
-
-#: templates/core/index.html:81
+#: templates/core/index.html:82
 #, fuzzy
 #| msgid "Calculator"
 msgid "Scroll to calculator"
 msgstr "Перейти до калькулятора"
 
-#: templates/core/index.html:96
+#: templates/core/index.html:97
 msgid ""
 "Gold Clean winter 2027 scene: a lynx asleep on snow beside the golden logo"
 msgstr ""
 "Зимова сцена Gold Clean 2027: рись спить на снігу біля золотого логотипа"
 
-#: templates/core/index.html:132
+#: templates/core/index.html:133 templates/core/pricing.html:42
+#: templates/core/services.html:35
 msgid "Calculate cleaning cost"
 msgstr "Розрахувати вартість прибирання"
 
-#: templates/core/index.html:134 templates/core/index.html:321
+#: templates/core/index.html:135 templates/core/index.html:322
 msgid "Select cleaning type"
 msgstr "Виберіть тип прибирання"
 
-#: templates/core/index.html:138
+#: templates/core/index.html:139
 msgid "Cleaning Frequency"
 msgstr "Частота прибирання"
 
-#: templates/core/index.html:144
+#: templates/core/index.html:145
 msgid "One-time cleaning"
 msgstr "Разове прибирання"
 
-#: templates/core/index.html:151
+#: templates/core/index.html:152
 msgid "Once a month"
 msgstr "Раз на місяць"
 
-#: templates/core/index.html:163
+#: templates/core/index.html:164
 msgid "Once a week"
 msgstr "Раз на тиждень"
 
-#: templates/core/index.html:170
+#: templates/core/index.html:171
 msgid "register"
 msgstr "зареєструйтеся"
 
-#: templates/core/index.html:170
+#: templates/core/index.html:171
 msgid "to access subscription discounts!"
 msgstr "щоб отримати доступ до знижок за підпискою!"
 
-#: templates/core/index.html:183
+#: templates/core/index.html:184
 msgid "House icon"
 msgstr "Іконка будинку"
 
-#: templates/core/index.html:186
+#: templates/core/index.html:187
 msgid "Coefficient applies for larger area"
 msgstr "Коефіцієнт застосовується для більшої площі"
 
-#: templates/core/index.html:194 templates/orders/create_order.html:40
+#: templates/core/index.html:195 templates/orders/create_order.html:41
 msgid "Cleaning type"
 msgstr "Тип прибирання"
 
-#: templates/core/index.html:197
-msgid "Select..."
-msgstr "Виберіть..."
-
-#: templates/core/index.html:207
+#: templates/core/index.html:208
 msgid "Cleaning Parameters"
 msgstr "Параметри приміщення"
 
-#: templates/core/index.html:221
+#: templates/core/index.html:222
 msgid "Area in m²"
 msgstr "Площа в м²"
 
-#: templates/core/index.html:233
+#: templates/core/index.html:234
 msgid "Vacuum cleaner icon"
 msgstr "Іконка пилососа"
 
-#: templates/core/index.html:235
+#: templates/core/index.html:236
 msgid "You need a vacuum cleaner on the order"
 msgstr "Вам потрібен пилосос для замовлення"
 
-#: templates/core/index.html:236
+#: templates/core/index.html:237
 msgid "We will bring a small vacuum cleaner"
 msgstr "Ми привеземо маленький пилосос"
 
-#: templates/core/index.html:312
+#: templates/core/index.html:313
 msgid "Cost"
 msgstr "Вартість"
 
-#: templates/core/index.html:330
+#: templates/core/index.html:331
 msgid "1 room, 1 bathroom"
 msgstr "1 кімната, 1 ванна"
 
-#: templates/core/index.html:347
+#: templates/core/index.html:348
 msgid "Approximate operating time"
 msgstr "Приблизний час роботи"
 
-#: templates/core/index.html:373 templates/core/index.html:939
+#: templates/core/index.html:374 templates/core/index.html:947
 msgid "New Client Discount"
 msgstr "Знижка нового клієнта"
 
-#: templates/core/index.html:374
+#: templates/core/index.html:375
 msgid "One-time discount for first order"
 msgstr "Одноразова знижка на перше замовлення"
 
-#: templates/core/index.html:383
+#: templates/core/index.html:384
 msgid "Subscription Discount"
 msgstr "Знижка за підпискою"
 
-#: templates/core/index.html:391 templates/core/kitchen_cleaning.html:83
-#: templates/core/pricing.html:87 templates/core/services.html:56
+#: templates/core/index.html:392 templates/core/kitchen_cleaning.html:86
+#: templates/core/pricing.html:113 templates/core/services.html:76
 msgid "Proceed to order"
 msgstr "Перейти до замовлення"
 
-#: templates/core/index.html:427
+#: templates/core/index.html:428
 msgid "Show details"
 msgstr "Контактні дані"
 
-#: templates/core/index.html:433
+#: templates/core/index.html:434
 msgid "Calculator"
 msgstr "Перейти до калькулятора"
 
-#: templates/core/index.html:437 templates/core/index.html:972
-#: templates/core/pricing.html:84 templates/core/services.html:54
+#: templates/core/index.html:438 templates/core/index.html:980
+#: templates/core/pricing.html:110 templates/core/services.html:74
 msgid "Total"
 msgstr "Загальна вартість"
 
-#: templates/core/index.html:475
+#: templates/core/index.html:476
 msgid "Our services"
 msgstr "Наші послуги"
 
-#: templates/core/index.html:496
+#: templates/core/index.html:497
 msgid "How we work"
 msgstr "Як ми працюємо"
 
-#: templates/core/index.html:499
+#: templates/core/index.html:500
 msgid "1. Make a request"
 msgstr "1. Залиште заявку"
 
-#: templates/core/index.html:500
+#: templates/core/index.html:501
 msgid ""
 "Fill out the form on the website or give us a call. We will clarify the "
 "details and calculate the cost."
@@ -2621,11 +2704,11 @@ msgstr ""
 "Заповніть форму на сайті або зателефонуйте нам. Ми уточнимо деталі та "
 "розрахуємо вартість."
 
-#: templates/core/index.html:503
+#: templates/core/index.html:504
 msgid "2. We arrive on time"
 msgstr "2. Ми приїжджаємо вчасно"
 
-#: templates/core/index.html:504
+#: templates/core/index.html:505
 msgid ""
 "Our cleaners will arrive at the appointed time with all the necessary "
 "equipment and supplies."
@@ -2633,72 +2716,72 @@ msgstr ""
 "Наші прибиральники приїдуть у призначений час з усім необхідним обладнанням "
 "та засобами."
 
-#: templates/core/index.html:507
+#: templates/core/index.html:508
 msgid "3. Enjoy the cleanliness"
 msgstr "3. Насолоджуйтесь чистотою"
 
-#: templates/core/index.html:508
+#: templates/core/index.html:509
 msgid ""
 "You accept the work and pay for the result. Your home shines with "
 "cleanliness!"
 msgstr "Ви приймаєте роботу та платите за результат. Ваш дім сяє чистотою!"
 
-#: templates/core/index.html:515
+#: templates/core/index.html:516
 msgid "What's included in apartment cleaning"
 msgstr "Що входить у вартість прибирання квартири"
 
-#: templates/core/index.html:536
+#: templates/core/index.html:537
 msgid "Our Work in Action"
 msgstr "Наша робота в дії"
 
-#: templates/core/index.html:537
+#: templates/core/index.html:538
 msgid "See the difference we make with your own eyes."
 msgstr "Побачте різницю, яку ми робимо, на власні очі."
 
-#: templates/core/index.html:550 templates/core/index.html:551
-#: templates/core/index.html:553
+#: templates/core/index.html:551 templates/core/index.html:552
+#: templates/core/index.html:554
 msgid "Before"
 msgstr "До"
 
-#: templates/core/index.html:558 templates/core/index.html:559
-#: templates/core/index.html:561
+#: templates/core/index.html:559 templates/core/index.html:560
+#: templates/core/index.html:562
 msgid "After"
 msgstr "Після"
 
-#: templates/core/index.html:571
+#: templates/core/index.html:572
 msgid "Previous"
 msgstr "Попередній"
 
-#: templates/core/index.html:583
+#: templates/core/index.html:584
 msgid "What Our Clients Say"
 msgstr "Що кажуть наші клієнти"
 
-#: templates/core/index.html:599
+#: templates/core/index.html:600
 msgid "Posted on"
 msgstr "Опубліковано"
 
-#: templates/core/index.html:613
+#: templates/core/index.html:614
 msgid "Leave your own review"
 msgstr "Залишити свій відгук"
 
-#: templates/core/index.html:763
+#: templates/core/index.html:764
 msgid "Select a service and fill in the parameters"
 msgstr "Виберіть бажану послугу та опції на веб-сайті"
 
-#: templates/core/index.html:914
+#: templates/core/index.html:922
 msgid "Vacuum cleaner"
 msgstr "Пилосос"
 
-#: templates/core/index.html:947
+#: templates/core/index.html:955
 msgid "Discount"
 msgstr "Рахунок"
 
-#: templates/core/index.html:957
-#: venv/Lib/site-packages/django/db/models/fields/__init__.py:1793
+#: templates/core/index.html:965
 msgid "Duration"
 msgstr "Тривалість"
 
 #: templates/core/kitchen_cleaning.html:7
+#: templates/core/kitchen_cleaning.html:9
 msgid ""
 "Deep kitchen cleaning service. We remove grease from hoods, ovens, and "
 "cabinets. Make your kitchen shine again with Gold Clean Warsaw."
@@ -2706,11 +2789,11 @@ msgstr ""
 "Послуга глибокого прибирання кухні. Видаляємо жир з витяжок, духовок та шаф. "
 "Зробіть свою кухню знову блискучою з Gold Clean Warsaw"
 
-#: templates/core/kitchen_cleaning.html:17
+#: templates/core/kitchen_cleaning.html:20
 msgid "Complete Kitchen Cleaning"
 msgstr "Прибирання кухні"
 
-#: templates/core/kitchen_cleaning.html:18
+#: templates/core/kitchen_cleaning.html:21
 msgid ""
 "Choose additional services to make your kitchen perfectly clean. Base price "
 "includes all the points listed below."
@@ -2718,19 +2801,19 @@ msgstr ""
 "Обирайте додаткові послуги, щоб зробити вашу кухню ідеально чистою. Базова "
 "ціна включає всі пункти, перераховані нижче."
 
-#: templates/core/kitchen_cleaning.html:20
+#: templates/core/kitchen_cleaning.html:23
 msgid "Beautifully cleaned kitchen"
 msgstr "Красиво прибрана кухня"
 
-#: templates/core/kitchen_cleaning.html:27
+#: templates/core/kitchen_cleaning.html:30
 msgid "What's included in the base price"
 msgstr "Що входить до базової ціни"
 
-#: templates/core/kitchen_cleaning.html:51
+#: templates/core/kitchen_cleaning.html:54
 msgid "Strengthen the effect with additional services"
 msgstr "Посилити ефект за допомогою додаткових послуг"
 
-#: templates/core/kitchen_cleaning.html:81
+#: templates/core/kitchen_cleaning.html:84
 msgid "Total:"
 msgstr "Загальна вартість"
 
@@ -3191,7 +3274,7 @@ msgstr ""
 "Ми залишаємо за собою право вносити зміни до цих Умов; зміни будуть "
 "опубліковані на веб-сайті"
 
-#: templates/core/pricing.html:6
+#: templates/core/pricing.html:6 templates/core/pricing.html:8
 msgid ""
 "Transparent cleaning prices in Warsaw. No hidden fees. Check our calculator "
 "for regular cleaning, window washing, and dry cleaning costs."
@@ -3200,7 +3283,7 @@ msgstr ""
 "калькулятор, щоб дізнатися вартість регулярного прибирання, миття вікон та "
 "хімчистки."
 
-#: templates/core/pricing.html:15
+#: templates/core/pricing.html:18
 msgid ""
 "Choose the perfect cleaning plan for your home. All prices are starting "
 "points and can be customized with additional services."
@@ -3208,23 +3291,24 @@ msgstr ""
 "Виберіть ідеальний план прибирання для вашого дому. Всі ціни є початковими і "
 "можуть бути змінені за допомогою додаткових послуг."
 
-#: templates/core/pricing.html:18 templates/core/services.html:18
+#: templates/core/pricing.html:21 templates/core/services.html:21
 msgid "Main Services"
 msgstr "Основні послуги"
 
-#: templates/core/pricing.html:30
-msgid "start"
-msgstr "старт"
-
-#: templates/core/pricing.html:36
+#: templates/core/pricing.html:39 templates/core/pricing.html:61
 msgid "Description coming soon."
 msgstr "Опис незабаром."
 
-#: templates/core/services.html:5 templates/core/services.html:15
+#: templates/core/pricing.html:55
+msgid "start"
+msgstr "старт"
+
+#: templates/core/services.html:5 templates/core/services.html:7
+#: templates/core/services.html:18
 msgid "Our Services"
 msgstr "Наші послуги"
 
-#: templates/core/services.html:6
+#: templates/core/services.html:6 templates/core/services.html:8
 msgid ""
 "Comprehensive cleaning services: regular maintenance, deep cleaning, moving "
 "in/out cleaning, and dry cleaning of furniture. High quality guaranteed."
@@ -3232,7 +3316,7 @@ msgstr ""
 "Комплексні клінінгові послуги: регулярне обслуговування, глибоке прибирання, "
 "прибирання при переїзді, хімчистка меблів. Висока якість гарантована."
 
-#: templates/core/services.html:16
+#: templates/core/services.html:19
 msgid ""
 "We offer a wide range of cleaning services to make your home shine. Below "
 "you can find our main packages and additional options."
@@ -3240,11 +3324,11 @@ msgstr ""
 "Ми пропонуємо широкий спектр послуг з прибирання, щоб ваш дім сяяв. Нижче ви "
 "можете знайти наші основні пакети та додаткові опції."
 
-#: templates/core/services.html:18
+#: templates/core/services.html:21
 msgid "select one"
 msgstr "виберіть одну"
 
-#: templates/core/services.html:28
+#: templates/core/services.html:31 templates/core/services.html:47
 msgid ""
 "A comprehensive package designed for this type of cleaning. We pay attention "
 "to every detail."
@@ -3252,12 +3336,12 @@ msgstr ""
 "Комплексний пакет, розроблений для цього типу прибирання. Ми приділяємо "
 "увагу кожній деталі."
 
-#: templates/core/services.html:40
+#: templates/core/services.html:60
 msgid "You can add any of these options to your main cleaning package."
 msgstr ""
 "Ви можете додати будь-яку з цих опцій до вашого основного пакету прибирання."
 
-#: templates/core/windows.html:8
+#: templates/core/windows.html:8 templates/core/windows.html:10
 msgid ""
 "Professional window cleaning in Warsaw. Streak-free guarantee. We wash "
 "windows, frames, and sills in apartments and private houses."
@@ -3265,7 +3349,7 @@ msgstr ""
 "Професійне миття вікон у Варшаві. Гарантія без розводів. Ми миємо вікна, "
 "рами та підвіконня в квартирах і приватних будинках."
 
-#: templates/core/windows.html:22
+#: templates/core/windows.html:25
 msgid ""
 "Choose the number of windows you want to clean. We wash from both sides. The "
 "minimum order is 5 windows."
@@ -3273,19 +3357,19 @@ msgstr ""
 "Виберіть кількість вікон, які ви хочете помити. Ми миємо з обох сторін. "
 "Мінімальне замовлення — 5 вікон."
 
-#: templates/core/windows.html:26
+#: templates/core/windows.html:29
 msgid "Choose the number of windows"
 msgstr "Виберіть кількість вікон"
 
-#: templates/core/windows.html:33
+#: templates/core/windows.html:36
 msgid "Cost of washing one window (on both sides)"
 msgstr "Вартість миття одного вікна (з обох сторін)"
 
-#: templates/core/windows.html:43
+#: templates/core/windows.html:46
 msgid "How do we count the number of windows?"
 msgstr "Як ми рахуємо кількість вікон?"
 
-#: templates/core/windows.html:48
+#: templates/core/windows.html:51
 msgid ""
 "We count the windows by leaves. They may vary in size, the main thing is "
 "their number."
@@ -3293,29 +3377,29 @@ msgstr ""
 "Ми рахуємо вікна за стулками. Вони можуть відрізнятися за розміром, головне "
 "— їхня кількість."
 
-#: templates/core/windows.html:52
+#: templates/core/windows.html:55
 msgid "This is a double-leaf window - it counts as one window."
 msgstr "Це двостулкове вікно — рахується як одне вікно."
 
-#: templates/core/windows.html:56
+#: templates/core/windows.html:59
 msgid "Single-leaf narrow window is half window."
 msgstr "Вузьке одностулкове вікно — це половина вікна."
 
-#: templates/core/windows.html:60
+#: templates/core/windows.html:63
 msgid "If you have three leaves, it's 1.5 windows."
 msgstr "Якщо у вас три стулки, це 1.5 вікна."
 
-#: templates/core/windows.html:67
+#: templates/core/windows.html:70
 msgid "Balcony door and window - it's 2 windows."
 msgstr "Балконні двері та вікно — це 2 вікна."
 
-#: templates/core/windows.html:71
+#: templates/core/windows.html:74
 msgid ""
 "One section to the floor counts as one window. There are 5 windows in the "
 "picture."
 msgstr "Одна секція до підлоги рахується як одне вікно. На картинці 5 вікон."
 
-#: templates/core/windows.html:75
+#: templates/core/windows.html:78
 msgid ""
 "If the windows are not to the floor, they are counted by leafs. In the "
 "picture there are 2 windows (4 leafs)."
@@ -3323,31 +3407,31 @@ msgstr ""
 "Якщо вікна не до підлоги, вони рахуються за стулками. На картинці 2 вікна (4 "
 "стулки)."
 
-#: templates/core/windows.html:79
+#: templates/core/windows.html:82
 msgid "If you get 9.5 windows in your order, round down to 9."
 msgstr "Якщо у вашому замовленні виходить 9.5 вікон, округліть до 9."
 
-#: templates/core/windows.html:91
+#: templates/core/windows.html:94
 msgid "Your Order"
 msgstr "Ваше замовлення"
 
-#: templates/core/windows.html:97 templates/core/windows.html:160
+#: templates/core/windows.html:100 templates/core/windows.html:163
 msgid "windows"
 msgstr "вікна"
 
-#: templates/core/windows.html:100
+#: templates/core/windows.html:103
 msgid "To pay"
 msgstr "До сплати"
 
-#: templates/core/windows.html:104
+#: templates/core/windows.html:107
 msgid "Order cleaning"
 msgstr "Замовити прибирання"
 
-#: templates/orders/create_order.html:4 templates/orders/create_order.html:28
+#: templates/orders/create_order.html:4 templates/orders/create_order.html:29
 msgid "Order placement"
 msgstr "Оформлення замовлення"
 
-#: templates/orders/create_order.html:29
+#: templates/orders/create_order.html:30
 msgid ""
 "Please fill in the fields below to finalize your order. Check your order "
 "details on the right."
@@ -3355,63 +3439,71 @@ msgstr ""
 "Будь ласка, заповніть поля нижче, щоб завершити оформлення замовлення. "
 "Перевірте деталі вашого замовлення праворуч."
 
-#: templates/orders/create_order.html:35
+#: templates/orders/create_order.html:36
 msgid "Your order"
 msgstr "Ваше замовлення"
 
-#: templates/orders/create_order.html:44
+#: templates/orders/create_order.html:49
 msgid "Rooms / Bathrooms"
 msgstr "Кімнати / Ванні"
 
-#: templates/orders/create_order.html:49
+#: templates/orders/create_order.html:55
 msgid "Travel costs"
 msgstr "Вартість виїзду"
 
-#: templates/orders/create_order.html:55
+#: templates/orders/create_order.html:61
 msgid "Outstanding penalty"
 msgstr "Несплачений штраф"
 
-#: templates/orders/create_order.html:62
+#: templates/orders/create_order.html:68
 msgid "Total cost"
 msgstr "Загальна вартість"
 
-#: templates/orders/create_order.html:72
+#: templates/orders/create_order.html:78
 msgid "Contact details"
 msgstr "Контактні дані"
 
-#: templates/orders/create_order.html:99
+#: templates/orders/create_order.html:105
 msgid "Cleaning address"
 msgstr "Адреса прибирання"
 
-#: templates/orders/create_order.html:144
-#: templates/orders/create_order.html:151
-#: templates/orders/create_order.html:158
-#: templates/orders/create_order.html:165
+#: templates/orders/create_order.html:150
+#: templates/orders/create_order.html:157
+#: templates/orders/create_order.html:164
+#: templates/orders/create_order.html:171
 msgid "Optional"
 msgstr "Необов'язково"
 
-#: templates/orders/create_order.html:175
+#: templates/orders/create_order.html:181
 msgid "Date and additional info"
 msgstr "Дата та додаткова інформація"
 
-#: templates/orders/create_order.html:237
+#: templates/orders/create_order.html:200
+msgid "Greyed-out times are already booked."
+msgstr "Час, позначений сірим, уже зайнятий."
+
+#: templates/orders/create_order.html:252
 msgid "Confirm and order"
 msgstr "Підтвердити та замовити"
+
+#: templates/orders/create_order.html:345
+msgid "Already booked"
+msgstr "Уже зайнято"
 
 #: templates/orders/order_success.html:4
 msgid "Order accepted"
 msgstr "Замовлення прийнято"
 
-#: templates/orders/order_success.html:21
+#: templates/orders/order_success.html:11
 msgid "Thank you!"
 msgstr "Дякуємо!"
 
-#: templates/orders/order_success.html:22
+#: templates/orders/order_success.html:12
 msgid "Your order has been successfully accepted."
 msgstr "Ваше замовлення було успішно прийнято."
 
-#: templates/orders/order_success.html:23
-#: templates/orders/payment_success.html:11
+#: templates/orders/order_success.html:13
+#: templates/orders/payment_success.html:12
 msgid "Our manager will contact you shortly to confirm the details."
 msgstr ""
 "Наш менеджер зв'яжеться з вами найближчим часом для підтвердження деталей."
@@ -3428,13 +3520,13 @@ msgid "The payment was not completed. You can try again from your order page."
 msgstr ""
 
 #: templates/orders/payment_success.html:4
-#: templates/orders/payment_success.html:9
+#: templates/orders/payment_success.html:10
 #, fuzzy
 #| msgid "Payment Status"
 msgid "Payment successful"
 msgstr "Статус оплати"
 
-#: templates/orders/payment_success.html:10
+#: templates/orders/payment_success.html:11
 msgid "Thank you! Your payment has been received."
 msgstr ""
 
@@ -3511,1440 +3603,1067 @@ msgstr ""
 msgid "Send Instructions"
 msgstr "Надіслати інструкції"
 
-#: venv/Lib/site-packages/django/contrib/messages/apps.py:15
-msgid "Messages"
-msgstr "Повідомлення"
+#~ msgid "3D tour"
+#~ msgstr "3D-тур"
 
-#: venv/Lib/site-packages/django/contrib/sitemaps/apps.py:8
-msgid "Site Maps"
-msgstr "Мапи сайту"
+#~ msgid "Messages"
+#~ msgstr "Повідомлення"
 
-#: venv/Lib/site-packages/django/contrib/staticfiles/apps.py:9
-msgid "Static Files"
-msgstr "Статичні файли"
+#~ msgid "Site Maps"
+#~ msgstr "Мапи сайту"
 
-#: venv/Lib/site-packages/django/contrib/syndication/apps.py:7
-msgid "Syndication"
-msgstr "Синдикація"
+#~ msgid "Static Files"
+#~ msgstr "Статичні файли"
 
-#. Translators: String used to replace omitted page numbers in elided page
-#. range generated by paginators, e.g. [1, 2, '…', 5, 6, 7, '…', 9, 10].
-#: venv/Lib/site-packages/django/core/paginator.py:30
-msgid "…"
-msgstr "…"
+#~ msgid "Syndication"
+#~ msgstr "Синдикація"
 
-#: venv/Lib/site-packages/django/core/paginator.py:50
-msgid "That page number is not an integer"
-msgstr "Номер цієї сторінки не є цілим числом"
+#~ msgid "…"
+#~ msgstr "…"
 
-#: venv/Lib/site-packages/django/core/paginator.py:52
-msgid "That page number is less than 1"
-msgstr "Номер цієї сторінки менший за 1"
+#~ msgid "That page number is not an integer"
+#~ msgstr "Номер цієї сторінки не є цілим числом"
 
-#: venv/Lib/site-packages/django/core/paginator.py:54
-msgid "That page contains no results"
-msgstr "Ця сторінка не містить результатів"
+#~ msgid "That page number is less than 1"
+#~ msgstr "Номер цієї сторінки менший за 1"
 
-#: venv/Lib/site-packages/django/core/validators.py:22
-msgid "Enter a valid value."
-msgstr "Введіть правильне значення."
+#~ msgid "That page contains no results"
+#~ msgstr "Ця сторінка не містить результатів"
 
-#: venv/Lib/site-packages/django/core/validators.py:104
-#: venv/Lib/site-packages/django/forms/fields.py:752
-msgid "Enter a valid URL."
-msgstr "Введіть правильний URL."
+#~ msgid "Enter a valid value."
+#~ msgstr "Введіть правильне значення."
 
-#: venv/Lib/site-packages/django/core/validators.py:165
-msgid "Enter a valid integer."
-msgstr "Введіть ціле число."
+#~ msgid "Enter a valid URL."
+#~ msgstr "Введіть правильний URL."
 
-#: venv/Lib/site-packages/django/core/validators.py:176
+#~ msgid "Enter a valid integer."
+#~ msgstr "Введіть ціле число."
+
 #, fuzzy
-#| msgid "Enter a valid IPv4 address."
-msgid "Enter a valid email address."
-msgstr "Введіть правильну адресу електронної пошти."
+#~| msgid "Enter a valid IPv4 address."
+#~ msgid "Enter a valid email address."
+#~ msgstr "Введіть правильну адресу електронної пошти."
 
-#. Translators: "letters" means latin letters: a-z and A-Z.
-#: venv/Lib/site-packages/django/core/validators.py:259
-msgid ""
-"Enter a valid “slug” consisting of letters, numbers, underscores or hyphens."
-msgstr ""
-"Введіть правильний «slug», що складається з літер, цифр, підкреслень або "
-"дефісів."
+#~ msgid ""
+#~ "Enter a valid “slug” consisting of letters, numbers, underscores or "
+#~ "hyphens."
+#~ msgstr ""
+#~ "Введіть правильний «slug», що складається з літер, цифр, підкреслень або "
+#~ "дефісів."
 
-#: venv/Lib/site-packages/django/core/validators.py:267
-msgid ""
-"Enter a valid “slug” consisting of Unicode letters, numbers, underscores, or "
-"hyphens."
-msgstr ""
-"Введіть правильний «slug», що складається з літер Unicode, цифр, підкреслень "
-"або дефісів."
+#~ msgid ""
+#~ "Enter a valid “slug” consisting of Unicode letters, numbers, underscores, "
+#~ "or hyphens."
+#~ msgstr ""
+#~ "Введіть правильний «slug», що складається з літер Unicode, цифр, "
+#~ "підкреслень або дефісів."
 
-#: venv/Lib/site-packages/django/core/validators.py:281
-#: venv/Lib/site-packages/django/core/validators.py:289
-#: venv/Lib/site-packages/django/core/validators.py:318
-msgid "Enter a valid IPv4 address."
-msgstr "Введіть правильну адресу електронної пошти."
+#~ msgid "Enter a valid IPv4 address."
+#~ msgstr "Введіть правильну адресу електронної пошти."
 
-#: venv/Lib/site-packages/django/core/validators.py:298
-#: venv/Lib/site-packages/django/core/validators.py:319
-msgid "Enter a valid IPv6 address."
-msgstr "Введіть правильну адресу електронної пошти."
+#~ msgid "Enter a valid IPv6 address."
+#~ msgstr "Введіть правильну адресу електронної пошти."
 
-#: venv/Lib/site-packages/django/core/validators.py:310
-#: venv/Lib/site-packages/django/core/validators.py:317
-msgid "Enter a valid IPv4 or IPv6 address."
-msgstr "Введіть правильну адресу електронної пошти."
+#~ msgid "Enter a valid IPv4 or IPv6 address."
+#~ msgstr "Введіть правильну адресу електронної пошти."
 
-#: venv/Lib/site-packages/django/core/validators.py:353
-msgid "Enter only digits separated by commas."
-msgstr "Введіть тільки цифри, розділені комами."
+#~ msgid "Enter only digits separated by commas."
+#~ msgstr "Введіть тільки цифри, розділені комами."
 
-#: venv/Lib/site-packages/django/core/validators.py:359
 #, python-format
-msgid "Ensure this value is %(limit_value)s (it is %(show_value)s)."
-msgstr ""
-"Переконайтеся, що це значення дорівнює %(limit_value)s (зараз "
-"%(show_value)s)."
+#~ msgid "Ensure this value is %(limit_value)s (it is %(show_value)s)."
+#~ msgstr ""
+#~ "Переконайтеся, що це значення дорівнює %(limit_value)s (зараз "
+#~ "%(show_value)s)."
 
-#: venv/Lib/site-packages/django/core/validators.py:394
 #, python-format
-msgid "Ensure this value is less than or equal to %(limit_value)s."
-msgstr "Переконайтеся, що це значення менше або дорівнює %(limit_value)s."
+#~ msgid "Ensure this value is less than or equal to %(limit_value)s."
+#~ msgstr "Переконайтеся, що це значення менше або дорівнює %(limit_value)s."
 
-#: venv/Lib/site-packages/django/core/validators.py:403
 #, python-format
-msgid "Ensure this value is greater than or equal to %(limit_value)s."
-msgstr "Переконайтеся, що це значення більше або дорівнює %(limit_value)s."
+#~ msgid "Ensure this value is greater than or equal to %(limit_value)s."
+#~ msgstr "Переконайтеся, що це значення більше або дорівнює %(limit_value)s."
 
-#: venv/Lib/site-packages/django/core/validators.py:412
 #, python-format
-msgid "Ensure this value is a multiple of step size %(limit_value)s."
-msgstr "Переконайтеся, що це значення кратне розміру кроку %(limit_value)s."
+#~ msgid "Ensure this value is a multiple of step size %(limit_value)s."
+#~ msgstr "Переконайтеся, що це значення кратне розміру кроку %(limit_value)s."
 
-#: venv/Lib/site-packages/django/core/validators.py:422
 #, python-format
-msgid ""
-"Ensure this value has at least %(limit_value)d character (it has "
-"%(show_value)d)."
-msgid_plural ""
-"Ensure this value has at least %(limit_value)d characters (it has "
-"%(show_value)d)."
-msgstr[0] ""
-"Переконайтеся, що це значення містить щонайменше %(limit_value)d символ "
-"(зараз %(show_value)d)."
-msgstr[1] ""
-"Переконайтеся, що це значення містить щонайменше %(limit_value)d символи "
-"(зараз %(show_value)d)."
-msgstr[2] ""
-"Переконайтеся, що це значення містить щонайменше %(limit_value)d символів "
-"(зараз %(show_value)d)."
+#~ msgid ""
+#~ "Ensure this value has at least %(limit_value)d character (it has "
+#~ "%(show_value)d)."
+#~ msgid_plural ""
+#~ "Ensure this value has at least %(limit_value)d characters (it has "
+#~ "%(show_value)d)."
+#~ msgstr[0] ""
+#~ "Переконайтеся, що це значення містить щонайменше %(limit_value)d символ "
+#~ "(зараз %(show_value)d)."
+#~ msgstr[1] ""
+#~ "Переконайтеся, що це значення містить щонайменше %(limit_value)d символи "
+#~ "(зараз %(show_value)d)."
+#~ msgstr[2] ""
+#~ "Переконайтеся, що це значення містить щонайменше %(limit_value)d символів "
+#~ "(зараз %(show_value)d)."
 
-#: venv/Lib/site-packages/django/core/validators.py:440
 #, python-format
-msgid ""
-"Ensure this value has at most %(limit_value)d character (it has "
-"%(show_value)d)."
-msgid_plural ""
-"Ensure this value has at most %(limit_value)d characters (it has "
-"%(show_value)d)."
-msgstr[0] ""
-"Переконайтеся, що це значення містить не більше %(limit_value)d символу "
-"(зараз %(show_value)d)."
-msgstr[1] ""
-"Переконайтеся, що це значення містить не більше %(limit_value)d символів "
-"(зараз %(show_value)d)."
-msgstr[2] ""
-"Переконайтеся, що це значення містить не більше %(limit_value)d символів "
-"(зараз %(show_value)d)."
+#~ msgid ""
+#~ "Ensure this value has at most %(limit_value)d character (it has "
+#~ "%(show_value)d)."
+#~ msgid_plural ""
+#~ "Ensure this value has at most %(limit_value)d characters (it has "
+#~ "%(show_value)d)."
+#~ msgstr[0] ""
+#~ "Переконайтеся, що це значення містить не більше %(limit_value)d символу "
+#~ "(зараз %(show_value)d)."
+#~ msgstr[1] ""
+#~ "Переконайтеся, що це значення містить не більше %(limit_value)d символів "
+#~ "(зараз %(show_value)d)."
+#~ msgstr[2] ""
+#~ "Переконайтеся, що це значення містить не більше %(limit_value)d символів "
+#~ "(зараз %(show_value)d)."
 
-#: venv/Lib/site-packages/django/core/validators.py:463
-#: venv/Lib/site-packages/django/forms/fields.py:347
-#: venv/Lib/site-packages/django/forms/fields.py:386
-msgid "Enter a number."
-msgstr "Введіть число."
+#~ msgid "Enter a number."
+#~ msgstr "Введіть число."
 
-#: venv/Lib/site-packages/django/core/validators.py:465
 #, python-format
-msgid "Ensure that there are no more than %(max)s digit in total."
-msgid_plural "Ensure that there are no more than %(max)s digits in total."
-msgstr[0] "Переконайтеся, що загальна кількість цифр не перевищує %(max)s."
-msgstr[1] "Переконайтеся, що загальна кількість цифр не перевищує %(max)s."
-msgstr[2] "Переконайтеся, що загальна кількість цифр не перевищує %(max)s."
+#~ msgid "Ensure that there are no more than %(max)s digit in total."
+#~ msgid_plural "Ensure that there are no more than %(max)s digits in total."
+#~ msgstr[0] "Переконайтеся, що загальна кількість цифр не перевищує %(max)s."
+#~ msgstr[1] "Переконайтеся, що загальна кількість цифр не перевищує %(max)s."
+#~ msgstr[2] "Переконайтеся, що загальна кількість цифр не перевищує %(max)s."
 
-#: venv/Lib/site-packages/django/core/validators.py:470
 #, python-format
-msgid "Ensure that there are no more than %(max)s decimal place."
-msgid_plural "Ensure that there are no more than %(max)s decimal places."
-msgstr[0] "Переконайтеся, що кількість знаків після коми не перевищує %(max)s."
-msgstr[1] "Переконайтеся, що кількість знаків після коми не перевищує %(max)s."
-msgstr[2] "Переконайтеся, що кількість знаків після коми не перевищує %(max)s."
+#~ msgid "Ensure that there are no more than %(max)s decimal place."
+#~ msgid_plural "Ensure that there are no more than %(max)s decimal places."
+#~ msgstr[0] ""
+#~ "Переконайтеся, що кількість знаків після коми не перевищує %(max)s."
+#~ msgstr[1] ""
+#~ "Переконайтеся, що кількість знаків після коми не перевищує %(max)s."
+#~ msgstr[2] ""
+#~ "Переконайтеся, що кількість знаків після коми не перевищує %(max)s."
 
-#: venv/Lib/site-packages/django/core/validators.py:475
 #, python-format
-msgid ""
-"Ensure that there are no more than %(max)s digit before the decimal point."
-msgid_plural ""
-"Ensure that there are no more than %(max)s digits before the decimal point."
-msgstr[0] "Переконайтеся, що кількість цифр до коми не перевищує %(max)s."
-msgstr[1] "Переконайтеся, що кількість цифр до коми не перевищує %(max)s."
-msgstr[2] "Переконайтеся, що кількість цифр до коми не перевищує %(max)s."
+#~ msgid ""
+#~ "Ensure that there are no more than %(max)s digit before the decimal point."
+#~ msgid_plural ""
+#~ "Ensure that there are no more than %(max)s digits before the decimal "
+#~ "point."
+#~ msgstr[0] "Переконайтеся, що кількість цифр до коми не перевищує %(max)s."
+#~ msgstr[1] "Переконайтеся, що кількість цифр до коми не перевищує %(max)s."
+#~ msgstr[2] "Переконайтеся, що кількість цифр до коми не перевищує %(max)s."
 
-#: venv/Lib/site-packages/django/core/validators.py:546
 #, python-format
-msgid ""
-"File extension “%(extension)s” is not allowed. Allowed extensions are: "
-"%(allowed_extensions)s."
-msgstr ""
-"Розширення файлу «%(extension)s» не допускається. Дозволені розширення: "
-"%(allowed_extensions)s."
+#~ msgid ""
+#~ "File extension “%(extension)s” is not allowed. Allowed extensions are: "
+#~ "%(allowed_extensions)s."
+#~ msgstr ""
+#~ "Розширення файлу «%(extension)s» не допускається. Дозволені розширення: "
+#~ "%(allowed_extensions)s."
 
-#: venv/Lib/site-packages/django/core/validators.py:607
-msgid "Null characters are not allowed."
-msgstr "Нульові символи не допускаються."
+#~ msgid "Null characters are not allowed."
+#~ msgstr "Нульові символи не допускаються."
 
-#: venv/Lib/site-packages/django/db/models/base.py:1423
-#: venv/Lib/site-packages/django/forms/models.py:893
-msgid "and"
-msgstr "і"
+#~ msgid "and"
+#~ msgstr "і"
 
-#: venv/Lib/site-packages/django/db/models/base.py:1425
 #, python-format
-msgid "%(model_name)s with this %(field_labels)s already exists."
-msgstr "%(model_name)s з таким %(field_labels)s вже існує."
+#~ msgid "%(model_name)s with this %(field_labels)s already exists."
+#~ msgstr "%(model_name)s з таким %(field_labels)s вже існує."
 
-#: venv/Lib/site-packages/django/db/models/constraints.py:17
 #, python-format
-msgid "Constraint “%(name)s” is violated."
-msgstr "Обмеження «%(name)s» порушено."
+#~ msgid "Constraint “%(name)s” is violated."
+#~ msgstr "Обмеження «%(name)s» порушено."
 
-#: venv/Lib/site-packages/django/db/models/fields/__init__.py:128
 #, python-format
-msgid "Value %(value)r is not a valid choice."
-msgstr "Значення %(value)r не є допустимим вибором."
+#~ msgid "Value %(value)r is not a valid choice."
+#~ msgstr "Значення %(value)r не є допустимим вибором."
 
-#: venv/Lib/site-packages/django/db/models/fields/__init__.py:129
-msgid "This field cannot be null."
-msgstr "Це поле не може бути порожнім."
+#~ msgid "This field cannot be null."
+#~ msgstr "Це поле не може бути порожнім."
 
-#: venv/Lib/site-packages/django/db/models/fields/__init__.py:130
-msgid "This field cannot be blank."
-msgstr "Це поле не може бути порожнім."
+#~ msgid "This field cannot be blank."
+#~ msgstr "Це поле не може бути порожнім."
 
-#: venv/Lib/site-packages/django/db/models/fields/__init__.py:131
 #, python-format
-msgid "%(model_name)s with this %(field_label)s already exists."
-msgstr "%(model_name)s з таким %(field_label)s вже існує."
+#~ msgid "%(model_name)s with this %(field_label)s already exists."
+#~ msgstr "%(model_name)s з таким %(field_label)s вже існує."
 
-#. Translators: The 'lookup_type' is one of 'date', 'year' or
-#. 'month'. Eg: "Title must be unique for pub_date year"
-#: venv/Lib/site-packages/django/db/models/fields/__init__.py:135
 #, python-format
-msgid ""
-"%(field_label)s must be unique for %(date_field_label)s %(lookup_type)s."
-msgstr ""
-"%(field_label)s має бути унікальним для %(date_field_label)s %(lookup_type)s."
+#~ msgid ""
+#~ "%(field_label)s must be unique for %(date_field_label)s %(lookup_type)s."
+#~ msgstr ""
+#~ "%(field_label)s має бути унікальним для %(date_field_label)s "
+#~ "%(lookup_type)s."
 
-#: venv/Lib/site-packages/django/db/models/fields/__init__.py:173
 #, python-format
-msgid "Field of type: %(field_type)s"
-msgstr "Поле типу: %(field_type)s"
+#~ msgid "Field of type: %(field_type)s"
+#~ msgstr "Поле типу: %(field_type)s"
 
-#: venv/Lib/site-packages/django/db/models/fields/__init__.py:1094
 #, python-format
-msgid "“%(value)s” value must be either True or False."
-msgstr "Значення «%(value)s» має бути або True, або False."
+#~ msgid "“%(value)s” value must be either True or False."
+#~ msgstr "Значення «%(value)s» має бути або True, або False."
 
-#: venv/Lib/site-packages/django/db/models/fields/__init__.py:1095
 #, python-format
-msgid "“%(value)s” value must be either True, False, or None."
-msgstr "Значення «%(value)s» має бути або True, False, або None."
+#~ msgid "“%(value)s” value must be either True, False, or None."
+#~ msgstr "Значення «%(value)s» має бути або True, False, або None."
 
-#: venv/Lib/site-packages/django/db/models/fields/__init__.py:1097
-msgid "Boolean (Either True or False)"
-msgstr "Логічне значення (True або False)"
+#~ msgid "Boolean (Either True or False)"
+#~ msgstr "Логічне значення (True або False)"
 
-#: venv/Lib/site-packages/django/db/models/fields/__init__.py:1147
 #, python-format
-msgid "String (up to %(max_length)s)"
-msgstr "Рядок (до %(max_length)s)"
+#~ msgid "String (up to %(max_length)s)"
+#~ msgstr "Рядок (до %(max_length)s)"
 
-#: venv/Lib/site-packages/django/db/models/fields/__init__.py:1149
-msgid "String (unlimited)"
-msgstr "Рядок (необмежений)"
+#~ msgid "String (unlimited)"
+#~ msgstr "Рядок (необмежений)"
 
-#: venv/Lib/site-packages/django/db/models/fields/__init__.py:1253
-msgid "Comma-separated integers"
-msgstr "Цілі числа через кому"
+#~ msgid "Comma-separated integers"
+#~ msgstr "Цілі числа через кому"
 
-#: venv/Lib/site-packages/django/db/models/fields/__init__.py:1354
 #, python-format
-msgid ""
-"“%(value)s” value has an invalid date format. It must be in YYYY-MM-DD "
-"format."
-msgstr ""
-"Значення «%(value)s» має недійсний формат дати. Він має бути у форматі РРРР-"
-"ММ-ДД."
+#~ msgid ""
+#~ "“%(value)s” value has an invalid date format. It must be in YYYY-MM-DD "
+#~ "format."
+#~ msgstr ""
+#~ "Значення «%(value)s» має недійсний формат дати. Він має бути у форматі "
+#~ "РРРР-ММ-ДД."
 
-#: venv/Lib/site-packages/django/db/models/fields/__init__.py:1358
-#: venv/Lib/site-packages/django/db/models/fields/__init__.py:1493
 #, python-format
-msgid ""
-"“%(value)s” value has the correct format (YYYY-MM-DD) but it is an invalid "
-"date."
-msgstr ""
-"Значення «%(value)s» має правильний формат (РРРР-ММ-ДД), але це недійсна "
-"дата."
+#~ msgid ""
+#~ "“%(value)s” value has the correct format (YYYY-MM-DD) but it is an "
+#~ "invalid date."
+#~ msgstr ""
+#~ "Значення «%(value)s» має правильний формат (РРРР-ММ-ДД), але це недійсна "
+#~ "дата."
 
-#: venv/Lib/site-packages/django/db/models/fields/__init__.py:1362
-msgid "Date (without time)"
-msgstr "Дата (без часу)"
+#~ msgid "Date (without time)"
+#~ msgstr "Дата (без часу)"
 
-#: venv/Lib/site-packages/django/db/models/fields/__init__.py:1489
 #, python-format
-msgid ""
-"“%(value)s” value has an invalid format. It must be in YYYY-MM-DD "
-"HH:MM[:ss[.uuuuuu]][TZ] format."
-msgstr ""
-"Значення «%(value)s» має недійсний формат. Він має бути у форматі РРРР-ММ-ДД "
-"ГГ:ХХ[:сс[.uuuuuu]][TZ]."
+#~ msgid ""
+#~ "“%(value)s” value has an invalid format. It must be in YYYY-MM-DD "
+#~ "HH:MM[:ss[.uuuuuu]][TZ] format."
+#~ msgstr ""
+#~ "Значення «%(value)s» має недійсний формат. Він має бути у форматі РРРР-ММ-"
+#~ "ДД ГГ:ХХ[:сс[.uuuuuu]][TZ]."
 
-#: venv/Lib/site-packages/django/db/models/fields/__init__.py:1497
 #, python-format
-msgid ""
-"“%(value)s” value has the correct format (YYYY-MM-DD HH:MM[:ss[.uuuuuu]]"
-"[TZ]) but it is an invalid date/time."
-msgstr ""
-"Значення «%(value)s» має правильний формат (РРРР-ММ-ДД ГГ:ХХ[:сс[.uuuuuu]]"
-"[TZ]), але це недійсна дата/час."
+#~ msgid ""
+#~ "“%(value)s” value has the correct format (YYYY-MM-DD HH:MM[:ss[.uuuuuu]]"
+#~ "[TZ]) but it is an invalid date/time."
+#~ msgstr ""
+#~ "Значення «%(value)s» має правильний формат (РРРР-ММ-ДД ГГ:ХХ[:сс[.uuuuuu]]"
+#~ "[TZ]), але це недійсна дата/час."
 
-#: venv/Lib/site-packages/django/db/models/fields/__init__.py:1502
-msgid "Date (with time)"
-msgstr "Дата (з часом)"
+#~ msgid "Date (with time)"
+#~ msgstr "Дата (з часом)"
 
-#: venv/Lib/site-packages/django/db/models/fields/__init__.py:1626
 #, python-format
-msgid "“%(value)s” value must be a decimal number."
-msgstr "Значення «%(value)s» має бути десятковим числом."
+#~ msgid "“%(value)s” value must be a decimal number."
+#~ msgstr "Значення «%(value)s» має бути десятковим числом."
 
-#: venv/Lib/site-packages/django/db/models/fields/__init__.py:1628
-msgid "Decimal number"
-msgstr "Десяткове число"
+#~ msgid "Decimal number"
+#~ msgstr "Десяткове число"
 
-#: venv/Lib/site-packages/django/db/models/fields/__init__.py:1789
 #, python-format
-msgid ""
-"“%(value)s” value has an invalid format. It must be in [DD] "
-"[[HH:]MM:]ss[.uuuuuu] format."
-msgstr ""
-"Значення «%(value)s» має недійсний формат. Він має бути у форматі [ДД] "
-"[[ГГ:]ХХ:]сс[.uuuuuu]."
+#~ msgid ""
+#~ "“%(value)s” value has an invalid format. It must be in [DD] "
+#~ "[[HH:]MM:]ss[.uuuuuu] format."
+#~ msgstr ""
+#~ "Значення «%(value)s» має недійсний формат. Він має бути у форматі [ДД] "
+#~ "[[ГГ:]ХХ:]сс[.uuuuuu]."
 
-#: venv/Lib/site-packages/django/db/models/fields/__init__.py:1870
-msgid "File path"
-msgstr "Шлях до файлу"
+#~ msgid "File path"
+#~ msgstr "Шлях до файлу"
 
-#: venv/Lib/site-packages/django/db/models/fields/__init__.py:1948
 #, python-format
-msgid "“%(value)s” value must be a float."
-msgstr "Значення «%(value)s» має бути числом з плаваючою комою."
+#~ msgid "“%(value)s” value must be a float."
+#~ msgstr "Значення «%(value)s» має бути числом з плаваючою комою."
 
-#: venv/Lib/site-packages/django/db/models/fields/__init__.py:1950
-msgid "Floating point number"
-msgstr "Число з плаваючою комою"
+#~ msgid "Floating point number"
+#~ msgstr "Число з плаваючою комою"
 
-#: venv/Lib/site-packages/django/db/models/fields/__init__.py:1990
 #, python-format
-msgid "“%(value)s” value must be an integer."
-msgstr "Значення «%(value)s» має бути цілим числом."
+#~ msgid "“%(value)s” value must be an integer."
+#~ msgstr "Значення «%(value)s» має бути цілим числом."
 
-#: venv/Lib/site-packages/django/db/models/fields/__init__.py:1992
-msgid "Integer"
-msgstr "Ціле число"
+#~ msgid "Integer"
+#~ msgstr "Ціле число"
 
-#: venv/Lib/site-packages/django/db/models/fields/__init__.py:2088
-msgid "Big (8 byte) integer"
-msgstr "Велике (8 байт) ціле число"
+#~ msgid "Big (8 byte) integer"
+#~ msgstr "Велике (8 байт) ціле число"
 
-#: venv/Lib/site-packages/django/db/models/fields/__init__.py:2105
-msgid "Small integer"
-msgstr "Маленьке ціле число"
+#~ msgid "Small integer"
+#~ msgstr "Маленьке ціле число"
 
-#: venv/Lib/site-packages/django/db/models/fields/__init__.py:2113
-msgid "IPv4 address"
-msgstr "Адреса IPv4"
+#~ msgid "IPv4 address"
+#~ msgstr "Адреса IPv4"
 
-#: venv/Lib/site-packages/django/db/models/fields/__init__.py:2144
-msgid "IP address"
-msgstr "IP-адреса"
+#~ msgid "IP address"
+#~ msgstr "IP-адреса"
 
-#: venv/Lib/site-packages/django/db/models/fields/__init__.py:2237
-#: venv/Lib/site-packages/django/db/models/fields/__init__.py:2238
 #, python-format
-msgid "“%(value)s” value must be either None, True or False."
-msgstr "Значення «%(value)s» має бути або None, True, або False."
+#~ msgid "“%(value)s” value must be either None, True or False."
+#~ msgstr "Значення «%(value)s» має бути або None, True, або False."
 
-#: venv/Lib/site-packages/django/db/models/fields/__init__.py:2240
-msgid "Boolean (Either True, False or None)"
-msgstr "Логічне значення (True, False або None)"
+#~ msgid "Boolean (Either True, False or None)"
+#~ msgstr "Логічне значення (True, False або None)"
 
-#: venv/Lib/site-packages/django/db/models/fields/__init__.py:2291
-msgid "Positive big integer"
-msgstr "Додатне велике ціле число"
+#~ msgid "Positive big integer"
+#~ msgstr "Додатне велике ціле число"
 
-#: venv/Lib/site-packages/django/db/models/fields/__init__.py:2306
-msgid "Positive integer"
-msgstr "Додатне ціле число"
+#~ msgid "Positive integer"
+#~ msgstr "Додатне ціле число"
 
-#: venv/Lib/site-packages/django/db/models/fields/__init__.py:2321
-msgid "Positive small integer"
-msgstr "Додатне маленьке ціле число"
+#~ msgid "Positive small integer"
+#~ msgstr "Додатне маленьке ціле число"
 
-#: venv/Lib/site-packages/django/db/models/fields/__init__.py:2337
 #, python-format
-msgid "Slug (up to %(max_length)s)"
-msgstr "Slug (до %(max_length)s)"
+#~ msgid "Slug (up to %(max_length)s)"
+#~ msgstr "Slug (до %(max_length)s)"
 
-#: venv/Lib/site-packages/django/db/models/fields/__init__.py:2373
-msgid "Text"
-msgstr "Текст"
+#~ msgid "Text"
+#~ msgstr "Текст"
 
-#: venv/Lib/site-packages/django/db/models/fields/__init__.py:2448
 #, python-format
-msgid ""
-"“%(value)s” value has an invalid format. It must be in HH:MM[:ss[.uuuuuu]] "
-"format."
-msgstr ""
-"Значення «%(value)s» має недійсний формат. Він має бути у форматі "
-"ГГ:ХХ[:сс[.uuuuuu]]."
+#~ msgid ""
+#~ "“%(value)s” value has an invalid format. It must be in "
+#~ "HH:MM[:ss[.uuuuuu]] format."
+#~ msgstr ""
+#~ "Значення «%(value)s» має недійсний формат. Він має бути у форматі "
+#~ "ГГ:ХХ[:сс[.uuuuuu]]."
 
-#: venv/Lib/site-packages/django/db/models/fields/__init__.py:2452
 #, python-format
-msgid ""
-"“%(value)s” value has the correct format (HH:MM[:ss[.uuuuuu]]) but it is an "
-"invalid time."
-msgstr ""
-"Значення «%(value)s» має правильний формат (ГГ:ХХ[:сс[.uuuuuu]]), але це "
-"недійсний час."
+#~ msgid ""
+#~ "“%(value)s” value has the correct format (HH:MM[:ss[.uuuuuu]]) but it is "
+#~ "an invalid time."
+#~ msgstr ""
+#~ "Значення «%(value)s» має правильний формат (ГГ:ХХ[:сс[.uuuuuu]]), але це "
+#~ "недійсний час."
 
-#: venv/Lib/site-packages/django/db/models/fields/__init__.py:2456
-msgid "Time"
-msgstr "Час"
+#~ msgid "Time"
+#~ msgstr "Час"
 
-#: venv/Lib/site-packages/django/db/models/fields/__init__.py:2564
-msgid "URL"
-msgstr "URL"
+#~ msgid "URL"
+#~ msgstr "URL"
 
-#: venv/Lib/site-packages/django/db/models/fields/__init__.py:2588
-msgid "Raw binary data"
-msgstr "Сирі двійкові дані"
+#~ msgid "Raw binary data"
+#~ msgstr "Сирі двійкові дані"
 
-#: venv/Lib/site-packages/django/db/models/fields/__init__.py:2653
 #, python-format
-msgid "“%(value)s” is not a valid UUID."
-msgstr "«%(value)s» не є дійсним UUID."
+#~ msgid "“%(value)s” is not a valid UUID."
+#~ msgstr "«%(value)s» не є дійсним UUID."
 
-#: venv/Lib/site-packages/django/db/models/fields/__init__.py:2655
-msgid "Universally unique identifier"
-msgstr "Універсальний унікальний ідентифікатор"
+#~ msgid "Universally unique identifier"
+#~ msgstr "Універсальний унікальний ідентифікатор"
 
-#: venv/Lib/site-packages/django/db/models/fields/files.py:232
-msgid "File"
-msgstr "Файл"
+#~ msgid "File"
+#~ msgstr "Файл"
 
-#: venv/Lib/site-packages/django/db/models/fields/json.py:26
-msgid "A JSON object"
-msgstr "Об'єкт JSON"
+#~ msgid "A JSON object"
+#~ msgstr "Об'єкт JSON"
 
-#: venv/Lib/site-packages/django/db/models/fields/json.py:28
-msgid "Value must be valid JSON."
-msgstr "Значення має бути дійсним JSON."
+#~ msgid "Value must be valid JSON."
+#~ msgstr "Значення має бути дійсним JSON."
 
-#: venv/Lib/site-packages/django/db/models/fields/related.py:919
 #, python-format
-msgid "%(model)s instance with %(field)s %(value)r does not exist."
-msgstr "Екземпляр %(model)s з %(field)s %(value)r не є допустимим вибором."
+#~ msgid "%(model)s instance with %(field)s %(value)r does not exist."
+#~ msgstr "Екземпляр %(model)s з %(field)s %(value)r не є допустимим вибором."
 
-#: venv/Lib/site-packages/django/db/models/fields/related.py:921
-msgid "Foreign Key (type determined by related field)"
-msgstr "Зовнішній ключ (тип визначається пов'язаним полем)"
+#~ msgid "Foreign Key (type determined by related field)"
+#~ msgstr "Зовнішній ключ (тип визначається пов'язаним полем)"
 
-#: venv/Lib/site-packages/django/db/models/fields/related.py:1212
-msgid "One-to-one relationship"
-msgstr "Відношення один до одного"
+#~ msgid "One-to-one relationship"
+#~ msgstr "Відношення один до одного"
 
-#: venv/Lib/site-packages/django/db/models/fields/related.py:1269
 #, python-format
-msgid "%(from)s-%(to)s relationship"
-msgstr "Відношення %(from)s-%(to)s"
+#~ msgid "%(from)s-%(to)s relationship"
+#~ msgstr "Відношення %(from)s-%(to)s"
 
-#: venv/Lib/site-packages/django/db/models/fields/related.py:1271
 #, python-format
-msgid "%(from)s-%(to)s relationships"
-msgstr "Відношення %(from)s-%(to)s"
+#~ msgid "%(from)s-%(to)s relationships"
+#~ msgstr "Відношення %(from)s-%(to)s"
 
-#: venv/Lib/site-packages/django/db/models/fields/related.py:1319
-msgid "Many-to-many relationship"
-msgstr "Відношення багато до багатьох"
+#~ msgid "Many-to-many relationship"
+#~ msgstr "Відношення багато до багатьох"
 
-#. Translators: If found as last label character, these punctuation
-#. characters will prevent the default label_suffix to be appended to the label
-#: venv/Lib/site-packages/django/forms/boundfield.py:184
-msgid ":?.!"
-msgstr ":?.!"
+#~ msgid ":?.!"
+#~ msgstr ":?.!"
 
-#: venv/Lib/site-packages/django/forms/fields.py:91
-msgid "This field is required."
-msgstr "Це поле є обов'язковим."
+#~ msgid "This field is required."
+#~ msgstr "Це поле є обов'язковим."
 
-#: venv/Lib/site-packages/django/forms/fields.py:298
-msgid "Enter a whole number."
-msgstr "Введіть ціле число."
+#~ msgid "Enter a whole number."
+#~ msgstr "Введіть ціле число."
 
-#: venv/Lib/site-packages/django/forms/fields.py:467
-#: venv/Lib/site-packages/django/forms/fields.py:1241
-msgid "Enter a valid date."
-msgstr "Введіть правильну дату."
+#~ msgid "Enter a valid date."
+#~ msgstr "Введіть правильну дату."
 
-#: venv/Lib/site-packages/django/forms/fields.py:490
-#: venv/Lib/site-packages/django/forms/fields.py:1242
-msgid "Enter a valid time."
-msgstr "Введіть правильний час."
+#~ msgid "Enter a valid time."
+#~ msgstr "Введіть правильний час."
 
-#: venv/Lib/site-packages/django/forms/fields.py:517
-msgid "Enter a valid date/time."
-msgstr "Введіть правильну дату/час."
+#~ msgid "Enter a valid date/time."
+#~ msgstr "Введіть правильну дату/час."
 
-#: venv/Lib/site-packages/django/forms/fields.py:551
-msgid "Enter a valid duration."
-msgstr "Введіть правильну тривалість."
+#~ msgid "Enter a valid duration."
+#~ msgstr "Введіть правильну тривалість."
 
-#: venv/Lib/site-packages/django/forms/fields.py:552
 #, python-brace-format
-msgid "The number of days must be between {min_days} and {max_days}."
-msgstr "Кількість днів має бути від {min_days} до {max_days}."
+#~ msgid "The number of days must be between {min_days} and {max_days}."
+#~ msgstr "Кількість днів має бути від {min_days} до {max_days}."
 
-#: venv/Lib/site-packages/django/forms/fields.py:621
-msgid "No file was submitted. Check the encoding type on the form."
-msgstr "Файл не було надіслано. Перевірте тип кодування у формі."
+#~ msgid "No file was submitted. Check the encoding type on the form."
+#~ msgstr "Файл не було надіслано. Перевірте тип кодування у формі."
 
-#: venv/Lib/site-packages/django/forms/fields.py:622
-msgid "No file was submitted."
-msgstr "Файл не було надіслано."
+#~ msgid "No file was submitted."
+#~ msgstr "Файл не було надіслано."
 
-#: venv/Lib/site-packages/django/forms/fields.py:623
-msgid "The submitted file is empty."
-msgstr "Надісланий файл порожній."
+#~ msgid "The submitted file is empty."
+#~ msgstr "Надісланий файл порожній."
 
-#: venv/Lib/site-packages/django/forms/fields.py:625
 #, python-format
-msgid "Ensure this filename has at most %(max)d character (it has %(length)d)."
-msgid_plural ""
-"Ensure this filename has at most %(max)d characters (it has %(length)d)."
-msgstr[0] ""
-"Переконайтеся, що ім'я файлу містить не більше %(max)d символу (зараз "
-"%(length)d)."
-msgstr[1] ""
-"Переконайтеся, що ім'я файлу містить не більше %(max)d символів (зараз "
-"%(length)d)."
-msgstr[2] ""
-"Переконайтеся, що ім'я файлу містить не більше %(max)d символів (зараз "
-"%(length)d)."
+#~ msgid ""
+#~ "Ensure this filename has at most %(max)d character (it has %(length)d)."
+#~ msgid_plural ""
+#~ "Ensure this filename has at most %(max)d characters (it has %(length)d)."
+#~ msgstr[0] ""
+#~ "Переконайтеся, що ім'я файлу містить не більше %(max)d символу (зараз "
+#~ "%(length)d)."
+#~ msgstr[1] ""
+#~ "Переконайтеся, що ім'я файлу містить не більше %(max)d символів (зараз "
+#~ "%(length)d)."
+#~ msgstr[2] ""
+#~ "Переконайтеся, що ім'я файлу містить не більше %(max)d символів (зараз "
+#~ "%(length)d)."
 
-#: venv/Lib/site-packages/django/forms/fields.py:630
-msgid "Please either submit a file or check the clear checkbox, not both."
-msgstr ""
-"Будь ласка, або надішліть файл, або встановіть прапорець «очистити», але не "
-"обидва."
+#~ msgid "Please either submit a file or check the clear checkbox, not both."
+#~ msgstr ""
+#~ "Будь ласка, або надішліть файл, або встановіть прапорець «очистити», але "
+#~ "не обидва."
 
-#: venv/Lib/site-packages/django/forms/fields.py:694
-msgid ""
-"Upload a valid image. The file you uploaded was either not an image or a "
-"corrupted image."
-msgstr ""
-"Завантажте дійсне зображення. Файл, який ви завантажили, або не є "
-"зображенням, або є пошкодженим зображенням."
+#~ msgid ""
+#~ "Upload a valid image. The file you uploaded was either not an image or a "
+#~ "corrupted image."
+#~ msgstr ""
+#~ "Завантажте дійсне зображення. Файл, який ви завантажили, або не є "
+#~ "зображенням, або є пошкодженим зображенням."
 
-#: venv/Lib/site-packages/django/forms/fields.py:857
-#: venv/Lib/site-packages/django/forms/fields.py:949
-#: venv/Lib/site-packages/django/forms/models.py:1566
 #, python-format
-msgid "Select a valid choice. %(value)s is not one of the available choices."
-msgstr "Виберіть дійсний варіант. %(value)s не є одним з доступних варіантів."
+#~ msgid ""
+#~ "Select a valid choice. %(value)s is not one of the available choices."
+#~ msgstr ""
+#~ "Виберіть дійсний варіант. %(value)s не є одним з доступних варіантів."
 
-#: venv/Lib/site-packages/django/forms/fields.py:951
-#: venv/Lib/site-packages/django/forms/fields.py:1070
-#: venv/Lib/site-packages/django/forms/models.py:1564
-msgid "Enter a list of values."
-msgstr "Введіть список значень."
+#~ msgid "Enter a list of values."
+#~ msgstr "Введіть список значень."
 
-#: venv/Lib/site-packages/django/forms/fields.py:1071
-msgid "Enter a complete value."
-msgstr "Введіть повне значення."
+#~ msgid "Enter a complete value."
+#~ msgstr "Введіть повне значення."
 
-#: venv/Lib/site-packages/django/forms/fields.py:1313
-msgid "Enter a valid UUID."
-msgstr "Введіть дійсний UUID."
+#~ msgid "Enter a valid UUID."
+#~ msgstr "Введіть дійсний UUID."
 
-#: venv/Lib/site-packages/django/forms/fields.py:1343
-msgid "Enter a valid JSON."
-msgstr "Введіть дійсний JSON."
+#~ msgid "Enter a valid JSON."
+#~ msgstr "Введіть дійсний JSON."
 
-#. Translators: This is the default suffix added to form field labels
-#: venv/Lib/site-packages/django/forms/forms.py:98
-msgid ":"
-msgstr ":"
+#~ msgid ":"
+#~ msgstr ":"
 
-#: venv/Lib/site-packages/django/forms/forms.py:244
-#: venv/Lib/site-packages/django/forms/forms.py:328
 #, python-format
-msgid "(Hidden field %(name)s) %(error)s"
-msgstr "(Приховане поле %(name)s) %(error)s"
+#~ msgid "(Hidden field %(name)s) %(error)s"
+#~ msgstr "(Приховане поле %(name)s) %(error)s"
 
-#: venv/Lib/site-packages/django/forms/formsets.py:63
 #, python-format
-msgid ""
-"ManagementForm data is missing or has been tampered with. Missing fields: "
-"%(field_names)s. You may need to file a bug report if the issue persists."
-msgstr ""
-"Дані ManagementForm відсутні або були змінені. Відсутні поля: "
-"%(field_names)s. Можливо, вам доведеться повідомити про помилку, якщо "
-"проблема не зникне."
+#~ msgid ""
+#~ "ManagementForm data is missing or has been tampered with. Missing fields: "
+#~ "%(field_names)s. You may need to file a bug report if the issue persists."
+#~ msgstr ""
+#~ "Дані ManagementForm відсутні або були змінені. Відсутні поля: "
+#~ "%(field_names)s. Можливо, вам доведеться повідомити про помилку, якщо "
+#~ "проблема не зникне."
 
-#: venv/Lib/site-packages/django/forms/formsets.py:67
 #, python-format
-msgid "Please submit at most %(num)d form."
-msgid_plural "Please submit at most %(num)d forms."
-msgstr[0] "Будь ласка, надішліть не більше %(num)d форми."
-msgstr[1] "Будь ласка, надішліть не більше %(num)d форм."
-msgstr[2] "Будь ласка, надішліть не більше %(num)d форм."
+#~ msgid "Please submit at most %(num)d form."
+#~ msgid_plural "Please submit at most %(num)d forms."
+#~ msgstr[0] "Будь ласка, надішліть не більше %(num)d форми."
+#~ msgstr[1] "Будь ласка, надішліть не більше %(num)d форм."
+#~ msgstr[2] "Будь ласка, надішліть не більше %(num)d форм."
 
-#: venv/Lib/site-packages/django/forms/formsets.py:72
 #, python-format
-msgid "Please submit at least %(num)d form."
-msgid_plural "Please submit at least %(num)d forms."
-msgstr[0] "Будь ласка, надішліть щонайменше %(num)d форму."
-msgstr[1] "Будь ласка, надішліть щонайменше %(num)d форми."
-msgstr[2] "Будь ласка, надішліть щонайменше %(num)d форм."
+#~ msgid "Please submit at least %(num)d form."
+#~ msgid_plural "Please submit at least %(num)d forms."
+#~ msgstr[0] "Будь ласка, надішліть щонайменше %(num)d форму."
+#~ msgstr[1] "Будь ласка, надішліть щонайменше %(num)d форми."
+#~ msgstr[2] "Будь ласка, надішліть щонайменше %(num)d форм."
 
-#: venv/Lib/site-packages/django/forms/formsets.py:499
-msgid "Delete"
-msgstr "Видалити"
+#~ msgid "Delete"
+#~ msgstr "Видалити"
 
-#: venv/Lib/site-packages/django/forms/models.py:886
 #, python-format
-msgid "Please correct the duplicate data for %(field)s."
-msgstr "Будь ласка, виправте дубльовані дані для %(field)s."
+#~ msgid "Please correct the duplicate data for %(field)s."
+#~ msgstr "Будь ласка, виправте дубльовані дані для %(field)s."
 
-#: venv/Lib/site-packages/django/forms/models.py:891
 #, python-format
-msgid "Please correct the duplicate data for %(field)s, which must be unique."
-msgstr ""
-"Будь ласка, виправте дубльовані дані для %(field)s, які мають бути "
-"унікальними."
+#~ msgid ""
+#~ "Please correct the duplicate data for %(field)s, which must be unique."
+#~ msgstr ""
+#~ "Будь ласка, виправте дубльовані дані для %(field)s, які мають бути "
+#~ "унікальними."
 
-#: venv/Lib/site-packages/django/forms/models.py:898
 #, python-format
-msgid ""
-"Please correct the duplicate data for %(field_name)s which must be unique "
-"for the %(lookup)s in %(date_field)s."
-msgstr ""
-"Будь ласка, виправте дубльовані дані для %(field_name)s, які мають бути "
-"унікальними для %(lookup)s в %(date_field)s."
+#~ msgid ""
+#~ "Please correct the duplicate data for %(field_name)s which must be unique "
+#~ "for the %(lookup)s in %(date_field)s."
+#~ msgstr ""
+#~ "Будь ласка, виправте дубльовані дані для %(field_name)s, які мають бути "
+#~ "унікальними для %(lookup)s в %(date_field)s."
 
-#: venv/Lib/site-packages/django/forms/models.py:907
-msgid "Please correct the duplicate values below."
-msgstr "Будь ласка, виправте дубльовані значення нижче."
+#~ msgid "Please correct the duplicate values below."
+#~ msgstr "Будь ласка, виправте дубльовані значення нижче."
 
-#: venv/Lib/site-packages/django/forms/models.py:1338
-msgid "The inline value did not match the parent instance."
-msgstr "Вбудоване значення не відповідає батьківському екземпляру."
+#~ msgid "The inline value did not match the parent instance."
+#~ msgstr "Вбудоване значення не відповідає батьківському екземпляру."
 
-#: venv/Lib/site-packages/django/forms/models.py:1429
-msgid "Select a valid choice. That choice is not one of the available choices."
-msgstr "Виберіть дійсний варіант. Цей варіант не є одним з доступних."
+#~ msgid ""
+#~ "Select a valid choice. That choice is not one of the available choices."
+#~ msgstr "Виберіть дійсний варіант. Цей варіант не є одним з доступних."
 
-#: venv/Lib/site-packages/django/forms/models.py:1568
 #, python-format
-msgid "“%(pk)s” is not a valid value."
-msgstr "«%(pk)s» не є дійсним значенням."
+#~ msgid "“%(pk)s” is not a valid value."
+#~ msgstr "«%(pk)s» не є дійсним значенням."
 
-#: venv/Lib/site-packages/django/forms/utils.py:226
 #, python-format
-msgid ""
-"%(datetime)s couldn’t be interpreted in time zone %(current_timezone)s; it "
-"may be ambiguous or it may not exist."
-msgstr ""
-"%(datetime)s не може бути інтерпретовано в часовому поясі "
-"%(current_timezone)s; воно може бути неоднозначним або не існувати."
+#~ msgid ""
+#~ "%(datetime)s couldn’t be interpreted in time zone %(current_timezone)s; "
+#~ "it may be ambiguous or it may not exist."
+#~ msgstr ""
+#~ "%(datetime)s не може бути інтерпретовано в часовому поясі "
+#~ "%(current_timezone)s; воно може бути неоднозначним або не існувати."
 
-#: venv/Lib/site-packages/django/forms/widgets.py:463
 #, fuzzy
-#| msgid "Clear"
-msgid "Clear"
-msgstr "Очистити"
+#~| msgid "Clear"
+#~ msgid "Clear"
+#~ msgstr "Очистити"
 
-#: venv/Lib/site-packages/django/forms/widgets.py:464
-msgid "Currently"
-msgstr "На даний момент"
+#~ msgid "Currently"
+#~ msgstr "На даний момент"
 
-#: venv/Lib/site-packages/django/forms/widgets.py:465
-msgid "Change"
-msgstr "Змінити"
+#~ msgid "Change"
+#~ msgstr "Змінити"
 
-#: venv/Lib/site-packages/django/forms/widgets.py:794
-msgid "Unknown"
-msgstr "Невідомо"
+#~ msgid "Unknown"
+#~ msgstr "Невідомо"
 
-#: venv/Lib/site-packages/django/forms/widgets.py:795
-msgid "Yes"
-msgstr "Так"
+#~ msgid "Yes"
+#~ msgstr "Так"
 
-#: venv/Lib/site-packages/django/forms/widgets.py:796
-msgid "No"
-msgstr "Ні"
+#~ msgid "No"
+#~ msgstr "Ні"
 
-#. Translators: Please do not add spaces around commas.
-#: venv/Lib/site-packages/django/template/defaultfilters.py:874
-msgid "yes,no,maybe"
-msgstr "так,ні,можливо"
+#~ msgid "yes,no,maybe"
+#~ msgstr "так,ні,можливо"
 
-#: venv/Lib/site-packages/django/template/defaultfilters.py:904
-#: venv/Lib/site-packages/django/template/defaultfilters.py:921
 #, python-format
-msgid "%(size)d byte"
-msgid_plural "%(size)d bytes"
-msgstr[0] "%(size)d байт"
-msgstr[1] "%(size)d байти"
-msgstr[2] "%(size)d байтів"
+#~ msgid "%(size)d byte"
+#~ msgid_plural "%(size)d bytes"
+#~ msgstr[0] "%(size)d байт"
+#~ msgstr[1] "%(size)d байти"
+#~ msgstr[2] "%(size)d байтів"
 
-#: venv/Lib/site-packages/django/template/defaultfilters.py:923
 #, python-format
-msgid "%s KB"
-msgstr "%s КБ"
+#~ msgid "%s KB"
+#~ msgstr "%s КБ"
 
-#: venv/Lib/site-packages/django/template/defaultfilters.py:925
 #, python-format
-msgid "%s MB"
-msgstr "%s МБ"
+#~ msgid "%s MB"
+#~ msgstr "%s МБ"
 
-#: venv/Lib/site-packages/django/template/defaultfilters.py:927
 #, python-format
-msgid "%s GB"
-msgstr "%s ГБ"
+#~ msgid "%s GB"
+#~ msgstr "%s ГБ"
 
-#: venv/Lib/site-packages/django/template/defaultfilters.py:929
 #, python-format
-msgid "%s TB"
-msgstr "%s ТБ"
+#~ msgid "%s TB"
+#~ msgstr "%s ТБ"
 
-#: venv/Lib/site-packages/django/template/defaultfilters.py:931
 #, python-format
-msgid "%s PB"
-msgstr "%s ПБ"
-
-#: venv/Lib/site-packages/django/utils/dateformat.py:73
-msgid "p.m."
-msgstr "після полудня"
-
-#: venv/Lib/site-packages/django/utils/dateformat.py:74
-msgid "a.m."
-msgstr "до полудня"
-
-#: venv/Lib/site-packages/django/utils/dateformat.py:79
-msgid "PM"
-msgstr "PM"
-
-#: venv/Lib/site-packages/django/utils/dateformat.py:80
-msgid "AM"
-msgstr "AM"
-
-#: venv/Lib/site-packages/django/utils/dateformat.py:152
-msgid "midnight"
-msgstr "північ"
-
-#: venv/Lib/site-packages/django/utils/dateformat.py:154
-msgid "noon"
-msgstr "полудень"
-
-#: venv/Lib/site-packages/django/utils/dates.py:7
-msgid "Monday"
-msgstr "понеділок"
-
-#: venv/Lib/site-packages/django/utils/dates.py:8
-msgid "Tuesday"
-msgstr "вівторок"
-
-#: venv/Lib/site-packages/django/utils/dates.py:9
-msgid "Wednesday"
-msgstr "середа"
-
-#: venv/Lib/site-packages/django/utils/dates.py:10
-msgid "Thursday"
-msgstr "четвер"
-
-#: venv/Lib/site-packages/django/utils/dates.py:11
-msgid "Friday"
-msgstr "п'ятниця"
-
-#: venv/Lib/site-packages/django/utils/dates.py:12
-msgid "Saturday"
-msgstr "субота"
-
-#: venv/Lib/site-packages/django/utils/dates.py:13
-msgid "Sunday"
-msgstr "неділя"
-
-#: venv/Lib/site-packages/django/utils/dates.py:16
-msgid "Mon"
-msgstr "пн"
-
-#: venv/Lib/site-packages/django/utils/dates.py:17
-msgid "Tue"
-msgstr "вт"
-
-#: venv/Lib/site-packages/django/utils/dates.py:18
-msgid "Wed"
-msgstr "ср"
-
-#: venv/Lib/site-packages/django/utils/dates.py:19
-msgid "Thu"
-msgstr "чт"
-
-#: venv/Lib/site-packages/django/utils/dates.py:20
-msgid "Fri"
-msgstr "пт"
-
-#: venv/Lib/site-packages/django/utils/dates.py:21
-msgid "Sat"
-msgstr "сб"
-
-#: venv/Lib/site-packages/django/utils/dates.py:22
-msgid "Sun"
-msgstr "нд"
-
-#: venv/Lib/site-packages/django/utils/dates.py:25
-msgid "January"
-msgstr "січень"
-
-#: venv/Lib/site-packages/django/utils/dates.py:26
-msgid "February"
-msgstr "лютий"
-
-#: venv/Lib/site-packages/django/utils/dates.py:27
-msgid "March"
-msgstr "березень"
-
-#: venv/Lib/site-packages/django/utils/dates.py:28
-msgid "April"
-msgstr "квітень"
-
-#: venv/Lib/site-packages/django/utils/dates.py:29
-msgid "May"
-msgstr "травень"
-
-#: venv/Lib/site-packages/django/utils/dates.py:30
-msgid "June"
-msgstr "червень"
-
-#: venv/Lib/site-packages/django/utils/dates.py:31
-msgid "July"
-msgstr "липень"
-
-#: venv/Lib/site-packages/django/utils/dates.py:32
-msgid "August"
-msgstr "серпень"
-
-#: venv/Lib/site-packages/django/utils/dates.py:33
-msgid "September"
-msgstr "вересень"
-
-#: venv/Lib/site-packages/django/utils/dates.py:34
-msgid "October"
-msgstr "жовтень"
-
-#: venv/Lib/site-packages/django/utils/dates.py:35
-msgid "November"
-msgstr "листопад"
-
-#: venv/Lib/site-packages/django/utils/dates.py:36
-msgid "December"
-msgstr "грудень"
-
-#: venv/Lib/site-packages/django/utils/dates.py:39
-msgid "jan"
-msgstr "січ"
-
-#: venv/Lib/site-packages/django/utils/dates.py:40
-msgid "feb"
-msgstr "лют"
-
-#: venv/Lib/site-packages/django/utils/dates.py:41
-msgid "mar"
-msgstr "бер"
-
-#: venv/Lib/site-packages/django/utils/dates.py:42
-msgid "apr"
-msgstr "кві"
-
-#: venv/Lib/site-packages/django/utils/dates.py:43
-msgid "may"
-msgstr "тра"
-
-#: venv/Lib/site-packages/django/utils/dates.py:44
-msgid "jun"
-msgstr "чер"
-
-#: venv/Lib/site-packages/django/utils/dates.py:45
-msgid "jul"
-msgstr "лип"
-
-#: venv/Lib/site-packages/django/utils/dates.py:46
-msgid "aug"
-msgstr "сер"
-
-#: venv/Lib/site-packages/django/utils/dates.py:47
-msgid "sep"
-msgstr "вер"
-
-#: venv/Lib/site-packages/django/utils/dates.py:48
-msgid "oct"
-msgstr "жов"
-
-#: venv/Lib/site-packages/django/utils/dates.py:49
-msgid "nov"
-msgstr "лис"
-
-#: venv/Lib/site-packages/django/utils/dates.py:50
-msgid "dec"
-msgstr "гру"
-
-#: venv/Lib/site-packages/django/utils/dates.py:53
-msgctxt "abbrev. month"
-msgid "Jan."
-msgstr "Січ."
-
-#: venv/Lib/site-packages/django/utils/dates.py:54
-msgctxt "abbrev. month"
-msgid "Feb."
-msgstr "Лют."
-
-#: venv/Lib/site-packages/django/utils/dates.py:55
-msgctxt "abbrev. month"
-msgid "March"
-msgstr "Бер."
-
-#: venv/Lib/site-packages/django/utils/dates.py:56
-msgctxt "abbrev. month"
-msgid "April"
-msgstr "Квіт."
-
-#: venv/Lib/site-packages/django/utils/dates.py:57
-msgctxt "abbrev. month"
-msgid "May"
-msgstr "Трав."
-
-#: venv/Lib/site-packages/django/utils/dates.py:58
-msgctxt "abbrev. month"
-msgid "June"
-msgstr "Черв."
-
-#: venv/Lib/site-packages/django/utils/dates.py:59
-msgctxt "abbrev. month"
-msgid "July"
-msgstr "Лип."
-
-#: venv/Lib/site-packages/django/utils/dates.py:60
-msgctxt "abbrev. month"
-msgid "Aug."
-msgstr "Серп."
-
-#: venv/Lib/site-packages/django/utils/dates.py:61
-msgctxt "abbrev. month"
-msgid "Sept."
-msgstr "Вер."
-
-#: venv/Lib/site-packages/django/utils/dates.py:62
-msgctxt "abbrev. month"
-msgid "Oct."
-msgstr "Жовт."
-
-#: venv/Lib/site-packages/django/utils/dates.py:63
-msgctxt "abbrev. month"
-msgid "Nov."
-msgstr "Лист."
-
-#: venv/Lib/site-packages/django/utils/dates.py:64
-msgctxt "abbrev. month"
-msgid "Dec."
-msgstr "Груд."
-
-#: venv/Lib/site-packages/django/utils/dates.py:67
-msgctxt "alt. month"
-msgid "January"
-msgstr "січня"
-
-#: venv/Lib/site-packages/django/utils/dates.py:68
-msgctxt "alt. month"
-msgid "February"
-msgstr "лютого"
-
-#: venv/Lib/site-packages/django/utils/dates.py:69
-msgctxt "alt. month"
-msgid "March"
-msgstr "березня"
-
-#: venv/Lib/site-packages/django/utils/dates.py:70
-msgctxt "alt. month"
-msgid "April"
-msgstr "квітня"
-
-#: venv/Lib/site-packages/django/utils/dates.py:71
-msgctxt "alt. month"
-msgid "May"
-msgstr "травня"
-
-#: venv/Lib/site-packages/django/utils/dates.py:72
-msgctxt "alt. month"
-msgid "June"
-msgstr "червня"
-
-#: venv/Lib/site-packages/django/utils/dates.py:73
-msgctxt "alt. month"
-msgid "July"
-msgstr "липня"
-
-#: venv/Lib/site-packages/django/utils/dates.py:74
-msgctxt "alt. month"
-msgid "August"
-msgstr "серпня"
-
-#: venv/Lib/site-packages/django/utils/dates.py:75
-msgctxt "alt. month"
-msgid "September"
-msgstr "вересня"
-
-#: venv/Lib/site-packages/django/utils/dates.py:76
-msgctxt "alt. month"
-msgid "October"
-msgstr "жовтня"
-
-#: venv/Lib/site-packages/django/utils/dates.py:77
-msgctxt "alt. month"
-msgid "November"
-msgstr "листопада"
-
-#: venv/Lib/site-packages/django/utils/dates.py:78
-msgctxt "alt. month"
-msgid "December"
-msgstr "грудня"
-
-#: venv/Lib/site-packages/django/utils/ipv6.py:20
-msgid "This is not a valid IPv6 address."
-msgstr "Це недійсна адреса IPv6."
-
-#: venv/Lib/site-packages/django/utils/text.py:138
+#~ msgid "%s PB"
+#~ msgstr "%s ПБ"
+
+#~ msgid "p.m."
+#~ msgstr "після полудня"
+
+#~ msgid "a.m."
+#~ msgstr "до полудня"
+
+#~ msgid "PM"
+#~ msgstr "PM"
+
+#~ msgid "AM"
+#~ msgstr "AM"
+
+#~ msgid "midnight"
+#~ msgstr "північ"
+
+#~ msgid "noon"
+#~ msgstr "полудень"
+
+#~ msgid "Monday"
+#~ msgstr "понеділок"
+
+#~ msgid "Tuesday"
+#~ msgstr "вівторок"
+
+#~ msgid "Wednesday"
+#~ msgstr "середа"
+
+#~ msgid "Thursday"
+#~ msgstr "четвер"
+
+#~ msgid "Friday"
+#~ msgstr "п'ятниця"
+
+#~ msgid "Saturday"
+#~ msgstr "субота"
+
+#~ msgid "Sunday"
+#~ msgstr "неділя"
+
+#~ msgid "Mon"
+#~ msgstr "пн"
+
+#~ msgid "Tue"
+#~ msgstr "вт"
+
+#~ msgid "Wed"
+#~ msgstr "ср"
+
+#~ msgid "Thu"
+#~ msgstr "чт"
+
+#~ msgid "Fri"
+#~ msgstr "пт"
+
+#~ msgid "Sat"
+#~ msgstr "сб"
+
+#~ msgid "Sun"
+#~ msgstr "нд"
+
+#~ msgid "January"
+#~ msgstr "січень"
+
+#~ msgid "February"
+#~ msgstr "лютий"
+
+#~ msgid "March"
+#~ msgstr "березень"
+
+#~ msgid "April"
+#~ msgstr "квітень"
+
+#~ msgid "May"
+#~ msgstr "травень"
+
+#~ msgid "June"
+#~ msgstr "червень"
+
+#~ msgid "July"
+#~ msgstr "липень"
+
+#~ msgid "August"
+#~ msgstr "серпень"
+
+#~ msgid "September"
+#~ msgstr "вересень"
+
+#~ msgid "October"
+#~ msgstr "жовтень"
+
+#~ msgid "November"
+#~ msgstr "листопад"
+
+#~ msgid "December"
+#~ msgstr "грудень"
+
+#~ msgid "jan"
+#~ msgstr "січ"
+
+#~ msgid "feb"
+#~ msgstr "лют"
+
+#~ msgid "mar"
+#~ msgstr "бер"
+
+#~ msgid "apr"
+#~ msgstr "кві"
+
+#~ msgid "may"
+#~ msgstr "тра"
+
+#~ msgid "jun"
+#~ msgstr "чер"
+
+#~ msgid "jul"
+#~ msgstr "лип"
+
+#~ msgid "aug"
+#~ msgstr "сер"
+
+#~ msgid "sep"
+#~ msgstr "вер"
+
+#~ msgid "oct"
+#~ msgstr "жов"
+
+#~ msgid "nov"
+#~ msgstr "лис"
+
+#~ msgid "dec"
+#~ msgstr "гру"
+
+#~ msgctxt "abbrev. month"
+#~ msgid "Jan."
+#~ msgstr "Січ."
+
+#~ msgctxt "abbrev. month"
+#~ msgid "Feb."
+#~ msgstr "Лют."
+
+#~ msgctxt "abbrev. month"
+#~ msgid "March"
+#~ msgstr "Бер."
+
+#~ msgctxt "abbrev. month"
+#~ msgid "April"
+#~ msgstr "Квіт."
+
+#~ msgctxt "abbrev. month"
+#~ msgid "May"
+#~ msgstr "Трав."
+
+#~ msgctxt "abbrev. month"
+#~ msgid "June"
+#~ msgstr "Черв."
+
+#~ msgctxt "abbrev. month"
+#~ msgid "July"
+#~ msgstr "Лип."
+
+#~ msgctxt "abbrev. month"
+#~ msgid "Aug."
+#~ msgstr "Серп."
+
+#~ msgctxt "abbrev. month"
+#~ msgid "Sept."
+#~ msgstr "Вер."
+
+#~ msgctxt "abbrev. month"
+#~ msgid "Oct."
+#~ msgstr "Жовт."
+
+#~ msgctxt "abbrev. month"
+#~ msgid "Nov."
+#~ msgstr "Лист."
+
+#~ msgctxt "abbrev. month"
+#~ msgid "Dec."
+#~ msgstr "Груд."
+
+#~ msgctxt "alt. month"
+#~ msgid "January"
+#~ msgstr "січня"
+
+#~ msgctxt "alt. month"
+#~ msgid "February"
+#~ msgstr "лютого"
+
+#~ msgctxt "alt. month"
+#~ msgid "March"
+#~ msgstr "березня"
+
+#~ msgctxt "alt. month"
+#~ msgid "April"
+#~ msgstr "квітня"
+
+#~ msgctxt "alt. month"
+#~ msgid "May"
+#~ msgstr "травня"
+
+#~ msgctxt "alt. month"
+#~ msgid "June"
+#~ msgstr "червня"
+
+#~ msgctxt "alt. month"
+#~ msgid "July"
+#~ msgstr "липня"
+
+#~ msgctxt "alt. month"
+#~ msgid "August"
+#~ msgstr "серпня"
+
+#~ msgctxt "alt. month"
+#~ msgid "September"
+#~ msgstr "вересня"
+
+#~ msgctxt "alt. month"
+#~ msgid "October"
+#~ msgstr "жовтня"
+
+#~ msgctxt "alt. month"
+#~ msgid "November"
+#~ msgstr "листопада"
+
+#~ msgctxt "alt. month"
+#~ msgid "December"
+#~ msgstr "грудня"
+
+#~ msgid "This is not a valid IPv6 address."
+#~ msgstr "Це недійсна адреса IPv6."
+
 #, python-format
-msgctxt "String to return when truncating text"
-msgid "%(truncated_text)s…"
-msgstr "%(truncated_text)s…"
+#~ msgctxt "String to return when truncating text"
+#~ msgid "%(truncated_text)s…"
+#~ msgstr "%(truncated_text)s…"
 
-#. Translators: This string is used as a separator between list elements
-#: venv/Lib/site-packages/django/utils/text.py:342
-#: venv/Lib/site-packages/django/utils/timesince.py:135
-msgid ", "
-msgstr ", "
+#~ msgid ", "
+#~ msgstr ", "
 
-#: venv/Lib/site-packages/django/utils/timesince.py:8
 #, python-format
-msgid "%(num)d year"
-msgid_plural "%(num)d years"
-msgstr[0] "%(num)d рік"
-msgstr[1] "%(num)d роки"
-msgstr[2] "%(num)d років"
+#~ msgid "%(num)d year"
+#~ msgid_plural "%(num)d years"
+#~ msgstr[0] "%(num)d рік"
+#~ msgstr[1] "%(num)d роки"
+#~ msgstr[2] "%(num)d років"
 
-#: venv/Lib/site-packages/django/utils/timesince.py:9
 #, python-format
-msgid "%(num)d month"
-msgid_plural "%(num)d months"
-msgstr[0] "%(num)d місяць"
-msgstr[1] "%(num)d місяці"
-msgstr[2] "%(num)d місяців"
+#~ msgid "%(num)d month"
+#~ msgid_plural "%(num)d months"
+#~ msgstr[0] "%(num)d місяць"
+#~ msgstr[1] "%(num)d місяці"
+#~ msgstr[2] "%(num)d місяців"
 
-#: venv/Lib/site-packages/django/utils/timesince.py:10
 #, python-format
-msgid "%(num)d week"
-msgid_plural "%(num)d weeks"
-msgstr[0] "%(num)d тиждень"
-msgstr[1] "%(num)d тижні"
-msgstr[2] "%(num)d тижнів"
+#~ msgid "%(num)d week"
+#~ msgid_plural "%(num)d weeks"
+#~ msgstr[0] "%(num)d тиждень"
+#~ msgstr[1] "%(num)d тижні"
+#~ msgstr[2] "%(num)d тижнів"
 
-#: venv/Lib/site-packages/django/utils/timesince.py:11
 #, python-format
-msgid "%(num)d day"
-msgid_plural "%(num)d days"
-msgstr[0] "%(num)d день"
-msgstr[1] "%(num)d дні"
-msgstr[2] "%(num)d днів"
+#~ msgid "%(num)d day"
+#~ msgid_plural "%(num)d days"
+#~ msgstr[0] "%(num)d день"
+#~ msgstr[1] "%(num)d дні"
+#~ msgstr[2] "%(num)d днів"
 
-#: venv/Lib/site-packages/django/utils/timesince.py:12
 #, python-format
-msgid "%(num)d hour"
-msgid_plural "%(num)d hours"
-msgstr[0] "%(num)d година"
-msgstr[1] "%(num)d години"
-msgstr[2] "%(num)d годин"
+#~ msgid "%(num)d hour"
+#~ msgid_plural "%(num)d hours"
+#~ msgstr[0] "%(num)d година"
+#~ msgstr[1] "%(num)d години"
+#~ msgstr[2] "%(num)d годин"
 
-#: venv/Lib/site-packages/django/utils/timesince.py:13
 #, python-format
-msgid "%(num)d minute"
-msgid_plural "%(num)d minutes"
-msgstr[0] "%(num)d хвилина"
-msgstr[1] "%(num)d хвилини"
-msgstr[2] "%(num)d хвилин"
+#~ msgid "%(num)d minute"
+#~ msgid_plural "%(num)d minutes"
+#~ msgstr[0] "%(num)d хвилина"
+#~ msgstr[1] "%(num)d хвилини"
+#~ msgstr[2] "%(num)d хвилин"
 
-#: venv/Lib/site-packages/django/views/csrf.py:111
-msgid "Forbidden"
-msgstr "Заборонено"
+#~ msgid "Forbidden"
+#~ msgstr "Заборонено"
 
-#: venv/Lib/site-packages/django/views/csrf.py:112
-msgid "CSRF verification failed. Request aborted."
-msgstr "Перевірка CSRF не вдалася. Запит перервано."
+#~ msgid "CSRF verification failed. Request aborted."
+#~ msgstr "Перевірка CSRF не вдалася. Запит перервано."
 
-#: venv/Lib/site-packages/django/views/csrf.py:116
-msgid ""
-"You are seeing this message because this HTTPS site requires a “Referer "
-"header” to be sent by your web browser, but none was sent. This header is "
-"required for security reasons, to ensure that your browser is not being "
-"hijacked by third parties."
-msgstr ""
-"Ви бачите це повідомлення, тому що цей HTTPS-сайт вимагає, щоб ваш веб-"
-"браузер надсилав заголовок «Referer», але його не було надіслано. Цей "
-"заголовок необхідний з міркувань безпеки, щоб гарантувати, що ваш браузер не "
-"буде захоплено третіми особами."
+#~ msgid ""
+#~ "You are seeing this message because this HTTPS site requires a “Referer "
+#~ "header” to be sent by your web browser, but none was sent. This header is "
+#~ "required for security reasons, to ensure that your browser is not being "
+#~ "hijacked by third parties."
+#~ msgstr ""
+#~ "Ви бачите це повідомлення, тому що цей HTTPS-сайт вимагає, щоб ваш веб-"
+#~ "браузер надсилав заголовок «Referer», але його не було надіслано. Цей "
+#~ "заголовок необхідний з міркувань безпеки, щоб гарантувати, що ваш браузер "
+#~ "не буде захоплено третіми особами."
 
-#: venv/Lib/site-packages/django/views/csrf.py:122
-msgid ""
-"If you have configured your browser to disable “Referer” headers, please re-"
-"enable them, at least for this site, or for HTTPS connections, or for “same-"
-"origin” requests."
-msgstr ""
-"Якщо ви налаштували свій браузер на вимкнення заголовків «Referer», будь "
-"ласка, увімкніть їх знову, принаймні для цього сайту, або для HTTPS-"
-"з'єднань, або для запитів «same-origin»."
+#~ msgid ""
+#~ "If you have configured your browser to disable “Referer” headers, please "
+#~ "re-enable them, at least for this site, or for HTTPS connections, or for "
+#~ "“same-origin” requests."
+#~ msgstr ""
+#~ "Якщо ви налаштували свій браузер на вимкнення заголовків «Referer», будь "
+#~ "ласка, увімкніть їх знову, принаймні для цього сайту, або для HTTPS-"
+#~ "з'єднань, або для запитів «same-origin»."
 
-#: venv/Lib/site-packages/django/views/csrf.py:127
-msgid ""
-"If you are using the <meta name=\"referrer\" content=\"no-referrer\"> tag or "
-"including the “Referrer-Policy: no-referrer” header, please remove them. The "
-"CSRF protection requires the “Referer” header to do strict referer checking. "
-"If you’re concerned about privacy, use alternatives like <a "
-"rel=\"noreferrer\" …> for links to third-party sites."
-msgstr ""
-"Якщо ви використовуєте тег <meta name=\"referrer\" content=\"no-referrer\"> "
-"або включаєте заголовок «Referrer-Policy: no-referrer», будь ласка, видаліть "
-"їх. Захист CSRF вимагає наявності заголовка «Referer» для суворої перевірки "
-"реферера. Якщо вас турбує конфіденційність, використовуйте альтернативи, "
-"такі як <a rel=\"noreferrer\" …> для посилань на сторонні сайти."
+#~ msgid ""
+#~ "If you are using the <meta name=\"referrer\" content=\"no-referrer\"> tag "
+#~ "or including the “Referrer-Policy: no-referrer” header, please remove "
+#~ "them. The CSRF protection requires the “Referer” header to do strict "
+#~ "referer checking. If you’re concerned about privacy, use alternatives "
+#~ "like <a rel=\"noreferrer\" …> for links to third-party sites."
+#~ msgstr ""
+#~ "Якщо ви використовуєте тег <meta name=\"referrer\" content=\"no-"
+#~ "referrer\"> або включаєте заголовок «Referrer-Policy: no-referrer», будь "
+#~ "ласка, видаліть їх. Захист CSRF вимагає наявності заголовка «Referer» для "
+#~ "суворої перевірки реферера. Якщо вас турбує конфіденційність, "
+#~ "використовуйте альтернативи, такі як <a rel=\"noreferrer\" …> для "
+#~ "посилань на сторонні сайти."
 
-#: venv/Lib/site-packages/django/views/csrf.py:136
-msgid ""
-"You are seeing this message because this site requires a CSRF cookie when "
-"submitting forms. This cookie is required for security reasons, to ensure "
-"that your browser is not being hijacked by third parties."
-msgstr ""
-"Ви бачите це повідомлення, тому що цей сайт вимагає наявності CSRF-cookie "
-"при надсиланні форм. Цей cookie необхідний з міркувань безпеки, щоб "
-"гарантувати, що ваш браузер не буде захоплено третіми особами."
+#~ msgid ""
+#~ "You are seeing this message because this site requires a CSRF cookie when "
+#~ "submitting forms. This cookie is required for security reasons, to ensure "
+#~ "that your browser is not being hijacked by third parties."
+#~ msgstr ""
+#~ "Ви бачите це повідомлення, тому що цей сайт вимагає наявності CSRF-cookie "
+#~ "при надсиланні форм. Цей cookie необхідний з міркувань безпеки, щоб "
+#~ "гарантувати, що ваш браузер не буде захоплено третіми особами."
 
-#: venv/Lib/site-packages/django/views/csrf.py:142
-msgid ""
-"If you have configured your browser to disable cookies, please re-enable "
-"them, at least for this site, or for “same-origin” requests."
-msgstr ""
-"Якщо ви налаштували свій браузер на вимкнення cookie, будь ласка, увімкніть "
-"їх знову, принаймні для цього сайту, або для запитів «same-origin»."
+#~ msgid ""
+#~ "If you have configured your browser to disable cookies, please re-enable "
+#~ "them, at least for this site, or for “same-origin” requests."
+#~ msgstr ""
+#~ "Якщо ви налаштували свій браузер на вимкнення cookie, будь ласка, "
+#~ "увімкніть їх знову, принаймні для цього сайту, або для запитів «same-"
+#~ "origin»."
 
-#: venv/Lib/site-packages/django/views/csrf.py:148
-msgid "More information is available with DEBUG=True."
-msgstr "Більше інформації доступно з DEBUG=True."
+#~ msgid "More information is available with DEBUG=True."
+#~ msgstr "Більше інформації доступно з DEBUG=True."
 
-#: venv/Lib/site-packages/django/views/generic/dates.py:44
-msgid "No year specified"
-msgstr "Рік не вказано"
+#~ msgid "No year specified"
+#~ msgstr "Рік не вказано"
 
-#: venv/Lib/site-packages/django/views/generic/dates.py:64
-#: venv/Lib/site-packages/django/views/generic/dates.py:115
-#: venv/Lib/site-packages/django/views/generic/dates.py:214
-msgid "Date out of range"
-msgstr "Дата поза діапазоном"
+#~ msgid "Date out of range"
+#~ msgstr "Дата поза діапазоном"
 
-#: venv/Lib/site-packages/django/views/generic/dates.py:94
-msgid "No month specified"
-msgstr "Місяць не вказано"
+#~ msgid "No month specified"
+#~ msgstr "Місяць не вказано"
 
-#: venv/Lib/site-packages/django/views/generic/dates.py:147
-msgid "No day specified"
-msgstr "День не вказано"
+#~ msgid "No day specified"
+#~ msgstr "День не вказано"
 
-#: venv/Lib/site-packages/django/views/generic/dates.py:194
-msgid "No week specified"
-msgstr "Тиждень не вказано"
+#~ msgid "No week specified"
+#~ msgstr "Тиждень не вказано"
 
-#: venv/Lib/site-packages/django/views/generic/dates.py:349
-#: venv/Lib/site-packages/django/views/generic/dates.py:380
 #, python-format
-msgid "No %(verbose_name_plural)s available"
-msgstr "Немає доступних %(verbose_name_plural)s"
+#~ msgid "No %(verbose_name_plural)s available"
+#~ msgstr "Немає доступних %(verbose_name_plural)s"
 
-#: venv/Lib/site-packages/django/views/generic/dates.py:652
 #, python-format
-msgid ""
-"Future %(verbose_name_plural)s not available because "
-"%(class_name)s.allow_future is False."
-msgstr ""
-"Майбутні %(verbose_name_plural)s недоступні, оскільки "
-"%(class_name)s.allow_future має значення False."
+#~ msgid ""
+#~ "Future %(verbose_name_plural)s not available because "
+#~ "%(class_name)s.allow_future is False."
+#~ msgstr ""
+#~ "Майбутні %(verbose_name_plural)s недоступні, оскільки "
+#~ "%(class_name)s.allow_future має значення False."
 
-#: venv/Lib/site-packages/django/views/generic/dates.py:692
 #, python-format
-msgid "Invalid date string “%(datestr)s” given format “%(format)s”"
-msgstr "Недійсний рядок дати «%(datestr)s» для формату «%(format)s»"
+#~ msgid "Invalid date string “%(datestr)s” given format “%(format)s”"
+#~ msgstr "Недійсний рядок дати «%(datestr)s» для формату «%(format)s»"
 
-#: venv/Lib/site-packages/django/views/generic/detail.py:56
 #, python-format
-msgid "No %(verbose_name)s found matching the query"
-msgstr "Не знайдено %(verbose_name)s, що відповідає запиту"
+#~ msgid "No %(verbose_name)s found matching the query"
+#~ msgstr "Не знайдено %(verbose_name)s, що відповідає запиту"
 
-#: venv/Lib/site-packages/django/views/generic/list.py:70
-msgid "Page is not “last”, nor can it be converted to an int."
-msgstr "Сторінка не є «останньою» і не може бути перетворена на ціле число."
+#~ msgid "Page is not “last”, nor can it be converted to an int."
+#~ msgstr "Сторінка не є «останньою» і не може бути перетворена на ціле число."
 
-#: venv/Lib/site-packages/django/views/generic/list.py:77
 #, python-format
-msgid "Invalid page (%(page_number)s): %(message)s"
-msgstr "Недійсна сторінка (%(page_number)s): %(message)s"
+#~ msgid "Invalid page (%(page_number)s): %(message)s"
+#~ msgstr "Недійсна сторінка (%(page_number)s): %(message)s"
 
-#: venv/Lib/site-packages/django/views/generic/list.py:169
 #, python-format
-msgid "Empty list and “%(class_name)s.allow_empty” is False."
-msgstr "Порожній список і «%(class_name)s.allow_empty» має значення False."
+#~ msgid "Empty list and “%(class_name)s.allow_empty” is False."
+#~ msgstr "Порожній список і «%(class_name)s.allow_empty» має значення False."
 
-#: venv/Lib/site-packages/django/views/static.py:38
-msgid "Directory indexes are not allowed here."
-msgstr "Індекси каталогів тут не дозволені."
+#~ msgid "Directory indexes are not allowed here."
+#~ msgstr "Індекси каталогів тут не дозволені."
 
-#: venv/Lib/site-packages/django/views/static.py:40
 #, python-format
-msgid "“%(path)s” does not exist"
-msgstr "«%(path)s» не існує"
+#~ msgid "“%(path)s” does not exist"
+#~ msgstr "«%(path)s» не існує"
 
-#: venv/Lib/site-packages/django/views/static.py:79
 #, python-format
-msgid "Index of %(directory)s"
-msgstr "Індекс %(directory)s"
+#~ msgid "Index of %(directory)s"
+#~ msgstr "Індекс %(directory)s"
 
-#: venv/Lib/site-packages/django/views/templates/default_urlconf.html:7
-#: venv/Lib/site-packages/django/views/templates/default_urlconf.html:220
-msgid "The install worked successfully! Congratulations!"
-msgstr "Встановлення пройшло успішно! Вітаємо!"
+#~ msgid "The install worked successfully! Congratulations!"
+#~ msgstr "Встановлення пройшло успішно! Вітаємо!"
 
-#: venv/Lib/site-packages/django/views/templates/default_urlconf.html:206
 #, python-format
-msgid ""
-"View <a href=\"https://docs.djangoproject.com/en/%(version)s/releases/\" "
-"target=\"_blank\" rel=\"noopener\">release notes</a> for Django %(version)s"
-msgstr ""
-"Переглянути <a href=\"https://docs.djangoproject.com/en/%(version)s/releases/"
-"\" target=\"_blank\" rel=\"noopener\">нотатки до випуску</a> для Django "
-"%(version)s"
+#~ msgid ""
+#~ "View <a href=\"https://docs.djangoproject.com/en/%(version)s/releases/\" "
+#~ "target=\"_blank\" rel=\"noopener\">release notes</a> for Django "
+#~ "%(version)s"
+#~ msgstr ""
+#~ "Переглянути <a href=\"https://docs.djangoproject.com/en/%(version)s/"
+#~ "releases/\" target=\"_blank\" rel=\"noopener\">нотатки до випуску</a> для "
+#~ "Django %(version)s"
 
-#: venv/Lib/site-packages/django/views/templates/default_urlconf.html:221
 #, python-format
-msgid ""
-"You are seeing this page because <a href=\"https://docs.djangoproject.com/en/"
-"%(version)s/ref/settings/#debug\" target=\"_blank\" "
-"rel=\"noopener\">DEBUG=True</a> is in your settings file and you have not "
-"configured any URLs."
-msgstr ""
-"Ви бачите цю сторінку, тому що у вашому файлі налаштувань встановлено <a "
-"href=\"https://docs.djangoproject.com/en/%(version)s/ref/settings/#debug\" "
-"target=\"_blank\" rel=\"noopener\">DEBUG=True</a> і ви не налаштували жодних "
-"URL-адрес."
+#~ msgid ""
+#~ "You are seeing this page because <a href=\"https://docs.djangoproject.com/"
+#~ "en/%(version)s/ref/settings/#debug\" target=\"_blank\" "
+#~ "rel=\"noopener\">DEBUG=True</a> is in your settings file and you have not "
+#~ "configured any URLs."
+#~ msgstr ""
+#~ "Ви бачите цю сторінку, тому що у вашому файлі налаштувань встановлено <a "
+#~ "href=\"https://docs.djangoproject.com/en/%(version)s/ref/settings/"
+#~ "#debug\" target=\"_blank\" rel=\"noopener\">DEBUG=True</a> і ви не "
+#~ "налаштували жодних URL-адрес."
 
-#: venv/Lib/site-packages/django/views/templates/default_urlconf.html:229
-msgid "Django Documentation"
-msgstr "Документація Django"
+#~ msgid "Django Documentation"
+#~ msgstr "Документація Django"
 
-#: venv/Lib/site-packages/django/views/templates/default_urlconf.html:230
 #, fuzzy
-#| msgid "Topics, references, & how-to’s"
-msgid "Topics, references, &amp; how-to’s"
-msgstr "Теми, довідники та інструкції"
+#~| msgid "Topics, references, & how-to’s"
+#~ msgid "Topics, references, &amp; how-to’s"
+#~ msgstr "Теми, довідники та інструкції"
 
-#: venv/Lib/site-packages/django/views/templates/default_urlconf.html:238
-msgid "Tutorial: A Polling App"
-msgstr "Підручник: Додаток для опитувань"
+#~ msgid "Tutorial: A Polling App"
+#~ msgstr "Підручник: Додаток для опитувань"
 
-#: venv/Lib/site-packages/django/views/templates/default_urlconf.html:239
-msgid "Get started with Django"
-msgstr "Початок роботи з Django"
+#~ msgid "Get started with Django"
+#~ msgstr "Початок роботи з Django"
 
-#: venv/Lib/site-packages/django/views/templates/default_urlconf.html:247
-msgid "Django Community"
-msgstr "Спільнота Django"
+#~ msgid "Django Community"
+#~ msgstr "Спільнота Django"
 
-#: venv/Lib/site-packages/django/views/templates/default_urlconf.html:248
-msgid "Connect, get help, or contribute"
-msgstr "Приєднуйтесь, отримуйте допомогу або робіть свій внесок"
+#~ msgid "Connect, get help, or contribute"
+#~ msgstr "Приєднуйтесь, отримуйте допомогу або робіть свій внесок"
 
-#: venv/Lib/site-packages/django_apscheduler/admin.py:62
-msgid "Average Duration (sec)"
-msgstr "Базова тривалість (хвилини)"
+#~ msgid "Average Duration (sec)"
+#~ msgstr "Базова тривалість (хвилини)"
 
-#: venv/Lib/site-packages/django_apscheduler/admin.py:81
-msgid "Could not find job {} in the database! Skipping execution..."
-msgstr ""
+#~ msgid "Duration (sec)"
+#~ msgstr "Тривалість (хвилини)"
 
-#: venv/Lib/site-packages/django_apscheduler/admin.py:105
-msgid ""
-"Maximum runtime of {} seconds exceeded! Not all jobs could be completed "
-"successfully. Pending jobs: {}"
-msgstr ""
+#~ msgid "title"
+#~ msgstr "назва"
 
-#: venv/Lib/site-packages/django_apscheduler/admin.py:124
-msgid "Executed job '{}'!"
-msgstr ""
-
-#: venv/Lib/site-packages/django_apscheduler/admin.py:132
-msgid "Run the selected django jobs"
-msgstr ""
-
-#: venv/Lib/site-packages/django_apscheduler/admin.py:160
-msgid "Duration (sec)"
-msgstr "Тривалість (хвилини)"
-
-#: venv/Lib/site-packages/django_apscheduler/models.py:18
-msgid "Unique id for this job."
-msgstr ""
-
-#: venv/Lib/site-packages/django_apscheduler/models.py:26
-msgid "Date and time at which this job is scheduled to be executed next."
-msgstr ""
-
-#: venv/Lib/site-packages/django_apscheduler/models.py:72
-msgid "Unique ID for this job execution."
-msgstr ""
-
-#: venv/Lib/site-packages/django_apscheduler/models.py:78
-msgid "The job that this execution relates to."
-msgstr ""
-
-#: venv/Lib/site-packages/django_apscheduler/models.py:86
-msgid "The current status of this job execution."
-msgstr ""
-
-#: venv/Lib/site-packages/django_apscheduler/models.py:91
-msgid "Date and time at which this job was executed."
-msgstr ""
-
-#: venv/Lib/site-packages/django_apscheduler/models.py:101
-msgid "Total run time of this job (in seconds)."
-msgstr ""
-
-#: venv/Lib/site-packages/django_apscheduler/models.py:109
-msgid "Timestamp at which this job was finished."
-msgstr ""
-
-#: venv/Lib/site-packages/django_apscheduler/models.py:116
-msgid "Details of exception that occurred during job execution (if any)."
-msgstr ""
-
-#: venv/Lib/site-packages/django_apscheduler/models.py:123
-msgid "Traceback of exception that occurred during job execution (if any)."
-msgstr ""
-
-#: venv/Lib/site-packages/httplib2/__init__.py:407
-#, python-format
-msgid "Content purported to be compressed with %s but failed to decompress."
-msgstr ""
-
-#: venv/Lib/site-packages/httplib2/__init__.py:571
-#, python-format
-msgid "Unsupported value for qop: %s."
-msgstr ""
-
-#: venv/Lib/site-packages/httplib2/__init__.py:575
-#: venv/Lib/site-packages/httplib2/__init__.py:653
-#, python-format
-msgid "Unsupported value for algorithm: %s."
-msgstr ""
-
-#: venv/Lib/site-packages/httplib2/__init__.py:648
-msgid "The challenge doesn't contain a server nonce, or this one is empty."
-msgstr ""
-
-#: venv/Lib/site-packages/httplib2/__init__.py:658
-#, python-format
-msgid "Unsupported value for pw-algorithm: %s."
-msgstr ""
-
-#: venv/Lib/site-packages/httplib2/__init__.py:1471
-msgid "Redirected but the response is missing a Location: header."
-msgstr ""
-
-#: venv/Lib/site-packages/modeltranslation/tests/models.py:14
-#: venv/Lib/site-packages/modeltranslation/tests/models.py:54
-#: venv/Lib/site-packages/modeltranslation/tests/models.py:62
-#: venv/Lib/site-packages/modeltranslation/tests/models.py:72
-#: venv/Lib/site-packages/modeltranslation/tests/models.py:82
-#: venv/Lib/site-packages/modeltranslation/tests/models.py:86
-#: venv/Lib/site-packages/modeltranslation/tests/models.py:118
-#: venv/Lib/site-packages/modeltranslation/tests/models.py:137
-#: venv/Lib/site-packages/modeltranslation/tests/models.py:364
-#: venv/Lib/site-packages/modeltranslation/tests/models.py:369
-#: venv/Lib/site-packages/modeltranslation/tests/models.py:379
-#: venv/Lib/site-packages/modeltranslation/tests/models.py:399
-#: venv/Lib/site-packages/modeltranslation/tests/models.py:416
-#: venv/Lib/site-packages/modeltranslation/tests/models.py:435
-#: venv/Lib/site-packages/modeltranslation/tests/models.py:441
-#: venv/Lib/site-packages/modeltranslation/tests/models.py:458
-#: venv/Lib/site-packages/modeltranslation/tests/models.py:470
-#: venv/Lib/site-packages/modeltranslation/tests/models.py:478
-msgid "title"
-msgstr "назва"
-
-#: venv/Lib/site-packages/modeltranslation/tests/models.py:18
 #, fuzzy
-#| msgid "password"
-msgid "password"
-msgstr "пароль"
+#~| msgid "password"
+#~ msgid "password"
+#~ msgstr "пароль"
 
-#: venv/Lib/site-packages/modeltranslation/tests/models.py:245
-#: venv/Lib/site-packages/modeltranslation/tests/models.py:264
-msgid "title a"
-msgstr "назва a"
+#~ msgid "title a"
+#~ msgstr "назва a"
 
-#: venv/Lib/site-packages/modeltranslation/tests/models.py:249
-#: venv/Lib/site-packages/modeltranslation/tests/models.py:275
-msgid "title b"
-msgstr "назва b"
+#~ msgid "title b"
+#~ msgstr "назва b"
 
-#: venv/Lib/site-packages/modeltranslation/tests/models.py:253
-msgid "title c"
-msgstr "назва c"
+#~ msgid "title c"
+#~ msgstr "назва c"
 
-#: venv/Lib/site-packages/modeltranslation/tests/models.py:257
-msgid "title d"
-msgstr "назва d"
+#~ msgid "title d"
+#~ msgstr "назва d"
 
-#: venv/Lib/site-packages/modeltranslation/tests/models.py:380
-msgid "visits"
-msgstr "відвідування"
+#~ msgid "visits"
+#~ msgstr "відвідування"
 
-#: venv/Lib/site-packages/modeltranslation/tests/translation.py:62
-msgid "Sorry, translation is not available."
-msgstr "Вибачте, переклад недоступний."
+#~ msgid "Sorry, translation is not available."
+#~ msgstr "Вибачте, переклад недоступний."
 
 #~ msgid "Review your selection — the total updates live below."
 #~ msgstr "Перевірте вибір — сума оновлюється внизу."
@@ -5118,46 +4837,5 @@ msgstr "Вибачте, переклад недоступний."
 #~ msgid "Order now"
 #~ msgstr "Замовити зараз"
 
-
-msgid "25% off your first order"
-msgstr "Знижка 25% на перше замовлення"
-
-
-msgid "Username or email"
-msgstr "Ім'я користувача або email"
-
-msgid "Letters, spaces, hyphens and apostrophes — your real name."
-msgstr "Літери, пробіли, дефіси та апострофи — ваше ім'я."
-
-msgid "This name is already taken."
-msgstr "Це ім'я вже зайнято."
-
-msgid "This email is already registered."
-msgstr "Цей email вже зареєстровано."
-
-msgid "Generate password"
-msgstr "Згенерувати пароль"
-
-msgid "Copy"
-msgstr "Копіювати"
-
-msgid "Password generated — copy and save it now, it is shown only once."
-msgstr "Пароль згенеровано — скопіюйте та збережіть його зараз, він показується лише один раз."
-
-msgid "You are already logged in."
-msgstr "Ви вже увійшли в систему."
-
-msgid "Book your first cleaning"
-msgstr "Замовити перше прибирання"
-
-msgid "Please choose today or a later date."
-msgstr "Виберіть сьогоднішню або пізнішу дату."
-
-msgid "Please pick a time between 08:00 and 20:00."
-msgstr "Виберіть час з 08:00 до 20:00."
-
-msgid "Please pick a time on the hour or half hour."
-msgstr "Виберіть час, кратний півгодини."
-
-msgid "This order is already paid and can no longer be edited."
-msgstr "Це замовлення вже оплачене і більше не може бути змінене."
+#~ msgid "25% off your first order"
+#~ msgstr "Знижка 25% на перше замовлення"

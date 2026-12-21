@@ -9,6 +9,8 @@ app_name = 'orders'
 urlpatterns = [
     # Существующие URL'ы
     path('create/', views.order_create, name='order_create'),
+    # Занятые слоты времени на дату (JSON для чипов на странице заказа)
+    path('slots/', views.available_slots, name='available_slots'),
     path('success/', views.order_success, name='order_success'),
     path('start-kitchen-order/', views.start_kitchen_order, name='start_kitchen_order'),
     path('initialize/', views.initialize_order, name='initialize_order'),
