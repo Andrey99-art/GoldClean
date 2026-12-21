@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 11:57+0000\n"
+"POT-Creation-Date: 2026-12-21 12:14+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2127,7 +2127,7 @@ msgstr "Menu"
 msgid "Pricing"
 msgstr "Pricing"
 
-#: templates/core/_emblem_hero.html:148 templates/core/_emblem_hero.html:329
+#: templates/core/_emblem_hero.html:148 templates/core/_emblem_hero.html:332
 #: templates/core/immersive.html:58
 msgid "Calculate my price"
 msgstr "Calculate my price"
@@ -2319,25 +2319,29 @@ msgstr ""
 msgid "Drag to spin · scroll to explore Warsaw"
 msgstr ""
 
-#: templates/core/_emblem_hero.html:326
+#: templates/core/_emblem_hero.html:328
+msgid "A freshly cleaned, bright apartment"
+msgstr "A freshly cleaned, bright apartment"
+
+#: templates/core/_emblem_hero.html:329
 msgid "A perfectly clean home."
 msgstr ""
 
-#: templates/core/_emblem_hero.html:327
+#: templates/core/_emblem_hero.html:330
 msgid ""
 "Premium home and office cleaning in Warsaw. Sparkling results, eco-friendly "
 "products, a guaranteed finish — booked online in one minute."
 msgstr ""
 
-#: templates/core/_emblem_hero.html:330 templates/core/index.html:78
+#: templates/core/_emblem_hero.html:333 templates/core/index.html:78
 msgid "ZŁÓŻ ZAMÓWIENIE"
 msgstr "PLACE YOUR ORDER"
 
-#: templates/core/_emblem_hero.html:335
+#: templates/core/_emblem_hero.html:338
 msgid "Based in Warsaw."
 msgstr ""
 
-#: templates/core/_emblem_hero.html:336
+#: templates/core/_emblem_hero.html:339
 msgid ""
 "Our city on the map — every gold dot is a town we serve. Tap yours, or start "
 "typing its name above."

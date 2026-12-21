@@ -321,6 +321,9 @@ on-page calculator).
     <p class="emblem-hint">{% trans "Drag to spin · scroll to explore Warsaw" %}</p>
 
     <div class="emblem-copy emblem-copy-1" id="emblem-copy-1">
+        {# телефонная фото-лента первого экрана: на десктопе скрыта в emblem.css #}
+        <img class="emblem-hero-photo" src="{% static 'images/hero-apartment.webp' %}"
+             alt="{% trans 'A freshly cleaned, bright apartment' %}" fetchpriority="high" decoding="async">
         <h1>{% trans "A perfectly clean home." %}</h1>
         <p>{% trans "Premium home and office cleaning in Warsaw. Sparkling results, eco-friendly products, a guaranteed finish — booked online in one minute." %}</p>
         <div class="emblem-hero-actions">

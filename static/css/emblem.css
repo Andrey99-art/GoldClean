@@ -1032,6 +1032,48 @@ body.emblem-page .emblem-footer::before {
 .emblem-hero-order:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .emblem-hero-order:active { transform: translateY(0); }
 
+/* Фото-лента hero: на десктопе не нужна — первый экран там держит 3D-логотип,
+   а копия лежит слева на мягком радиальном скриме. Скрытие именно здесь,
+   после базовых правил, чтобы телефонный блок ниже перекрывал его по каскаду. */
+.emblem-hero-photo { display: none; }
+
+/* Телефоны (брейкпоинт 768px, парный PHONE_LAYOUT в emblem.js): низ первого
+   экрана — карточка с фото убранной квартиры; H1, абзац и золотые CTA лежат
+   поверх тёмного градиента, логотип уменьшен и поднят в emblem.js и
+   заканчивается выше верха этой ленты. */
+@media (max-width: 768px) {
+    .emblem-copy-1 {
+        bottom: 0;
+        padding: 1.15rem 1.1rem 1.25rem;
+        /* домашний индикатор iPhone не должен сидеть на нижней кнопке;
+           без env() остаётся предыдущая декларация */
+        padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+        border-radius: 18px 18px 0 0;
+        overflow: hidden;
+    }
+    /* радиальный скрим десктопа здесь спорил бы с фото — у ленты свой градиент */
+    .emblem-copy-1::before { display: none; }
+    /* тёмный градиент поверх фото: внизу плотнее — там кнопки и мелкий текст */
+    .emblem-copy-1::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: linear-gradient(180deg, rgba(6, 5, 5, .55), rgba(6, 5, 5, .8));
+        pointer-events: none;
+    }
+    /* фото без фильтров и анимаций: на телефоне это кандидат в LCP */
+    .emblem-hero-photo {
+        display: block;
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        z-index: -2;
+    }
+}
+
 /* Account cabinet button + panel: user info + language switch in the 3D act. */
 .emblem-cabinet-btn {
     position: fixed; top: 1rem; right: 1rem; z-index: 7;

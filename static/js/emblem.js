@@ -26,6 +26,20 @@ const GOLD = 0xD4BC5E;
 const PARTICLES = IS_COARSE ? 72 : 220;
 const SWAY = 0.4;
 const BOB = 0.1;
+// Телефонная вёрстка — тот же брейкпоинт, что @media (max-width:768px) в
+// emblem.css; один MediaQueryList на fitLogo() и сдвиги логотипа в animate().
+const PHONE_LAYOUT = window.matchMedia('(max-width: 768px)');
+// Доля видимой высоты сцены под логотип: на телефоне нижняя часть первого
+// экрана — фото-лента с H1 и CTA, и логотип обязан закончиться выше неё.
+const LOGO_FIT_H_DESKTOP = 0.6;
+const LOGO_FIT_H_PHONE = 0.4;
+// Подъём логотипа на телефонах, в мировых единицах (видимая высота при z=6
+// ≈ 4.97, т.е. 0.7 ≈ 14% vh). Камера стоит на y=0.2, поэтому без подъёма
+// центр логотипа попадает на ~54% vh и даже при доле 0.4 низ слова CLEAN
+// (с амплитудой BOB ±2% vh) опускается до ~76% vh — прямо на H1 (~72% vh).
+// С подъёмом центр на ~40% vh, низ ~62% vh, а верх фото-ленты даже при самом
+// длинном абзаце остаётся ниже ~64% vh.
+const PHONE_LOGO_LIFT = 0.7;
 const SPRAY_MAX = IS_COARSE ? 220 : 750;
 const SPRAY_RATE = IS_COARSE ? 240 : 700;
 // Bottle tilt window inside the 18 s Blender loop — mist only in this window.
@@ -277,7 +291,10 @@ function fitLogo() {
     const { model, size, center } = coin.userData;
     const visH = 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     const visW = visH * camera.aspect;
-    const s = Math.min(visH * 0.6 / size.y, visW * 0.85 / size.x);
+    // Телефон: меньшая доля высоты, чтобы логотип не наезжал на фото-ленту
+    // с H1 (парный ему подъём — PHONE_LOGO_LIFT в animate()).
+    const fitH = PHONE_LAYOUT.matches ? LOGO_FIT_H_PHONE : LOGO_FIT_H_DESKTOP;
+    const s = Math.min(visH * fitH / size.y, visW * 0.85 / size.x);
     model.scale.setScalar(s);
     model.position.set(-center.x * s, -center.y * s, -center.z * s);
 }
@@ -1231,10 +1248,13 @@ function animate() {
     coin.rotation.y = Math.sin(t * 0.45) * SWAY + dragYaw;
     if (mixer) mixer.update(dt);
     if (spray) updateSpray(dt);
-    coin.position.y = Math.sin(t * 0.8) * BOB + k * 3.6;
+    // на телефоне логотип ещё и поднят (PHONE_LOGO_LIFT): низ первого экрана
+    // занимает фото-лента с H1, и слово CLEAN должно кончаться выше её верха
+    coin.position.y = Math.sin(t * 0.8) * BOB + k * 3.6
+        + (PHONE_LAYOUT.matches ? PHONE_LOGO_LIFT : 0);
     // тот же брейкпоинт, что в emblem.css (@media max-width:768px), — на
     // ширине ровно 768px телефонная вёрстка не должна получать десктопный сдвиг
-    coin.position.x = window.matchMedia('(max-width: 768px)').matches ? 0 : 1.4;
+    coin.position.x = PHONE_LAYOUT.matches ? 0 : 1.4;
     // Logo exits early and fast so it clears the frame before the map dominates.
     const coinFade = Math.max(0, 1 - k * 1.5);
     coin.scale.setScalar(Math.max(0.001, 1 - k * 1.35));

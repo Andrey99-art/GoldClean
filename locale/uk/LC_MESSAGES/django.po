@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 11:57+0000\n"
+"POT-Creation-Date: 2026-12-21 12:14+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME EMAIL@ADDRESS\n"
 "Language-Team: Ukrainian uk@li.org\n"
@@ -1810,7 +1810,9 @@ msgstr "Копіювати"
 
 #: templates/accounts/register.html:110
 msgid "Password generated — copy and save it now, it is shown only once."
-msgstr "Пароль згенеровано — скопіюйте та збережіть його зараз, його показано лише один раз."
+msgstr ""
+"Пароль згенеровано — скопіюйте та збережіть його зараз, його показано лише "
+"один раз."
 
 #: templates/accounts/register.html:125
 msgid "Confirm password"
@@ -2090,7 +2092,7 @@ msgstr "Меню"
 msgid "Pricing"
 msgstr "Ціни"
 
-#: templates/core/_emblem_hero.html:148 templates/core/_emblem_hero.html:329
+#: templates/core/_emblem_hero.html:148 templates/core/_emblem_hero.html:332
 #: templates/core/immersive.html:58
 msgid "Calculate my price"
 msgstr "Розрахувати мою ціну"
@@ -2262,11 +2264,15 @@ msgstr "Замовити"
 msgid "Drag to spin · scroll to explore Warsaw"
 msgstr "Потягніть для обертання · прокручуйте, щоб досліджувати Варшаву"
 
-#: templates/core/_emblem_hero.html:326
+#: templates/core/_emblem_hero.html:328
+msgid "A freshly cleaned, bright apartment"
+msgstr "Свіжоприбрана, світла квартира"
+
+#: templates/core/_emblem_hero.html:329
 msgid "A perfectly clean home."
 msgstr "Ідеально чистий дім."
 
-#: templates/core/_emblem_hero.html:327
+#: templates/core/_emblem_hero.html:330
 msgid ""
 "Premium home and office cleaning in Warsaw. Sparkling results, eco-friendly "
 "products, a guaranteed finish — booked online in one minute."
@@ -2274,15 +2280,15 @@ msgstr ""
 "Преміум-прибирання домів і офісів у Варшаві. Блискучі результати, екологічні "
 "засоби, гарантоване завершення — онлайн-бронювання за одну хвилину."
 
-#: templates/core/_emblem_hero.html:330 templates/core/index.html:78
+#: templates/core/_emblem_hero.html:333 templates/core/index.html:78
 msgid "ZŁÓŻ ZAMÓWIENIE"
 msgstr "ЗРОБИТИ ЗАМОВЛЕННЯ"
 
-#: templates/core/_emblem_hero.html:335
+#: templates/core/_emblem_hero.html:338
 msgid "Based in Warsaw."
 msgstr "Базуємося у Варшаві."
 
-#: templates/core/_emblem_hero.html:336
+#: templates/core/_emblem_hero.html:339
 msgid ""
 "Our city on the map — every gold dot is a town we serve. Tap yours, or start "
 "typing its name above."
