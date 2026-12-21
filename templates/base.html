@@ -677,21 +677,24 @@
         
         // Scroll to service select and focus
         function scrollToServiceSelect() {
-            const serviceSelect = document.getElementById('service');
+            const serviceCard = document.querySelector('#service-cards input[name="service"]:checked');
             const calculatorSection = document.getElementById('calculator-section');
-            
+
             if (calculatorSection) {
                 calculatorSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                
-                // После скролла фокусируемся на селекте
+
+                // После скролла фокусируемся на выбранной карточке типа уборки
                 setTimeout(function() {
-                    if (serviceSelect) {
-                        serviceSelect.focus();
+                    if (serviceCard) {
+                        serviceCard.focus({ preventScroll: true });
                         // Добавляем подсветку
-                        serviceSelect.classList.add('highlight-pulse');
-                        setTimeout(function() {
-                            serviceSelect.classList.remove('highlight-pulse');
-                        }, 2000);
+                        const card = serviceCard.closest('.service-choice-card');
+                        if (card) {
+                            card.classList.add('highlight-pulse');
+                            setTimeout(function() {
+                                card.classList.remove('highlight-pulse');
+                            }, 2000);
+                        }
                     }
                 }, 500);
             }

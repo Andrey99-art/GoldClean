@@ -447,7 +447,7 @@ def index(request: HttpRequest) -> HttpResponse:
 
     main_services = Service.objects.filter(is_window_service=False, is_active=True)
 
-    services = Service.objects.filter(is_window_service=False)
+    services = Service.objects.filter(is_window_service=False, is_active=True)
     additional_services = AdditionalService.objects.filter(is_active=True)
     gallery_images = GalleryImage.objects.all()
     reviews = Review.objects.filter(is_active=True)

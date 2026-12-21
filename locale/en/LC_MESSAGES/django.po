@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 12:14+0000\n"
+"POT-Creation-Date: 2026-12-21 12:32+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -26,7 +26,7 @@ msgid "Letters, spaces, hyphens and apostrophes — your real name."
 msgstr "Letters, spaces, hyphens and apostrophes — your real name."
 
 #: accounts/forms.py:24 core/models.py:407 orders/models.py:29
-#: templates/core/_emblem_hero.html:302
+#: templates/core/_emblem_hero.html:303
 msgid "Email"
 msgstr "Email"
 
@@ -51,7 +51,7 @@ msgid "Penalty Balance"
 msgstr "Penalty Balance"
 
 #: accounts/models.py:31 core/models.py:406 orders/models.py:28
-#: templates/core/_emblem_hero.html:301
+#: templates/core/_emblem_hero.html:302
 #: templates/core/legal/privacy_policy.html:16
 msgid "Phone"
 msgstr ""
@@ -734,7 +734,7 @@ msgid "Ordered"
 msgstr "Order"
 
 #: core/models.py:453 orders/models.py:56 products/models.py:89
-#: templates/accounts/order_detail.html:30 templates/core/_emblem_hero.html:173
+#: templates/accounts/order_detail.html:30 templates/core/_emblem_hero.html:166
 #: templates/core/_emblem_hero.html:254 templates/core/legal/terms.html:23
 msgid "Service"
 msgstr "Service"
@@ -920,7 +920,7 @@ msgstr ""
 msgid "Invalid data."
 msgstr "Enter a valid date."
 
-#: core/views.py:167 templates/core/_emblem_hero.html:291
+#: core/views.py:167 templates/core/_emblem_hero.html:292
 msgid "Please fill in all required fields."
 msgstr ""
 
@@ -1100,11 +1100,11 @@ msgstr "Clear"
 msgid "Cleaners"
 msgstr "Clear"
 
-#: orders/models.py:60 templates/core/index.html:212
+#: orders/models.py:60 templates/core/index.html:216
 msgid "Number of rooms"
 msgstr "Number of rooms"
 
-#: orders/models.py:61 templates/core/index.html:216
+#: orders/models.py:61 templates/core/index.html:220
 msgid "Number of bathrooms"
 msgstr "Number of bathrooms"
 
@@ -1125,7 +1125,7 @@ msgid "Total price"
 msgstr "Total price"
 
 #: orders/models.py:67 templates/core/_emblem_hero.html:242
-#: templates/core/_emblem_hero.html:259 templates/core/index.html:973
+#: templates/core/_emblem_hero.html:259 templates/core/index.html:1009
 msgid "Frequency"
 msgstr "Frequency"
 
@@ -1138,7 +1138,7 @@ msgid "Assigned Cleaner"
 msgstr ""
 
 #: orders/models.py:75 templates/accounts/order_edit.html:70
-#: templates/core/index.html:186 templates/core/index.html:938
+#: templates/core/index.html:186 templates/core/index.html:974
 msgid "Private house"
 msgstr "Private house"
 
@@ -1222,7 +1222,7 @@ msgstr "Creation date"
 msgid "Update date"
 msgstr "Update date"
 
-#: orders/models.py:130 products/models.py:91 templates/core/index.html:444
+#: orders/models.py:130 products/models.py:91 templates/core/index.html:449
 #: templates/core/legal/terms.html:24
 msgid "Order"
 msgstr "Order"
@@ -1644,7 +1644,7 @@ msgid "Sign up"
 msgstr ""
 
 #: templates/accounts/order_detail.html:4
-#: templates/accounts/order_detail.html:10 templates/core/index.html:455
+#: templates/accounts/order_detail.html:10 templates/core/index.html:461
 msgid "Order Details"
 msgstr "Order Details"
 
@@ -1690,13 +1690,13 @@ msgid "Options"
 msgstr "Options"
 
 #: templates/accounts/order_edit.html:66 templates/accounts/order_edit.html:143
-#: templates/core/index.html:340
+#: templates/core/index.html:344
 msgid "Bring a vacuum cleaner"
 msgstr "Bring a vacuum cleaner"
 
 #: templates/accounts/order_edit.html:73 templates/accounts/order_edit.html:156
 #: templates/core/_emblem_hero.html:220 templates/core/_emblem_hero.html:221
-#: templates/core/index.html:248 templates/core/index.html:365
+#: templates/core/index.html:252 templates/core/index.html:369
 msgid "Additional services"
 msgstr "Additional services"
 
@@ -1716,21 +1716,21 @@ msgstr "Cancel"
 msgid "New Cost"
 msgstr "New Cost"
 
-#: templates/accounts/order_edit.html:128 templates/core/index.html:321
+#: templates/accounts/order_edit.html:128 templates/core/index.html:325
 msgid "Base cost"
 msgstr "Base cost"
 
-#: templates/accounts/order_edit.html:142 templates/core/index.html:229
-#: templates/core/index.html:339
+#: templates/accounts/order_edit.html:142 templates/core/index.html:233
+#: templates/core/index.html:343
 msgid "Equipment"
 msgstr "Equipment"
 
 #: templates/accounts/order_edit.html:149 templates/core/index.html:179
-#: templates/core/index.html:356
+#: templates/core/index.html:360
 msgid "Object Type"
 msgstr "Object Type"
 
-#: templates/accounts/order_edit.html:150 templates/core/index.html:357
+#: templates/accounts/order_edit.html:150 templates/core/index.html:361
 msgid "Private House"
 msgstr "Private House"
 
@@ -1738,21 +1738,21 @@ msgstr "Private House"
 msgid "The final price will be recalculated upon saving."
 msgstr "The final price will be recalculated upon saving."
 
-#: templates/accounts/order_edit.html:239 templates/core/index.html:811
-#: templates/core/index.html:912
+#: templates/accounts/order_edit.html:239 templates/core/index.html:849
+#: templates/core/index.html:948
 msgid "Area"
 msgstr "Area"
 
-#: templates/accounts/order_edit.html:243 templates/core/index.html:330
-#: templates/core/index.html:815
+#: templates/accounts/order_edit.html:243 templates/core/index.html:334
+#: templates/core/index.html:853
 msgid "Rooms and bathrooms"
 msgstr "Rooms and bathrooms"
 
-#: templates/accounts/order_edit.html:244 templates/core/index.html:816
+#: templates/accounts/order_edit.html:244 templates/core/index.html:854
 msgid "room(s)"
 msgstr "room(s)"
 
-#: templates/accounts/order_edit.html:244 templates/core/index.html:816
+#: templates/accounts/order_edit.html:244 templates/core/index.html:854
 msgid "bathroom(s)"
 msgstr "bathroom(s)"
 
@@ -1870,7 +1870,7 @@ msgid "Professional cleaning services. Click to calculate price."
 msgstr ""
 
 #: templates/base.html:171 templates/base.html:298 templates/base.html:323
-#: templates/core/index.html:471
+#: templates/core/index.html:477
 msgid "An individual approach to the cleanliness of your space."
 msgstr "An individual approach to the cleanliness of your space."
 
@@ -1881,7 +1881,7 @@ msgid "Home"
 msgstr "Home"
 
 #: templates/base.html:245 templates/base.html:330 templates/base.html:452
-#: templates/core/_emblem_hero.html:116 templates/core/_emblem_hero.html:316
+#: templates/core/_emblem_hero.html:116 templates/core/_emblem_hero.html:317
 #: templates/core/emblem.html:22 templates/core/legal/terms.html:29
 msgid "Services"
 msgstr "Services"
@@ -1948,8 +1948,8 @@ msgstr ""
 
 #: templates/base.html:505 templates/core/_emblem_hero.html:62
 #: templates/core/_emblem_hero.html:112 templates/core/_emblem_hero.html:144
-#: templates/core/_emblem_hero.html:155 templates/core/_emblem_hero.html:296
-#: templates/core/index.html:456
+#: templates/core/_emblem_hero.html:155 templates/core/_emblem_hero.html:297
+#: templates/core/index.html:462
 msgid "Close"
 msgstr ""
 
@@ -2014,15 +2014,15 @@ msgstr "Get the reply on Telegram"
 msgid "Lub zadzwoń:"
 msgstr "Or call:"
 
-#: templates/base.html:720
+#: templates/base.html:723
 msgid "Proszę wypełnić wszystkie wymagane pola."
 msgstr "Please complete all required fields."
 
-#: templates/base.html:728
+#: templates/base.html:731
 msgid "Proszę podać prawidłowy adres email."
 msgstr "Please enter a valid email address."
 
-#: templates/base.html:778 templates/base.html:783
+#: templates/base.html:781 templates/base.html:786
 msgid "Wystąpił błąd. Spróbuj ponownie."
 msgstr "An error has occurred. Please try again."
 
@@ -2113,7 +2113,7 @@ msgid "Log in"
 msgstr "Log in"
 
 #: templates/core/_emblem_hero.html:104 templates/core/_emblem_hero.html:114
-#: templates/core/_emblem_hero.html:315
+#: templates/core/_emblem_hero.html:316
 msgid "Main navigation"
 msgstr "Main navigation"
 
@@ -2121,13 +2121,13 @@ msgstr "Main navigation"
 msgid "Menu"
 msgstr "Menu"
 
-#: templates/core/_emblem_hero.html:117 templates/core/_emblem_hero.html:317
+#: templates/core/_emblem_hero.html:117 templates/core/_emblem_hero.html:318
 #: templates/core/emblem.html:23 templates/core/pricing.html:5
 #: templates/core/pricing.html:7 templates/core/pricing.html:17
 msgid "Pricing"
 msgstr "Pricing"
 
-#: templates/core/_emblem_hero.html:148 templates/core/_emblem_hero.html:332
+#: templates/core/_emblem_hero.html:148 templates/core/_emblem_hero.html:333
 #: templates/core/immersive.html:58
 msgid "Calculate my price"
 msgstr "Calculate my price"
@@ -2148,25 +2148,26 @@ msgstr ""
 msgid "Step"
 msgstr ""
 
-#: templates/core/_emblem_hero.html:167 templates/core/_emblem_hero.html:260
-#: templates/core/_emblem_hero.html:303
-msgid "Town"
-msgstr "Town"
-
-#: templates/core/_emblem_hero.html:169 templates/core/index.html:198
-msgid "Select..."
-msgstr "Select..."
-
-#: templates/core/_emblem_hero.html:180 templates/core/services.html:50
+#: templates/core/_emblem_hero.html:173 templates/core/index.html:203
+#: templates/core/services.html:50
 msgid "from"
 msgstr "from"
 
-#: templates/core/_emblem_hero.html:184
+#: templates/core/_emblem_hero.html:177 templates/core/index.html:207
 msgid "No services available yet"
 msgstr ""
 
+#: templates/core/_emblem_hero.html:181 templates/core/_emblem_hero.html:260
+#: templates/core/_emblem_hero.html:304
+msgid "Town"
+msgstr "Town"
+
+#: templates/core/_emblem_hero.html:183
+msgid "Select..."
+msgstr "Select..."
+
 #: templates/core/_emblem_hero.html:190 templates/core/_emblem_hero.html:255
-#: templates/core/index.html:902
+#: templates/core/index.html:938
 msgid "Rooms"
 msgstr ""
 
@@ -2181,7 +2182,7 @@ msgid "More rooms"
 msgstr ""
 
 #: templates/core/_emblem_hero.html:198 templates/core/_emblem_hero.html:256
-#: templates/core/index.html:902
+#: templates/core/index.html:938
 #, fuzzy
 #| msgid "bathroom(s)"
 msgid "Bathrooms"
@@ -2226,22 +2227,22 @@ msgstr ""
 msgid "More"
 msgstr ""
 
-#: templates/core/_emblem_hero.html:243 templates/core/index.html:882
+#: templates/core/_emblem_hero.html:243 templates/core/index.html:918
 #, fuzzy
 #| msgid "One-time cleaning"
 msgid "One-time"
 msgstr "One-time cleaning"
 
-#: templates/core/_emblem_hero.html:245 templates/core/index.html:883
+#: templates/core/_emblem_hero.html:245 templates/core/index.html:919
 msgid "Weekly"
 msgstr ""
 
 #: templates/core/_emblem_hero.html:246 templates/core/index.html:158
-#: templates/core/index.html:884
+#: templates/core/index.html:920
 msgid "Every 2 weeks"
 msgstr "Every 2 weeks"
 
-#: templates/core/_emblem_hero.html:247 templates/core/index.html:885
+#: templates/core/_emblem_hero.html:247 templates/core/index.html:921
 msgid "Monthly"
 msgstr ""
 
@@ -2261,7 +2262,7 @@ msgstr ""
 msgid "Back"
 msgstr ""
 
-#: templates/core/_emblem_hero.html:276 templates/core/index.html:576
+#: templates/core/_emblem_hero.html:276 templates/core/index.html:582
 msgid "Next"
 msgstr "Next"
 
@@ -2271,77 +2272,81 @@ msgstr "Next"
 msgid "Book this price"
 msgstr "Total price"
 
-#: templates/core/_emblem_hero.html:286
+#: templates/core/_emblem_hero.html:286 templates/core/index.html:688
+msgid "Calculating your price…"
+msgstr "Calculating your price…"
+
+#: templates/core/_emblem_hero.html:287
 msgid "You finish on the classic order page — your selection carries over."
 msgstr ""
 
-#: templates/core/_emblem_hero.html:292
+#: templates/core/_emblem_hero.html:293
 msgid "Thank you! We will contact you shortly."
 msgstr ""
 
-#: templates/core/_emblem_hero.html:293
+#: templates/core/_emblem_hero.html:294
 #, fuzzy
 #| msgid "An error occurred. Please try again."
 msgid "Something went wrong. Please try again."
 msgstr "An unexpected error occurred. Please try again."
 
-#: templates/core/_emblem_hero.html:297
+#: templates/core/_emblem_hero.html:298
 msgid "Quick quote in 1 minute"
 msgstr ""
 
-#: templates/core/_emblem_hero.html:298
+#: templates/core/_emblem_hero.html:299
 msgid "Leave your details — we will call you back with a price."
 msgstr ""
 
-#: templates/core/_emblem_hero.html:300
+#: templates/core/_emblem_hero.html:301
 #, fuzzy
 #| msgid "Your full name"
 msgid "Your name"
 msgstr "Your full name"
 
-#: templates/core/_emblem_hero.html:306
+#: templates/core/_emblem_hero.html:307
 #, fuzzy
 #| msgid "1. Make a request"
 msgid "Send request"
 msgstr "1. Make a request"
 
-#: templates/core/_emblem_hero.html:310
+#: templates/core/_emblem_hero.html:311
 #, fuzzy
 #| msgid "Gold Clean commits to:"
 msgid "Gold Clean logo"
 msgstr "Gold Clean, Inc"
 
-#: templates/core/_emblem_hero.html:318 templates/core/emblem.html:24
+#: templates/core/_emblem_hero.html:319 templates/core/emblem.html:24
 msgid "Book"
 msgstr ""
 
-#: templates/core/_emblem_hero.html:323
+#: templates/core/_emblem_hero.html:324
 msgid "Drag to spin · scroll to explore Warsaw"
 msgstr ""
 
-#: templates/core/_emblem_hero.html:328
+#: templates/core/_emblem_hero.html:329
 msgid "A freshly cleaned, bright apartment"
 msgstr "A freshly cleaned, bright apartment"
 
-#: templates/core/_emblem_hero.html:329
+#: templates/core/_emblem_hero.html:330
 msgid "A perfectly clean home."
 msgstr ""
 
-#: templates/core/_emblem_hero.html:330
+#: templates/core/_emblem_hero.html:331
 msgid ""
 "Premium home and office cleaning in Warsaw. Sparkling results, eco-friendly "
 "products, a guaranteed finish — booked online in one minute."
 msgstr ""
 
-#: templates/core/_emblem_hero.html:333 templates/core/index.html:78
+#: templates/core/_emblem_hero.html:334 templates/core/index.html:78
 msgid "ZŁÓŻ ZAMÓWIENIE"
 msgstr "PLACE YOUR ORDER"
 
-#: templates/core/_emblem_hero.html:338
+#: templates/core/_emblem_hero.html:339
 msgid "Based in Warsaw."
 msgstr ""
 
-#: templates/core/_emblem_hero.html:339
+#: templates/core/_emblem_hero.html:340
 msgid ""
 "Our city on the map — every gold dot is a town we serve. Tap yours, or start "
 "typing its name above."
@@ -2634,7 +2639,7 @@ msgstr ""
 msgid "Calculate cleaning cost"
 msgstr "Calculate cleaning cost"
 
-#: templates/core/index.html:135 templates/core/index.html:322
+#: templates/core/index.html:135 templates/core/index.html:326
 msgid "Select cleaning type"
 msgstr "Select cleaning type"
 
@@ -2670,89 +2675,90 @@ msgstr "House icon"
 msgid "Coefficient applies for larger area"
 msgstr ""
 
-#: templates/core/index.html:195 templates/orders/create_order.html:41
+#: templates/core/index.html:196 templates/core/index.html:197
+#: templates/orders/create_order.html:41
 msgid "Cleaning type"
 msgstr "Cleaning type"
 
-#: templates/core/index.html:208
+#: templates/core/index.html:212
 msgid "Cleaning Parameters"
 msgstr "Cleaning Parameters"
 
-#: templates/core/index.html:222
+#: templates/core/index.html:226
 msgid "Area in m²"
 msgstr "Area in m²"
 
-#: templates/core/index.html:234
+#: templates/core/index.html:238
 msgid "Vacuum cleaner icon"
 msgstr "Vacuum cleaner icon"
 
-#: templates/core/index.html:236
+#: templates/core/index.html:240
 msgid "You need a vacuum cleaner on the order"
 msgstr "You need a vacuum cleaner on the order"
 
-#: templates/core/index.html:237
+#: templates/core/index.html:241
 msgid "We will bring a small vacuum cleaner"
 msgstr "We will bring a small vacuum cleaner"
 
-#: templates/core/index.html:313
+#: templates/core/index.html:317
 msgid "Cost"
 msgstr "Cost"
 
-#: templates/core/index.html:331
+#: templates/core/index.html:335
 msgid "1 room, 1 bathroom"
 msgstr "1 room, 1 bathroom"
 
-#: templates/core/index.html:348
+#: templates/core/index.html:352
 msgid "Approximate operating time"
 msgstr "Approximate operating time"
 
-#: templates/core/index.html:374 templates/core/index.html:947
+#: templates/core/index.html:378 templates/core/index.html:983
 #, fuzzy
 #| msgid "Is New Client"
 msgid "New Client Discount"
 msgstr "Is New Client"
 
-#: templates/core/index.html:375
+#: templates/core/index.html:379
 #, fuzzy
 #| msgid "New clients get 25% discount on first order"
 msgid "One-time discount for first order"
 msgstr "New clients get 25% discount on first order"
 
-#: templates/core/index.html:384
+#: templates/core/index.html:388
 msgid "Subscription Discount"
 msgstr "Subscription Discount"
 
-#: templates/core/index.html:392 templates/core/kitchen_cleaning.html:86
+#: templates/core/index.html:396 templates/core/kitchen_cleaning.html:86
 #: templates/core/pricing.html:113 templates/core/services.html:76
 msgid "Proceed to order"
 msgstr "Proceed to order"
 
-#: templates/core/index.html:428
+#: templates/core/index.html:433
 msgid "Show details"
 msgstr "Contact details"
 
-#: templates/core/index.html:434
+#: templates/core/index.html:439
 msgid "Calculator"
 msgstr "Go to calculator"
 
-#: templates/core/index.html:438 templates/core/index.html:980
+#: templates/core/index.html:443 templates/core/index.html:1016
 #: templates/core/pricing.html:110 templates/core/services.html:74
 msgid "Total"
 msgstr "Total"
 
-#: templates/core/index.html:476
+#: templates/core/index.html:482
 msgid "Our services"
 msgstr "Our services"
 
-#: templates/core/index.html:497
+#: templates/core/index.html:503
 msgid "How we work"
 msgstr "How we work"
 
-#: templates/core/index.html:500
+#: templates/core/index.html:506
 msgid "1. Make a request"
 msgstr "1. Make a request"
 
-#: templates/core/index.html:501
+#: templates/core/index.html:507
 msgid ""
 "Fill out the form on the website or give us a call. We will clarify the "
 "details and calculate the cost."
@@ -2760,11 +2766,11 @@ msgstr ""
 "Fill out the form on the website or give us a call. We will clarify the "
 "details and calculate the cost."
 
-#: templates/core/index.html:504
+#: templates/core/index.html:510
 msgid "2. We arrive on time"
 msgstr "2. We arrive on time"
 
-#: templates/core/index.html:505
+#: templates/core/index.html:511
 msgid ""
 "Our cleaners will arrive at the appointed time with all the necessary "
 "equipment and supplies."
@@ -2772,11 +2778,11 @@ msgstr ""
 "Our cleaners will arrive at the appointed time with all the necessary "
 "equipment and supplies."
 
-#: templates/core/index.html:508
+#: templates/core/index.html:514
 msgid "3. Enjoy the cleanliness"
 msgstr "3. Enjoy the cleanliness"
 
-#: templates/core/index.html:509
+#: templates/core/index.html:515
 msgid ""
 "You accept the work and pay for the result. Your home shines with "
 "cleanliness!"
@@ -2784,57 +2790,65 @@ msgstr ""
 "You accept the work and pay for the result. Your home shines with "
 "cleanliness!"
 
-#: templates/core/index.html:516
+#: templates/core/index.html:522
 msgid "What's included in apartment cleaning"
 msgstr "What's included in apartment cleaning"
 
-#: templates/core/index.html:537
+#: templates/core/index.html:543
 msgid "Our Work in Action"
 msgstr "Our Work in Action"
 
-#: templates/core/index.html:538
+#: templates/core/index.html:544
 msgid "See the difference we make with your own eyes."
 msgstr "See the difference we make with your own eyes."
 
-#: templates/core/index.html:551 templates/core/index.html:552
-#: templates/core/index.html:554
+#: templates/core/index.html:557 templates/core/index.html:558
+#: templates/core/index.html:560
 msgid "Before"
 msgstr "Before"
 
-#: templates/core/index.html:559 templates/core/index.html:560
-#: templates/core/index.html:562
+#: templates/core/index.html:565 templates/core/index.html:566
+#: templates/core/index.html:568
 msgid "After"
 msgstr "After"
 
-#: templates/core/index.html:572
+#: templates/core/index.html:578
 msgid "Previous"
 msgstr "Previous"
 
-#: templates/core/index.html:584
+#: templates/core/index.html:590
 msgid "What Our Clients Say"
 msgstr "What Our Clients Say"
 
-#: templates/core/index.html:600
+#: templates/core/index.html:606
 msgid "Posted on"
 msgstr "Posted on"
 
-#: templates/core/index.html:614
+#: templates/core/index.html:620
 msgid "Leave your own review"
 msgstr "Leave your own review"
 
-#: templates/core/index.html:764
+#: templates/core/index.html:689
+msgid "Choose a cleaning type first"
+msgstr "Choose a cleaning type first"
+
+#: templates/core/index.html:690
+msgid "Couldn't calculate the price. Please try again."
+msgstr "Couldn't calculate the price. Please try again."
+
+#: templates/core/index.html:799
 msgid "Select a service and fill in the parameters"
 msgstr ""
 
-#: templates/core/index.html:922
+#: templates/core/index.html:958
 msgid "Vacuum cleaner"
 msgstr "Vacuum cleaner icon"
 
-#: templates/core/index.html:955
+#: templates/core/index.html:991
 msgid "Discount"
 msgstr ""
 
-#: templates/core/index.html:965
+#: templates/core/index.html:1001
 msgid "Duration"
 msgstr "Duration"
 

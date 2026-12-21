@@ -191,17 +191,21 @@
                         </label>
                     </div>
 
-                    <!-- ТИП УБОРКИ -->
+                    <!-- ТИП УБОРКИ: большие карточки вместо мелкого списка —
+                         тот же визуальный язык, что в 3D-ящике; первая предвыбрана -->
                     <h4 class="form-section-title" aria-level="3">{% trans "Cleaning type" %}</h4>
-                    <div class="mb-4">
-                        <select class="form-select form-select-lg" id="service" name="service" required title="Select a cleaning type">
-                            <option value="">{% trans "Select..." %}</option>
-                            {% for service in services %}
-                            <option value="{{ service.id }}" data-is-sqm-based="{{ service.is_sqm_based|yesno:'true,false' }}">
-                                {{ service.name }}{% if service.is_sqm_based and service.price_per_sqm %} ({{ service.price_per_sqm|floatformat:"-2" }} zł/m²){% endif %}
-                            </option>
-                            {% endfor %}
-                        </select>
+                    <div class="service-cards-grid mb-4" id="service-cards" role="radiogroup" aria-label="{% trans 'Cleaning type' %}">
+                        {% for service in services %}
+                        <label class="service-choice-card">
+                            <input type="radio" name="service" value="{{ service.id }}" data-is-sqm-based="{{ service.is_sqm_based|yesno:'true,false' }}"{% if forloop.first %} checked{% endif %} required>
+                            <span class="service-choice-name">{{ service.name }}</span>
+                            <span class="service-choice-price">
+                                {% if service.is_sqm_based and service.price_per_sqm %}{{ service.price_per_sqm|floatformat:"-2" }} zł/m²{% else %}{% trans "from" %} {{ service.base_price|floatformat:0 }} zł{% endif %}
+                            </span>
+                        </label>
+                        {% empty %}
+                        <p class="service-cards-empty">{% trans "No services available yet" %}</p>
+                        {% endfor %}
                     </div>
 
                     <!-- ПАРАМЕТРЫ УБОРКИ -->
@@ -391,6 +395,7 @@
                     <button id="submit-order-btn" class="w-100 btn btn-order btn-lg mt-4" type="submit" disabled>
                         <i class="bi bi-arrow-right-circle me-2"></i>{% trans "Proceed to order" %}
                     </button>
+                    <p class="order-btn-hint" id="submit-order-hint" hidden></p>
                     
                     <!-- Промо-баннер под кнопкой (мобильный) -->
                     {% if promo_banner %}
@@ -443,6 +448,7 @@
     <button type="button" class="btn-order-mobile" id="mobile-order-btn" disabled>
         {% trans "Order" %} <i class="bi bi-arrow-right ms-1"></i>
     </button>
+    <p class="order-btn-hint" id="mobile-order-hint" hidden></p>
 </div>
 
 <!-- ======================================================= -->
@@ -648,7 +654,7 @@ document.addEventListener('DOMContentLoaded', function() {
     if (calculatorForm) {
         const calculateUrl = calculatorForm.dataset.calculateUrl;
         const selectServiceText = calculatorForm.dataset.selectService;
-        const serviceSelect = document.getElementById('service');
+        const serviceCards = document.getElementById('service-cards');
         const submitBtn = document.getElementById('submit-order-btn');
         const totalPriceEl = document.getElementById('total-price');
         const basePriceEl = document.getElementById('base-price');
@@ -672,6 +678,35 @@ document.addEventListener('DOMContentLoaded', function() {
         const houseMultiplierSummaryEl = document.getElementById('house-multiplier-summary');
         const roomsBathroomsContainer = document.getElementById('rooms-bathrooms-container');
         const sqmContainer = document.getElementById('sqm-container');
+
+        function checkedServiceCard() {
+            return calculatorForm.querySelector('input[name="service"]:checked');
+        }
+
+        // Кнопки заказа гаснут не молча: рядом видна причина (и title).
+        const orderHintTexts = {
+            fetching: "{% trans 'Calculating your price…' %}",
+            noService: "{% trans 'Choose a cleaning type first' %}",
+            error: "{% trans "Couldn't calculate the price. Please try again." %}"
+        };
+
+        function updateOrderButtons(disabled, reason) {
+            submitBtn.disabled = disabled;
+            mobileOrderBtn.disabled = disabled;
+            const reasonText = disabled ? (reason || '') : '';
+            submitBtn.title = reasonText;
+            mobileOrderBtn.title = reasonText;
+            const desktopHint = document.getElementById('submit-order-hint');
+            const mobileHint = document.getElementById('mobile-order-hint');
+            if (desktopHint) {
+                desktopHint.textContent = reasonText;
+                desktopHint.hidden = !disabled;
+            }
+            if (mobileHint) {
+                mobileHint.textContent = reasonText;
+                mobileHint.hidden = !disabled;
+            }
+        }
 
         let previousPrice = 0;
 
@@ -746,10 +781,10 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         async function calculatePrice() {
-            const serviceId = Number(serviceSelect.value);
+            const svc = checkedServiceCard();
+            const serviceId = svc ? Number(svc.value) : 0;
             if (!serviceId) {
-                submitBtn.disabled = true;
-                mobileOrderBtn.disabled = true;
+                updateOrderButtons(true, orderHintTexts.noService);
                 totalPriceEl.textContent = '0 zł';
                 if (stickyTotalPrice) stickyTotalPrice.textContent = '0 zł';
                 baseServiceNameEl.textContent = selectServiceText;
@@ -788,6 +823,9 @@ document.addEventListener('DOMContentLoaded', function() {
                 bring_vacuum: document.getElementById('bring-vacuum').checked,
                 is_private_house: document.getElementById('is-private-house').checked,
             };
+            // До первого успешного ответа кнопки серые — объясняем, что идёт расчёт.
+            // На пересчётах не трогаем: там кнопки остаются активными, как раньше.
+            if (lastCalcResult == null) updateOrderButtons(true, orderHintTexts.fetching);
             try {
                 const response = await fetch(calculateUrl, {
                     method: 'POST',
@@ -864,13 +902,11 @@ document.addEventListener('DOMContentLoaded', function() {
                 
                 lastCalcResult = result;
                 updateMobileSummary(result);
-                submitBtn.disabled = false;
-                mobileOrderBtn.disabled = false;
+                updateOrderButtons(false);
 
             } catch (error) {
                 console.error('Calculation error:', error);
-                submitBtn.disabled = true;
-                mobileOrderBtn.disabled = true;
+                updateOrderButtons(true, orderHintTexts.error);
             }
         }
         
@@ -985,9 +1021,9 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         
         function toggleInputFields() {
-            const selectedOption = serviceSelect.options[serviceSelect.selectedIndex];
-            if (!selectedOption || !selectedOption.dataset.isSqmBased) return;
-            const isSqmBased = selectedOption.dataset.isSqmBased === 'true';
+            const svc = checkedServiceCard();
+            if (!svc || !svc.dataset.isSqmBased) return;
+            const isSqmBased = svc.dataset.isSqmBased === 'true';
             if (isSqmBased) {
                 roomsBathroomsContainer.style.display = 'none';
                 sqmContainer.style.display = 'flex';
@@ -996,18 +1032,35 @@ document.addEventListener('DOMContentLoaded', function() {
                 sqmContainer.style.display = 'none';
             }
         }
-        
+
         calculatorForm.addEventListener('change', calculatePrice);
         calculatorForm.addEventListener('input', calculatePrice);
         handleQuantityButtons();
-        serviceSelect.addEventListener('change', toggleInputFields);
-        toggleInputFields();
-        const requestedService = new URLSearchParams(window.location.search).get('service');
-        if (requestedService && [...serviceSelect.options].some((o) => o.value === requestedService)) {
-            serviceSelect.value = requestedService;
-            toggleInputFields();
-            calculatePrice();
+        if (serviceCards) {
+            serviceCards.addEventListener('change', function() {
+                toggleInputFields();
+                // select_service раньше вешался на select в base.html; после
+                // замены селекта на карточки шлём событие отсюда, чтобы GA4
+                // его не потерял.
+                const radio = checkedServiceCard();
+                if (!radio || typeof window.gcTrackEvent !== 'function') return;
+                const card = radio.closest('.service-choice-card');
+                const nameEl = card ? card.querySelector('.service-choice-name') : null;
+                window.gcTrackEvent('select_service', {
+                    'event_category': 'calculator',
+                    'event_label': nameEl ? nameEl.textContent.trim() : radio.value
+                });
+            });
         }
+        const requestedService = new URLSearchParams(window.location.search).get('service');
+        if (requestedService) {
+            const match = [...calculatorForm.querySelectorAll('input[name="service"]')].find((r) => r.value === requestedService);
+            if (match) match.checked = true;
+        }
+        toggleInputFields();
+        // Первая карточка предвыбрана — сразу считаем цену, чтобы кнопка
+        // заказа не была серой без объяснения на открытии страницы.
+        calculatePrice();
         
         if (mobileOrderBtn) {
             mobileOrderBtn.addEventListener('click', function() {

@@ -1320,11 +1320,116 @@ body {
     .calculator-section .additional-services-banner-row {
         flex-direction: column;
     }
-    
+
     .calculator-section .additional-services-list .service-icon {
         width: 56px !important;
         height: 56px !important;
         min-width: 56px !important;
         min-height: 56px !important;
     }
+}
+
+/*
+==========================================================================
+   21. Тип уборки — большие карточки (вместо выпадающего списка)
+   Визуальный язык 3D-ящика .emblem-calc-service, но в палитре калькулятора
+==========================================================================
+*/
+
+.calculator-section .service-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.calculator-section .service-choice-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.25rem;
+    min-height: 72px;   /* крупная цель для пальца, как в 3D-ящике */
+    padding: 0.875rem 1rem;
+    background: var(--calc-bg-white);
+    border: 1px solid var(--calc-border-light);
+    border-radius: 0.75rem;
+    box-shadow: var(--calc-shadow-soft);
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.calculator-section .service-choice-card:hover {
+    border-color: var(--calc-gold-border);
+    box-shadow: var(--calc-shadow-medium);
+}
+
+/* Нативный радио скрыт: выбор и фокус живут на карточке-лейбле */
+.calculator-section .service-choice-card input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.calculator-section .service-choice-name {
+    color: var(--calc-text-dark);
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 1rem;
+    line-height: 1.25;
+}
+
+.calculator-section .service-choice-price {
+    color: var(--calc-text-gold);
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
+
+.calculator-section .service-choice-card:has(input:checked) {
+    border-color: var(--calc-gold);
+    background: linear-gradient(135deg, var(--calc-bg-white) 0%, var(--calc-gold-soft) 100%);
+    box-shadow: var(--calc-shadow-gold);
+}
+
+.calculator-section .service-choice-card:has(input:focus-visible) {
+    outline: 2px solid var(--calc-gold-border);
+    outline-offset: 2px;
+}
+
+.calculator-section .service-cards-empty {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: var(--calc-text-medium);
+    font-family: var(--font-body);
+}
+
+/*
+==========================================================================
+   22. Подсказка под серой кнопкой заказа
+   Появляется только пока кнопка disabled — причина видна, а не молчаливый
+   серый. Тексты ставит updateOrderButtons() в index.html.
+==========================================================================
+*/
+
+.calculator-section .order-btn-hint {
+    margin: 0.5rem 0 0;
+    color: var(--calc-text-medium);
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    text-align: center;
+}
+
+/* В липком футере подсказка переносится на свою строку под кнопкой */
+.calculator-sticky-footer {
+    flex-wrap: wrap;
+    row-gap: 0.25rem;
+}
+
+.calculator-sticky-footer .order-btn-hint {
+    flex-basis: 100%;
+    margin: 0;
+    color: var(--calc-text-medium);
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    text-align: center;
 }
