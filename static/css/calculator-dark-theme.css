@@ -747,6 +747,14 @@
     to { transform: translateY(0); }
 }
 
+/* Бар живёт только рядом со своей секцией: когда #calculator-section вне
+   вьюпорта, index.html вешает is-offscreen (IntersectionObserver), чтобы
+   фиксированный бар не висел над hero, отзывами и подвалом.
+   Существующие подавления сильнее и остаются главными: body.home-3d
+   (3D-акт, emblem.css) — display:none !important, открытая мобильная
+   шторка — инлайн-стиль; класс с ними не конфликтует. */
+.calculator-sticky-footer.is-offscreen { display: none; }
+
 .calculator-sticky-footer .sticky-price {
     font-family: var(--font-heading);
     font-size: 1.375rem;

@@ -458,9 +458,17 @@ body.hero-anim .hero-section.is-entered .hero-background {
     font-size: 1.05rem;
     line-height: 1;
     cursor: pointer;
+    /* без manipulation двойной тап по «+/−» зумит страницу вместо шага */
+    touch-action: manipulation;
     transition: background .15s, color .15s;
 }
 .emblem-stepper button:hover { background: #D4BC5E; color: #1A1A1A; }
+/* Тач-устройства: круги 2.1rem (~34 px) меньше минимума 44 px — на планшете
+   тап по «+/−» часто уезжает в прокрутку панели вместо шага. Крупная цель
+   только на (pointer: coarse), мышиная композиция не меняется. */
+@media (pointer: coarse) {
+    .emblem-stepper button { width: 44px; height: 44px; font-size: 1.3rem; }
+}
 .emblem-stepper output {
     min-width: 2.2rem;
     text-align: center;
@@ -837,7 +845,12 @@ body.emblem-page .emblem-footer::before {
 .emblem-calc-summary-row b { color: #f4efe4; font-weight: 600; text-align: right; }
 .emblem-calc-step:not([hidden]) { animation: emblemCalcStepIn .25s ease; }
 @keyframes emblemCalcStepIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-.emblem-calc-footer { position: sticky; bottom: 0; background: rgba(15, 13, 10, .97); padding-bottom: .2rem; }
+/* Футер — обычный последний блок панели: панель фиксирована, внутренний
+   скролл живёт в .emblem-calc-steps, липкость не нужна. Со sticky Chrome
+   внутри translate-панели ставил футер посреди контента — он наезжал на
+   счётчики, и тапы «+/−» попадали в заметку под кнопкой (баг Анны на
+   планшете). Без sticky футер всегда виден внизу панели. */
+.emblem-calc-footer { background: rgba(15, 13, 10, .97); padding-bottom: .2rem; }
 .emblem-calc-sum { font-size: 2.2rem; font-weight: 600; color: #D4BC5E; line-height: 1.15; }
 .emblem-calc-book-note { color: #8a8478; font-size: .8rem; text-align: center; margin: .4rem 0 0; }
 #emblem-calc-book { width: 100%; font-size: 1.05rem; padding: .8rem 1rem; }

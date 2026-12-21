@@ -1111,6 +1111,27 @@ function onPointerCancel(e) {
     mapYawVel = 0;
 }
 
+// Сворачивание панелей акта (карточка города, калькулятор, быстрая заявка)
+// при уходе из акта и возврат калькулятора при скролле назад. На
+// тач-устройствах rAF-цикл приостановлен, пока открыт оверлей
+// (overlaysBlockScene), поэтому это же условие дублирует IntersectionObserver
+// на классическом hero — он работает без участия rAF. Функция идемпотентна:
+// повторный вызов с тем же состоянием ничего не меняет, двойного
+// закрытия/открытия на десктопе не будет.
+function syncMapActOverlays() {
+    if (!embedded || !heroEl) return;
+    const vh = window.innerHeight;
+    const dist = stage.clientHeight - vh;
+    const raw = dist > 0 ? (window.scrollY - stage.offsetTop) / dist : 0;
+    const heroTop = heroEl.getBoundingClientRect().top;
+    if (heroTop < vh || (raw < 0.35 && !calcFromHero)) {
+        closeTownCard(); closeCalcTransient(); closeQuote();
+    } else if (calcAutoClosed) {
+        // вернулись в акт карты — калькулятор возвращается сам
+        reopenCalc();
+    }
+}
+
 function onScroll() {
     const dist = stage.clientHeight - window.innerHeight;
     const raw = dist > 0 ? (window.scrollY - stage.offsetTop) / dist : 0;
@@ -1140,12 +1161,7 @@ function onScroll() {
         if (heroEl) heroEl.classList.toggle('is-entered', heroTop < vh * 0.95);
         // no town UI may follow the visitor out of the map act
         if (tip) tip.style.display = 'none';
-        if (heroTop < vh || (raw < 0.35 && !calcFromHero)) {
-            closeTownCard(); closeCalcTransient(); closeQuote();
-        } else if (calcAutoClosed) {
-            // вернулись в акт карты — калькулятор возвращается сам
-            reopenCalc();
-        }
+        syncMapActOverlays();
         // chrome returns only when the classic site nearly fills the viewport
         if (raw < 0.9) document.body.classList.add('home-3d');
         else if (wipe > 0.9) document.body.classList.remove('home-3d');
@@ -1216,7 +1232,9 @@ function animate() {
     if (mixer) mixer.update(dt);
     if (spray) updateSpray(dt);
     coin.position.y = Math.sin(t * 0.8) * BOB + k * 3.6;
-    coin.position.x = window.matchMedia('(max-width: 767px)').matches ? 0 : 1.4;
+    // тот же брейкпоинт, что в emblem.css (@media max-width:768px), — на
+    // ширине ровно 768px телефонная вёрстка не должна получать десктопный сдвиг
+    coin.position.x = window.matchMedia('(max-width: 768px)').matches ? 0 : 1.4;
     // Logo exits early and fast so it clears the frame before the map dominates.
     const coinFade = Math.max(0, 1 - k * 1.5);
     coin.scale.setScalar(Math.max(0.001, 1 - k * 1.35));
@@ -1290,7 +1308,8 @@ function animate() {
             });
         } else {
             const vw = window.innerWidth, vh = window.innerHeight;
-            const compact = vw < 768;
+            // синхронно с CSS-брейкпоинтом max-width:768px (emblem.css)
+            const compact = vw <= 768;
             const items = [];
             placedCities.forEach(({ city }) => {
                 const el = city.labelEl;
@@ -1614,6 +1633,14 @@ function init() {
         new IntersectionObserver((es) => setRunning(es[0].isIntersecting && !document.hidden), { threshold: 0.05 }).observe(stage);
         if (footerEl) {
             new IntersectionObserver((es) => { footerVisible = es[0].isIntersecting; }, { threshold: 0.01 }).observe(footerEl);
+        }
+        if (embedded && heroEl) {
+            // Планшеты: пока открыт оверлей, rAF-цикл приостановлен и его
+            // страховка закрытия не работает, а события scroll при открытом
+            // липком ящике доходят не всегда (прокрутка уходит в панель).
+            // Observer на классическом hero сам отмечает пересечение границы
+            // вьюпорта и повторяет то же идемпотентное условие.
+            new IntersectionObserver(() => syncMapActOverlays(), { threshold: 0 }).observe(heroEl);
         }
         if (heroEl) document.body.classList.add('hero-anim');
         animate();

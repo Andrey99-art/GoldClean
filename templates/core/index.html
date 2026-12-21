@@ -1059,6 +1059,23 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         }
     }
+
+    // =====================================================
+    //   STICKY FOOTER: видимость по секции калькулятора
+    // =====================================================
+    if (stickyFooter) {
+        const calcSection = document.getElementById('calculator-section');
+        if (calcSection) {
+            // Фиксированный бар показывается только пока секция калькулятора
+            // в вьюпорте, иначе он висит над hero, отзывами и подвалом.
+            // 3D-акт (body.home-3d) и открытая мобильная шторка подавляют бар
+            // сильнее (display:none !important и инлайн-стиль) — класс их
+            // не перебивает, только дополняет.
+            new IntersectionObserver(function(entries) {
+                stickyFooter.classList.toggle('is-offscreen', !entries[0].isIntersecting);
+            }, { threshold: 0 }).observe(calcSection);
+        }
+    }
     
     // =====================================================
     //          SMOOTH SCROLL TO CALCULATOR
