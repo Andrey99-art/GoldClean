@@ -31,7 +31,7 @@
                                 {% blocktrans %}A comprehensive package designed for this type of cleaning. We pay attention to every detail.{% endblocktrans %}
                             </p>
                             <div class="mt-auto text-end">
-                                <span class="fs-5 fw-bold">{{ service.price_per_sqm|floatformat:"-2" }} zł/m²</span>
+                                <span class="fs-5 fw-bold">{{ service.price_per_sqm|floatformat:0 }} zł/m²</span>
                                 <a class="btn btn-primary d-block mt-3" href="{% url 'index' %}?service={{ service.id }}#calculator-section">{% trans "Calculate cleaning cost" %}</a>
                             </div>
                         </div>
@@ -71,7 +71,7 @@
         </div>
         <div class="order-footer-bar shadow-lg">
             <div class="total-price-display">
-                {% trans "Total" %}: <span id="total-price-value">0.00 zł</span>
+                {% trans "Total" %}: <span id="total-price-value">0 zł</span>
             </div>
             <button type="submit" class="btn btn-primary btn-lg">{% trans "Proceed to order" %}</button>
         </div>
@@ -85,6 +85,12 @@
 document.addEventListener('DOMContentLoaded', function() {
     const form = document.getElementById('service-selection-form');
     const totalPriceEl = document.getElementById('total-price-value');
+    // Единый формат цены: целые злотые без копеек («220 zł»), дробные —
+    // с запятой («204,80 zł»), никогда с точкой, как давал toFixed(2).
+    function fmtPLN(value) {
+        const n = Math.round(Number(value) * 100) / 100;
+        return Number.isInteger(n) ? `${n} zł` : `${n.toFixed(2).replace('.', ',')} zł`;
+    }
     function updateTotalPrice() {
         let total = 0;
         const selectedMainService = form.querySelector('input[name="main_service"]:checked');
@@ -95,7 +101,7 @@ document.addEventListener('DOMContentLoaded', function() {
         for (const service of selectedAddServices) {
             total += Number.parseFloat(service.dataset.price);
         }
-        totalPriceEl.textContent = total.toFixed(2) + ' zł';
+        totalPriceEl.textContent = fmtPLN(total);
     }
     form.addEventListener('change', updateTotalPrice);
     updateTotalPrice();

@@ -165,7 +165,7 @@
                             <input type="radio" name="service" value="{{ service.id }}" data-is-sqm-based="{{ service.is_sqm_based|yesno:'true,false' }}"{% if forloop.first %} checked{% endif %} required>
                             <span class="service-choice-name">{{ service.name }}</span>
                             <span class="service-choice-price">
-                                {% if service.is_sqm_based and service.price_per_sqm %}{{ service.price_per_sqm|floatformat:"-2" }} zł/m²{% else %}{% trans "from" %} {{ service.base_price|floatformat:0 }} zł{% endif %}
+                                {% if service.is_sqm_based and service.price_per_sqm %}{{ service.price_per_sqm|floatformat:0 }} zł/m²{% else %}{% trans "from" %} {{ service.base_price|floatformat:0 }} zł{% endif %}
                             </span>
                         </label>
                         {% empty %}
@@ -236,7 +236,7 @@
                                                 <input class="form-check-input service-checkbox" type="checkbox" id="add-service-{{ add_service.id }}" data-service-id="{{ add_service.id }}" aria-label="{{ add_service.name }}">
                                             {% endif %}
                                             <div class="service-price">
-                                                <span class="fw-bold">+ {{ add_service.price|floatformat:0 }} zl</span>
+                                                <span class="fw-bold">+ {{ add_service.price|floatformat:0 }} zł</span>
                                                 {% if add_service.price_description %}
                                                     <small class="text-muted">{{ add_service.price_description }}</small>
                                                 {% endif %}
@@ -343,7 +343,7 @@
                                 <h6 class="my-0" aria-level="4" style="color: #B89E40;"><i class="bi bi-star-fill me-1"></i>{% trans "New Client Discount" %} <span class="badge" style="background: #B89E40; color: #fff;">-25%</span></h6>
                                 <small class="text-muted">{% trans "One-time discount for first order" %}</small>
                             </div>
-                            <span style="color: #B89E40; font-weight: bold;" id="new-client-discount-amount">- 0 zl</span>
+                            <span style="color: #B89E40; font-weight: bold;" id="new-client-discount-amount">- 0 zł</span>
                         </li>
                         {% endif %}
                         
@@ -709,6 +709,15 @@ document.addEventListener('DOMContentLoaded', function() {
 
         let previousPrice = 0;
 
+        // Единый формат цены во всём сайте: целые злотые без копеек («220 zł»),
+        // дробные — с запятой («204,80 zł»), никогда с точкой. toFixed(2) даёт
+        // точку и хвост «.00», из-за чего одна и та же услуга показывалась как
+        // 219 / 220 / 219,99 в разных местах.
+        function fmtPLN(value) {
+            const n = Math.round(Number(value) * 100) / 100;
+            return Number.isInteger(n) ? `${n} zł` : `${n.toFixed(2).replace('.', ',')} zł`;
+        }
+
         function getCookie(name) {
             let cookieValue = null;
             if (document.cookie && document.cookie !== '') {
@@ -741,7 +750,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         function animatePrice(element, newPrice) {
-            const newPriceText = newPrice.toFixed(2) + ' zł';
+            const newPriceText = fmtPLN(newPrice);
             
             if (previousPrice !== newPrice) {
                 element.classList.add('updating');
@@ -836,27 +845,27 @@ document.addEventListener('DOMContentLoaded', function() {
 
                 animatePrice(totalPriceEl, result.total_price);
                 if (stickyTotalPrice) {
-                    stickyTotalPrice.textContent = result.total_price.toFixed(2) + ' zł';
+                    stickyTotalPrice.textContent = fmtPLN(result.total_price);
                 }
 
                 baseServiceNameEl.textContent = result.details.base_service_name;
                 basePriceEl.textContent = result.details.is_sqm_based
-                    ? Number(result.details.price_per_sqm || 0).toFixed(2) + ' zł/m²'
-                    : result.details.base_price.toFixed(2) + ' zł';
+                    ? fmtPLN(Number(result.details.price_per_sqm || 0)) + '/m²'
+                    : fmtPLN(result.details.base_price);
                 
                 if (result.details.is_sqm_based) {
                     roomsBathroomsHeadingEl.textContent = `{% trans "Area" %}`;
                     roomsBathroomsSummaryEl.textContent = `${result.details.sqm} m²`;
-                    roomsBathroomsPriceEl.textContent = result.details.sqm_price.toFixed(2) + ' zł';
+                    roomsBathroomsPriceEl.textContent = fmtPLN(result.details.sqm_price);
                 } else {
                     roomsBathroomsHeadingEl.textContent = `{% trans "Rooms and bathrooms" %}`;
                     roomsBathroomsSummaryEl.textContent = `${result.details.rooms_count} {% trans "room(s)" %}, ${result.details.bathrooms_count} {% trans "bathroom(s)" %}`;
-                    roomsBathroomsPriceEl.textContent = result.details.rooms_bathrooms_price.toFixed(2) + ' zł';
+                    roomsBathroomsPriceEl.textContent = fmtPLN(result.details.rooms_bathrooms_price);
                 }
                 
                 if (result.details.vacuum_price > 0) {
                     animateSummaryItem(vacuumSummaryEl, true);
-                    vacuumPriceEl.textContent = `+ ${result.details.vacuum_price.toFixed(2)} zł`;
+                    vacuumPriceEl.textContent = `+ ${fmtPLN(result.details.vacuum_price)}`;
                 } else {
                     animateSummaryItem(vacuumSummaryEl, false);
                 }
@@ -864,7 +873,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (result.details.additional_services_price > 0) {
                     animateSummaryItem(additionalServicesSummaryEl, true);
                     additionalServicesListEl.textContent = result.details.additional_services_names.join(', ');
-                    additionalServicesPriceEl.textContent = `+ ${result.details.additional_services_price.toFixed(2)} zł`;
+                    additionalServicesPriceEl.textContent = `+ ${fmtPLN(result.details.additional_services_price)}`;
                 } else {
                     animateSummaryItem(additionalServicesSummaryEl, false);
                 }
@@ -886,14 +895,14 @@ document.addEventListener('DOMContentLoaded', function() {
                 // New client discount
                 if (result.is_new_client) {
                     const newClientDiscount = result.base_total * 0.25;
-                    newClientDiscountAmountEl.textContent = `− ${newClientDiscount.toFixed(2)} zł`;
+                    newClientDiscountAmountEl.textContent = `− ${fmtPLN(newClientDiscount)}`;
                     animateSummaryItem(newClientDiscountEl, true);
                 } else {
                     animateSummaryItem(newClientDiscountEl, false);
                 }
                 if (result.discount_amount && result.discount_amount > 0) {
-                    discountAmountEl.textContent = `− ${result.discount_amount.toFixed(2)} zł`;
-                    baseTotalPriceEl.innerHTML = `<del>${result.base_total.toFixed(2)} zł</del>`;
+                    discountAmountEl.textContent = `− ${fmtPLN(result.discount_amount)}`;
+                    baseTotalPriceEl.innerHTML = `<del>${fmtPLN(result.base_total)}</del>`;
                     animateSummaryItem(discountSummaryEl, true);
                 } else {
                     animateSummaryItem(discountSummaryEl, false);
@@ -925,8 +934,8 @@ document.addEventListener('DOMContentLoaded', function() {
             // Услуга
             html += '<div style="display:flex;justify-content:space-between;margin-bottom:8px;">';
             const basePriceText = result.details.is_sqm_based
-                ? Number(result.details.price_per_sqm || 0).toFixed(2) + ' z\u0142/m\u00b2'
-                : result.details.base_price.toFixed(2) + ' z\u0142';
+                ? fmtPLN(Number(result.details.price_per_sqm || 0)) + '/m\u00b2'
+                : fmtPLN(result.details.base_price);
             html += '<span style="font-weight:600;">' + result.details.base_service_name + '</span>';
             html += '<span style="font-weight:600;">' + basePriceText + '</span>';
             html += '</div>';
@@ -936,7 +945,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 html += '<div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px;color:#888;">';
                 html += '<span><i class="bi bi-house-door me-1"></i>{% trans 'Rooms' %}: ' + result.details.rooms_count + ' &nbsp;|&nbsp; {% trans 'Bathrooms' %}: ' + result.details.bathrooms_count + '</span>';
                 if (result.details.rooms_bathrooms_price > 0) {
-                    html += '<span>+ ' + result.details.rooms_bathrooms_price.toFixed(2) + ' z\u0142</span>';
+                    html += '<span>+ ' + fmtPLN(result.details.rooms_bathrooms_price) + '</span>';
                 }
                 html += '</div>';
             }
@@ -946,7 +955,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 html += '<div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px;color:#888;">';
                 html += '<span><i class="bi bi-rulers me-1"></i>{% trans 'Area' %}: ' + result.details.sqm + ' m\u00b2</span>';
                 if (result.details.sqm_price > 0) {
-                    html += '<span>' + result.details.sqm_price.toFixed(2) + ' z\u0142</span>';
+                    html += '<span>' + fmtPLN(result.details.sqm_price) + '</span>';
                 }
                 html += '</div>';
             }
@@ -955,7 +964,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (result.details.vacuum_price > 0) {
                 html += '<div style="display:flex;justify-content:space-between;margin-bottom:8px;">';
                 html += '<span>{% trans 'Vacuum cleaner' %}</span>';
-                html += '<span>+ ' + result.details.vacuum_price.toFixed(2) + ' z\u0142</span>';
+                html += '<span>+ ' + fmtPLN(result.details.vacuum_price) + '</span>';
                 html += '</div>';
             }
             
@@ -963,7 +972,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (result.details.additional_services_price > 0) {
                 html += '<div style="display:flex;justify-content:space-between;margin-bottom:8px;">';
                 html += '<span>' + result.details.additional_services_names.join(', ') + '</span>';
-                html += '<span>+ ' + result.details.additional_services_price.toFixed(2) + ' z\u0142</span>';
+                html += '<span>+ ' + fmtPLN(result.details.additional_services_price) + '</span>';
                 html += '</div>';
             }
             
@@ -980,7 +989,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 const newClientDiscount = result.base_total * 0.25;
                 html += '<div style="display:flex;justify-content:space-between;margin-bottom:8px;color:#B89E40;">';
                 html += '<span><i class="bi bi-star-fill me-1"></i>{% trans 'New Client Discount' %} (-25%)</span>';
-                html += '<span>− ' + newClientDiscount.toFixed(2) + ' z\u0142</span>';
+                html += '<span>− ' + fmtPLN(newClientDiscount) + '</span>';
                 html += '</div>';
             }
             
@@ -988,7 +997,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (result.discount_amount && result.discount_amount > 0) {
                 html += '<div style="display:flex;justify-content:space-between;margin-bottom:8px;color:#2E7D32;">';
                 html += '<span><i class="bi bi-tag me-1"></i>{% trans 'Discount' %}</span>';
-                html += '<span>− ' + result.discount_amount.toFixed(2) + ' z\u0142</span>';
+                html += '<span>− ' + fmtPLN(result.discount_amount) + '</span>';
                 html += '</div>';
             }
             
@@ -1013,7 +1022,7 @@ document.addEventListener('DOMContentLoaded', function() {
             // Итого
             html += '<div style="display:flex;justify-content:space-between;margin-top:8px;">';
             html += '<strong style="font-size:16px;">{% trans 'Total' %}</strong>';
-            html += '<strong style="font-size:16px;color:#B89E40;">' + result.total_price.toFixed(2) + ' z\u0142</strong>';
+            html += '<strong style="font-size:16px;color:#B89E40;">' + fmtPLN(result.total_price) + '</strong>';
             html += '</div>';
             
             mobileContent.innerHTML = html;
@@ -1191,8 +1200,12 @@ document.addEventListener('DOMContentLoaded', function() {
             GLightbox({ selector: '.glightbox' });
         }
         if (typeof Swiper !== 'undefined' && document.querySelector('.swiper')) {
+            // Swiper с loop:true клонирует слайды: при 2–3 видимых карточках
+            // последние отзывы визуально дублировались. Зацикливаем только
+            // когда слайдов больше, чем максимальный slidesPerView (3).
+            const reviewSlides = document.querySelectorAll('.swiper .swiper-slide').length;
             new Swiper('.swiper', {
-                loop: true,
+                loop: reviewSlides > 3,
                 slidesPerView: 1,
                 spaceBetween: 30,
                 autoHeight: true,

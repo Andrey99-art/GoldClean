@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 12:32+0000\n"
+"POT-Creation-Date: 2026-12-21 13:03+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME EMAIL@ADDRESS\n"
 "Language-Team: Ukrainian uk@li.org\n"
@@ -1085,11 +1085,11 @@ msgstr "Очистити"
 msgid "Cleaners"
 msgstr "Очистити"
 
-#: orders/models.py:60 templates/core/index.html:216
+#: orders/models.py:60 templates/core/index.html:181
 msgid "Number of rooms"
 msgstr "Кількість кімнат"
 
-#: orders/models.py:61 templates/core/index.html:220
+#: orders/models.py:61 templates/core/index.html:185
 msgid "Number of bathrooms"
 msgstr "Кількість ванних кімнат"
 
@@ -1110,7 +1110,7 @@ msgid "Total price"
 msgstr "Загальна вартість"
 
 #: orders/models.py:67 templates/core/_emblem_hero.html:242
-#: templates/core/_emblem_hero.html:259 templates/core/index.html:1009
+#: templates/core/_emblem_hero.html:259 templates/core/index.html:1017
 msgid "Frequency"
 msgstr "Частота"
 
@@ -1123,7 +1123,7 @@ msgid "Assigned Cleaner"
 msgstr ""
 
 #: orders/models.py:75 templates/accounts/order_edit.html:70
-#: templates/core/index.html:186 templates/core/index.html:974
+#: templates/core/index.html:151 templates/core/index.html:982
 msgid "Private house"
 msgstr "Приватний будинок"
 
@@ -1207,7 +1207,7 @@ msgstr "Дата створення"
 msgid "Update date"
 msgstr "Дата оновлення"
 
-#: orders/models.py:130 products/models.py:91 templates/core/index.html:449
+#: orders/models.py:130 products/models.py:91 templates/core/index.html:414
 #: templates/core/legal/terms.html:24
 msgid "Order"
 msgstr "Замовлення"
@@ -1611,7 +1611,7 @@ msgid "Forgot password?"
 msgstr "Забули пароль?"
 
 #: templates/accounts/login.html:72 templates/accounts/register.html:146
-#: templates/core/index.html:171
+#: templates/core/index.html:136
 msgid "or"
 msgstr "або"
 
@@ -1624,7 +1624,7 @@ msgid "Sign up"
 msgstr "Зареєструватися"
 
 #: templates/accounts/order_detail.html:4
-#: templates/accounts/order_detail.html:10 templates/core/index.html:461
+#: templates/accounts/order_detail.html:10 templates/core/index.html:426
 msgid "Order Details"
 msgstr "Деталі замовлення"
 
@@ -1670,13 +1670,13 @@ msgid "Options"
 msgstr "Опції"
 
 #: templates/accounts/order_edit.html:66 templates/accounts/order_edit.html:143
-#: templates/core/index.html:344
+#: templates/core/index.html:309
 msgid "Bring a vacuum cleaner"
 msgstr "Привезти пилосос"
 
 #: templates/accounts/order_edit.html:73 templates/accounts/order_edit.html:156
 #: templates/core/_emblem_hero.html:220 templates/core/_emblem_hero.html:221
-#: templates/core/index.html:252 templates/core/index.html:369
+#: templates/core/index.html:217 templates/core/index.html:334
 msgid "Additional services"
 msgstr "Додаткові послуги"
 
@@ -1696,21 +1696,21 @@ msgstr "Скасувати"
 msgid "New Cost"
 msgstr "Нова вартість"
 
-#: templates/accounts/order_edit.html:128 templates/core/index.html:325
+#: templates/accounts/order_edit.html:128 templates/core/index.html:290
 msgid "Base cost"
 msgstr "Базова вартість"
 
-#: templates/accounts/order_edit.html:142 templates/core/index.html:233
-#: templates/core/index.html:343
+#: templates/accounts/order_edit.html:142 templates/core/index.html:198
+#: templates/core/index.html:308
 msgid "Equipment"
 msgstr "Обладнання"
 
-#: templates/accounts/order_edit.html:149 templates/core/index.html:179
-#: templates/core/index.html:360
+#: templates/accounts/order_edit.html:149 templates/core/index.html:144
+#: templates/core/index.html:325
 msgid "Object Type"
 msgstr "Тип об'єкта"
 
-#: templates/accounts/order_edit.html:150 templates/core/index.html:361
+#: templates/accounts/order_edit.html:150 templates/core/index.html:326
 msgid "Private House"
 msgstr "Приватний будинок"
 
@@ -1718,21 +1718,21 @@ msgstr "Приватний будинок"
 msgid "The final price will be recalculated upon saving."
 msgstr "Остаточна ціна буде перерахована після збереження."
 
-#: templates/accounts/order_edit.html:239 templates/core/index.html:849
-#: templates/core/index.html:948
+#: templates/accounts/order_edit.html:239 templates/core/index.html:857
+#: templates/core/index.html:956
 msgid "Area"
 msgstr "Площа"
 
-#: templates/accounts/order_edit.html:243 templates/core/index.html:334
-#: templates/core/index.html:853
+#: templates/accounts/order_edit.html:243 templates/core/index.html:299
+#: templates/core/index.html:861
 msgid "Rooms and bathrooms"
 msgstr "Кімнати та ванні"
 
-#: templates/accounts/order_edit.html:244 templates/core/index.html:854
+#: templates/accounts/order_edit.html:244 templates/core/index.html:862
 msgid "room(s)"
 msgstr "кімната(и)"
 
-#: templates/accounts/order_edit.html:244 templates/core/index.html:854
+#: templates/accounts/order_edit.html:244 templates/core/index.html:862
 msgid "bathroom(s)"
 msgstr "ванна(і)"
 
@@ -1843,7 +1843,7 @@ msgid "Professional cleaning services. Click to calculate price."
 msgstr "Професійні клінінгові послуги. Натисніть, щоб розрахувати вартість."
 
 #: templates/base.html:171 templates/base.html:298 templates/base.html:323
-#: templates/core/index.html:477
+#: templates/core/index.html:476
 msgid "An individual approach to the cleanliness of your space."
 msgstr "Індивідуальний підхід до чистоти вашого простору."
 
@@ -1920,7 +1920,7 @@ msgstr "Відхилити"
 #: templates/base.html:505 templates/core/_emblem_hero.html:62
 #: templates/core/_emblem_hero.html:112 templates/core/_emblem_hero.html:144
 #: templates/core/_emblem_hero.html:155 templates/core/_emblem_hero.html:297
-#: templates/core/index.html:462
+#: templates/core/index.html:427
 msgid "Close"
 msgstr "Закрити"
 
@@ -2072,7 +2072,7 @@ msgid "Create an account"
 msgstr "Створити акаунт"
 
 #: templates/core/_emblem_hero.html:79 templates/core/_emblem_hero.html:126
-#: templates/core/_emblem_hero.html:267 templates/core/index.html:171
+#: templates/core/_emblem_hero.html:267 templates/core/index.html:136
 #: templates/registration/password_reset_complete.html:9
 msgid "Log in"
 msgstr "Увійти"
@@ -2113,12 +2113,12 @@ msgstr "Виберіть послугу і одразу побачите цін�
 msgid "Step"
 msgstr "Крок"
 
-#: templates/core/_emblem_hero.html:173 templates/core/index.html:203
+#: templates/core/_emblem_hero.html:173 templates/core/index.html:168
 #: templates/core/services.html:50
 msgid "from"
 msgstr "від"
 
-#: templates/core/_emblem_hero.html:177 templates/core/index.html:207
+#: templates/core/_emblem_hero.html:177 templates/core/index.html:172
 msgid "No services available yet"
 msgstr "Послуги поки недоступні"
 
@@ -2132,7 +2132,7 @@ msgid "Select..."
 msgstr "Виберіть..."
 
 #: templates/core/_emblem_hero.html:190 templates/core/_emblem_hero.html:255
-#: templates/core/index.html:938
+#: templates/core/index.html:946
 msgid "Rooms"
 msgstr "Кімнати"
 
@@ -2145,7 +2145,7 @@ msgid "More rooms"
 msgstr "Більше кімнат"
 
 #: templates/core/_emblem_hero.html:198 templates/core/_emblem_hero.html:256
-#: templates/core/index.html:938
+#: templates/core/index.html:946
 msgid "Bathrooms"
 msgstr "Санвузли"
 
@@ -2182,20 +2182,20 @@ msgstr "Менше"
 msgid "More"
 msgstr "Більше"
 
-#: templates/core/_emblem_hero.html:243 templates/core/index.html:918
+#: templates/core/_emblem_hero.html:243 templates/core/index.html:926
 msgid "One-time"
 msgstr "Разове прибирання"
 
-#: templates/core/_emblem_hero.html:245 templates/core/index.html:919
+#: templates/core/_emblem_hero.html:245 templates/core/index.html:927
 msgid "Weekly"
 msgstr "Щотижня"
 
-#: templates/core/_emblem_hero.html:246 templates/core/index.html:158
-#: templates/core/index.html:920
+#: templates/core/_emblem_hero.html:246 templates/core/index.html:123
+#: templates/core/index.html:928
 msgid "Every 2 weeks"
 msgstr "Кожні 2 тижні"
 
-#: templates/core/_emblem_hero.html:247 templates/core/index.html:921
+#: templates/core/_emblem_hero.html:247 templates/core/index.html:929
 msgid "Monthly"
 msgstr "Щомісяця"
 
@@ -2215,7 +2215,7 @@ msgstr "Щотижневі та щомісячні знижки доступні
 msgid "Back"
 msgstr "Назад"
 
-#: templates/core/_emblem_hero.html:276 templates/core/index.html:582
+#: templates/core/_emblem_hero.html:276 templates/core/index.html:581
 msgid "Next"
 msgstr "Наступний"
 
@@ -2223,7 +2223,7 @@ msgstr "Наступний"
 msgid "Book this price"
 msgstr "Оформити за цією ціною"
 
-#: templates/core/_emblem_hero.html:286 templates/core/index.html:688
+#: templates/core/_emblem_hero.html:286 templates/core/index.html:687
 msgid "Calculating your price…"
 msgstr "Розраховуємо вашу ціну…"
 
@@ -2582,133 +2582,133 @@ msgstr "Ризики застраховані. Результат гаранто
 msgid "Scroll to calculator"
 msgstr "Перейти до калькулятора"
 
-#: templates/core/index.html:97
+#: templates/core/index.html:98 templates/core/pricing.html:42
+#: templates/core/services.html:35
+msgid "Calculate cleaning cost"
+msgstr "Розрахувати вартість прибирання"
+
+#: templates/core/index.html:100 templates/core/index.html:291
+msgid "Select cleaning type"
+msgstr "Виберіть тип прибирання"
+
+#: templates/core/index.html:104
+msgid "Cleaning Frequency"
+msgstr "Частота прибирання"
+
+#: templates/core/index.html:110
+msgid "One-time cleaning"
+msgstr "Разове прибирання"
+
+#: templates/core/index.html:117
+msgid "Once a month"
+msgstr "Раз на місяць"
+
+#: templates/core/index.html:129
+msgid "Once a week"
+msgstr "Раз на тиждень"
+
+#: templates/core/index.html:136
+msgid "register"
+msgstr "зареєструйтеся"
+
+#: templates/core/index.html:136
+msgid "to access subscription discounts!"
+msgstr "щоб отримати доступ до знижок за підпискою!"
+
+#: templates/core/index.html:149
+msgid "House icon"
+msgstr "Іконка будинку"
+
+#: templates/core/index.html:152
+msgid "Coefficient applies for larger area"
+msgstr "Коефіцієнт застосовується для більшої площі"
+
+#: templates/core/index.html:161 templates/core/index.html:162
+#: templates/orders/create_order.html:41
+msgid "Cleaning type"
+msgstr "Тип прибирання"
+
+#: templates/core/index.html:177
+msgid "Cleaning Parameters"
+msgstr "Параметри приміщення"
+
+#: templates/core/index.html:191
+msgid "Area in m²"
+msgstr "Площа в м²"
+
+#: templates/core/index.html:203
+msgid "Vacuum cleaner icon"
+msgstr "Іконка пилососа"
+
+#: templates/core/index.html:205
+msgid "You need a vacuum cleaner on the order"
+msgstr "Вам потрібен пилосос для замовлення"
+
+#: templates/core/index.html:206
+msgid "We will bring a small vacuum cleaner"
+msgstr "Ми привеземо маленький пилосос"
+
+#: templates/core/index.html:282
+msgid "Cost"
+msgstr "Вартість"
+
+#: templates/core/index.html:300
+msgid "1 room, 1 bathroom"
+msgstr "1 кімната, 1 ванна"
+
+#: templates/core/index.html:317
+msgid "Approximate operating time"
+msgstr "Приблизний час роботи"
+
+#: templates/core/index.html:343 templates/core/index.html:991
+msgid "New Client Discount"
+msgstr "Знижка нового клієнта"
+
+#: templates/core/index.html:344
+msgid "One-time discount for first order"
+msgstr "Одноразова знижка на перше замовлення"
+
+#: templates/core/index.html:353
+msgid "Subscription Discount"
+msgstr "Знижка за підпискою"
+
+#: templates/core/index.html:361 templates/core/kitchen_cleaning.html:86
+#: templates/core/pricing.html:113 templates/core/services.html:76
+msgid "Proceed to order"
+msgstr "Перейти до замовлення"
+
+#: templates/core/index.html:398
+msgid "Show details"
+msgstr "Контактні дані"
+
+#: templates/core/index.html:404
+msgid "Calculator"
+msgstr "Перейти до калькулятора"
+
+#: templates/core/index.html:408 templates/core/index.html:1024
+#: templates/core/pricing.html:110 templates/core/services.html:74
+msgid "Total"
+msgstr "Загальна вартість"
+
+#: templates/core/index.html:444
 msgid ""
 "Gold Clean winter 2027 scene: a lynx asleep on snow beside the golden logo"
 msgstr ""
 "Зимова сцена Gold Clean 2027: рись спить на снігу біля золотого логотипа"
 
-#: templates/core/index.html:133 templates/core/pricing.html:42
-#: templates/core/services.html:35
-msgid "Calculate cleaning cost"
-msgstr "Розрахувати вартість прибирання"
-
-#: templates/core/index.html:135 templates/core/index.html:326
-msgid "Select cleaning type"
-msgstr "Виберіть тип прибирання"
-
-#: templates/core/index.html:139
-msgid "Cleaning Frequency"
-msgstr "Частота прибирання"
-
-#: templates/core/index.html:145
-msgid "One-time cleaning"
-msgstr "Разове прибирання"
-
-#: templates/core/index.html:152
-msgid "Once a month"
-msgstr "Раз на місяць"
-
-#: templates/core/index.html:164
-msgid "Once a week"
-msgstr "Раз на тиждень"
-
-#: templates/core/index.html:171
-msgid "register"
-msgstr "зареєструйтеся"
-
-#: templates/core/index.html:171
-msgid "to access subscription discounts!"
-msgstr "щоб отримати доступ до знижок за підпискою!"
-
-#: templates/core/index.html:184
-msgid "House icon"
-msgstr "Іконка будинку"
-
-#: templates/core/index.html:187
-msgid "Coefficient applies for larger area"
-msgstr "Коефіцієнт застосовується для більшої площі"
-
-#: templates/core/index.html:196 templates/core/index.html:197
-#: templates/orders/create_order.html:41
-msgid "Cleaning type"
-msgstr "Тип прибирання"
-
-#: templates/core/index.html:212
-msgid "Cleaning Parameters"
-msgstr "Параметри приміщення"
-
-#: templates/core/index.html:226
-msgid "Area in m²"
-msgstr "Площа в м²"
-
-#: templates/core/index.html:238
-msgid "Vacuum cleaner icon"
-msgstr "Іконка пилососа"
-
-#: templates/core/index.html:240
-msgid "You need a vacuum cleaner on the order"
-msgstr "Вам потрібен пилосос для замовлення"
-
-#: templates/core/index.html:241
-msgid "We will bring a small vacuum cleaner"
-msgstr "Ми привеземо маленький пилосос"
-
-#: templates/core/index.html:317
-msgid "Cost"
-msgstr "Вартість"
-
-#: templates/core/index.html:335
-msgid "1 room, 1 bathroom"
-msgstr "1 кімната, 1 ванна"
-
-#: templates/core/index.html:352
-msgid "Approximate operating time"
-msgstr "Приблизний час роботи"
-
-#: templates/core/index.html:378 templates/core/index.html:983
-msgid "New Client Discount"
-msgstr "Знижка нового клієнта"
-
-#: templates/core/index.html:379
-msgid "One-time discount for first order"
-msgstr "Одноразова знижка на перше замовлення"
-
-#: templates/core/index.html:388
-msgid "Subscription Discount"
-msgstr "Знижка за підпискою"
-
-#: templates/core/index.html:396 templates/core/kitchen_cleaning.html:86
-#: templates/core/pricing.html:113 templates/core/services.html:76
-msgid "Proceed to order"
-msgstr "Перейти до замовлення"
-
-#: templates/core/index.html:433
-msgid "Show details"
-msgstr "Контактні дані"
-
-#: templates/core/index.html:439
-msgid "Calculator"
-msgstr "Перейти до калькулятора"
-
-#: templates/core/index.html:443 templates/core/index.html:1016
-#: templates/core/pricing.html:110 templates/core/services.html:74
-msgid "Total"
-msgstr "Загальна вартість"
-
-#: templates/core/index.html:482
+#: templates/core/index.html:481
 msgid "Our services"
 msgstr "Наші послуги"
 
-#: templates/core/index.html:503
+#: templates/core/index.html:502
 msgid "How we work"
 msgstr "Як ми працюємо"
 
-#: templates/core/index.html:506
+#: templates/core/index.html:505
 msgid "1. Make a request"
 msgstr "1. Залиште заявку"
 
-#: templates/core/index.html:507
+#: templates/core/index.html:506
 msgid ""
 "Fill out the form on the website or give us a call. We will clarify the "
 "details and calculate the cost."
@@ -2716,11 +2716,11 @@ msgstr ""
 "Заповніть форму на сайті або зателефонуйте нам. Ми уточнимо деталі та "
 "розрахуємо вартість."
 
-#: templates/core/index.html:510
+#: templates/core/index.html:509
 msgid "2. We arrive on time"
 msgstr "2. Ми приїжджаємо вчасно"
 
-#: templates/core/index.html:511
+#: templates/core/index.html:510
 msgid ""
 "Our cleaners will arrive at the appointed time with all the necessary "
 "equipment and supplies."
@@ -2728,75 +2728,75 @@ msgstr ""
 "Наші прибиральники приїдуть у призначений час з усім необхідним обладнанням "
 "та засобами."
 
-#: templates/core/index.html:514
+#: templates/core/index.html:513
 msgid "3. Enjoy the cleanliness"
 msgstr "3. Насолоджуйтесь чистотою"
 
-#: templates/core/index.html:515
+#: templates/core/index.html:514
 msgid ""
 "You accept the work and pay for the result. Your home shines with "
 "cleanliness!"
 msgstr "Ви приймаєте роботу та платите за результат. Ваш дім сяє чистотою!"
 
-#: templates/core/index.html:522
+#: templates/core/index.html:521
 msgid "What's included in apartment cleaning"
 msgstr "Що входить у вартість прибирання квартири"
 
-#: templates/core/index.html:543
+#: templates/core/index.html:542
 msgid "Our Work in Action"
 msgstr "Наша робота в дії"
 
-#: templates/core/index.html:544
+#: templates/core/index.html:543
 msgid "See the difference we make with your own eyes."
 msgstr "Побачте різницю, яку ми робимо, на власні очі."
 
-#: templates/core/index.html:557 templates/core/index.html:558
-#: templates/core/index.html:560
+#: templates/core/index.html:556 templates/core/index.html:557
+#: templates/core/index.html:559
 msgid "Before"
 msgstr "До"
 
-#: templates/core/index.html:565 templates/core/index.html:566
-#: templates/core/index.html:568
+#: templates/core/index.html:564 templates/core/index.html:565
+#: templates/core/index.html:567
 msgid "After"
 msgstr "Після"
 
-#: templates/core/index.html:578
+#: templates/core/index.html:577
 msgid "Previous"
 msgstr "Попередній"
 
-#: templates/core/index.html:590
+#: templates/core/index.html:589
 msgid "What Our Clients Say"
 msgstr "Що кажуть наші клієнти"
 
-#: templates/core/index.html:606
+#: templates/core/index.html:605
 msgid "Posted on"
 msgstr "Опубліковано"
 
-#: templates/core/index.html:620
+#: templates/core/index.html:619
 msgid "Leave your own review"
 msgstr "Залишити свій відгук"
 
-#: templates/core/index.html:689
+#: templates/core/index.html:688
 msgid "Choose a cleaning type first"
 msgstr "Спочатку оберіть тип прибирання"
 
-#: templates/core/index.html:690
+#: templates/core/index.html:689
 msgid "Couldn't calculate the price. Please try again."
 msgstr "Не вдалося розрахувати ціну. Будь ласка, спробуйте ще раз."
 
-#: templates/core/index.html:799
+#: templates/core/index.html:807
 msgid "Select a service and fill in the parameters"
 msgstr "Виберіть бажану послугу та опції на веб-сайті"
 
-#: templates/core/index.html:958
+#: templates/core/index.html:966
 msgid "Vacuum cleaner"
 msgstr "Пилосос"
 
-#: templates/core/index.html:991
+#: templates/core/index.html:999
 msgid "Discount"
 msgstr "Рахунок"
 
-#: templates/core/index.html:1001
+#: templates/core/index.html:1009
 msgid "Duration"
 msgstr "Тривалість"
 
@@ -3453,11 +3453,11 @@ msgstr "Оформлення замовлення"
 
 #: templates/orders/create_order.html:30
 msgid ""
-"Please fill in the fields below to finalize your order. Check your order "
-"details on the right."
+"Please fill in the fields below to finalize your order. Please check your "
+"order details before confirming."
 msgstr ""
 "Будь ласка, заповніть поля нижче, щоб завершити оформлення замовлення. "
-"Перевірте деталі вашого замовлення праворуч."
+"Перевірте деталі вашого замовлення перед підтвердженням."
 
 #: templates/orders/create_order.html:36
 msgid "Your order"

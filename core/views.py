@@ -78,7 +78,7 @@ CITY_COORDS = {
     'Raszyn': (20.90, 52.13), 'Łomianki': (20.89, 52.33), 'Łazy': (21.00, 52.02),
     'Nowa Iwiczna': (21.03, 52.12), 'Wołomin': (21.24, 52.34), 'Konstancin-Jeziorna': (21.12, 52.08),
     'Jabłonna': (20.91, 52.41), 'Młochów': (20.85, 52.11), 'Milanówek': (20.70, 52.12),
-    'Mysłiadło': (21.05, 52.03), 'Nowa Wola': (21.00, 52.09), 'Janki': (20.93, 52.10),
+    'Mysiadło': (21.05, 52.03), 'Nowa Wola': (21.00, 52.09), 'Janki': (20.93, 52.10),
     'Góraszka': (21.31, 52.19),
 }
 
@@ -776,7 +776,7 @@ def kitchen_cleaning_view(request):
     
     context = {
         'kitchen_service': kitchen_service, 'features': features,
-        'base_price_str': str(base_price), 'additional_services': additional_services,
+        'base_price': base_price, 'additional_services': additional_services,
         'jsonld': _jsonld_context(request, Service.objects.filter(is_active=True)),
     }
     return render(request, 'core/kitchen_cleaning.html', context)

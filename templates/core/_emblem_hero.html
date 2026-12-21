@@ -168,7 +168,7 @@ on-page calculator).
                                    data-sqm="{% if s.is_sqm_based %}1{% else %}0{% endif %}" {% if forloop.first %}checked{% endif %}>
                             <span class="emblem-calc-service-name">{{ s.name }}</span>
                             <span class="emblem-calc-service-price">
-                                {% if s.is_sqm_based and s.price_per_sqm %}{{ s.price_per_sqm|floatformat:"-2" }} zł/m²{% else %}{% trans "from" %} {{ s.base_price|floatformat:0 }} zł{% endif %}
+                                {% if s.is_sqm_based and s.price_per_sqm %}{{ s.price_per_sqm|floatformat:0 }} zł/m²{% else %}{% trans "from" %} {{ s.base_price|floatformat:0 }} zł{% endif %}
                             </span>
                         </label>
                     {% empty %}

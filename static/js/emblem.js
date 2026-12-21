@@ -15,6 +15,15 @@ function makeGltfLoader() {
     return loader;
 }
 
+// Единый формат цены во всём сайте: целые злотые без копеек («220 zł»),
+// дробные — с запятой («204,80 zł»), никогда с точкой. toFixed(2) даёт
+// точку и хвост «.00», из-за чего одна и та же услуга показывалась как
+// 219 / 220 / 219,99 в разных местах.
+function fmtPLN(value) {
+    const n = Math.round(Number(value) * 100) / 100;
+    return Number.isInteger(n) ? `${n} zł` : `${n.toFixed(2).replace('.', ',')} zł`;
+}
+
 // Touch devices get a lighter scene: lower DPR cap, no MSAA, fewer particles.
 const IS_COARSE = window.matchMedia('(pointer: coarse)').matches;
 const MAX_DPR = IS_COARSE ? 1 : 2;
@@ -526,7 +535,7 @@ function groundCityMarkers() {
             'Raszyn': 'church', 'Łomianki': 'manor_simple', 'Łazy': 'monastery',
             'Nowa Iwiczna': 'church_neogothic', 'Wołomin': 'church', 'Konstancin-Jeziorna': 'watertower',
             'Jabłonna': 'palace_pavilions', 'Młochów': 'palace_mansard', 'Milanówek': 'church',
-            'Mysłiadło': 'generic', 'Nowa Wola': 'church_neogothic', 'Janki': 'generic', 'Góraszka': 'generic',
+            'Mysiadło': 'generic', 'Nowa Wola': 'church_neogothic', 'Janki': 'generic', 'Góraszka': 'generic',
         };
         const MARKER_SCALE = 0.65;
         // Collision-aware layout: slightly smaller landmarks, then nudge only
@@ -640,7 +649,7 @@ function onPickerInput() {
         const name = document.createElement('span');
         name.textContent = c.name;
         const charge = document.createElement('span');
-        charge.textContent = c.charge > 0 ? `+${c.charge.toFixed(2)} zł` : '0 zł';
+        charge.textContent = c.charge > 0 ? `+${fmtPLN(c.charge)}` : '0 zł';
         btn.append(name, charge);
         btn.addEventListener('click', () => selectCity(c));
         li.appendChild(btn);
@@ -734,7 +743,7 @@ function updateMapLabel(k, hideOverlay) {
     _labelV.project(camera);
     if (_labelV.z > 1) { mapLabel.style.display = 'none'; return; }
     mapLabel.style.display = 'block';
-    mapLabel.textContent = city.charge > 0 ? `${city.name} · +${city.charge.toFixed(2)} zł` : city.name;
+    mapLabel.textContent = city.charge > 0 ? `${city.name} · +${fmtPLN(city.charge)}` : city.name;
     const lx = (_labelV.x * 0.5 + 0.5) * window.innerWidth;
     mapLabel.style.left = `${Math.max(96, Math.min(window.innerWidth - 96, lx))}px`;
     mapLabel.style.top = `${(-_labelV.y * 0.5 + 0.5) * window.innerHeight}px`;
@@ -930,14 +939,14 @@ function renderPrice(price) {
     const charge = pickedCity ? pickedCity.charge : 0;
     const total = price + charge;
     if (calcSum) {
-        calcSum.textContent = `${total.toFixed(2)} zł`;
+        calcSum.textContent = fmtPLN(total);
         calcSum.classList.remove('is-bump');
         void calcSum.offsetWidth;   // restart the pulse animation
         calcSum.classList.add('is-bump');
     }
     if (calcBreakdown) {
         calcBreakdown.textContent = charge > 0
-            ? `${price.toFixed(2)} zł + ${charge.toFixed(2)} zł`
+            ? `${fmtPLN(price)} + ${fmtPLN(charge)}`
             : '';
     }
     if (calcBook) {
@@ -965,7 +974,7 @@ function openTownCard(city) {
     rememberTown(city);
     if (townCard && townName && townCharge) {
         townName.textContent = city.name;
-        townCharge.textContent = city.charge > 0 ? `+${city.charge.toFixed(2)} zł` : '0 zł';
+        townCharge.textContent = city.charge > 0 ? `+${fmtPLN(city.charge)}` : '0 zł';
         townCard.classList.add('is-open');
     }
     track('gc_town_click', { town: city.name, charge: city.charge });
@@ -1098,7 +1107,7 @@ function onPointerMove(e) {
         canvas.style.cursor = city ? 'pointer' : 'grab';
         if (city) {
             tip.textContent = city.charge > 0
-                ? `${city.name} · +${city.charge.toFixed(2)} zł`
+                ? `${city.name} · +${fmtPLN(city.charge)}`
                 : city.name;
             tip.style.display = 'block';
             tip.style.left = String(Math.max(96, Math.min(window.innerWidth - 96, e.clientX))) + 'px';
@@ -1541,7 +1550,7 @@ function init() {
             [...CITIES].sort((a, b) => a.name.localeCompare(b.name, 'pl')).forEach((c) => {
                 const opt = document.createElement('option');
                 opt.value = c.name;
-                opt.textContent = c.charge > 0 ? `${c.name} (+${c.charge.toFixed(2)} zł)` : c.name;
+                opt.textContent = c.charge > 0 ? `${c.name} (+${fmtPLN(c.charge)})` : c.name;
                 calcTownSelect.appendChild(opt);
             });
             calcTownSelect.addEventListener('change', () => {

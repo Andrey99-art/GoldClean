@@ -81,7 +81,7 @@
 
 <div class="order-footer-bar shadow-lg">
     <div class="total-price-display">
-        {% trans "Total:" %} <span><span id="total-price-value">{{ base_price_str }}</span> zł</span>
+        {% trans "Total:" %} <span id="total-price-value">{{ base_price|floatformat:0 }} zł</span>
     </div>
     <button type="submit" form="kitchen-order-form" class="btn btn-primary btn-lg">{% trans "Proceed to order" %}</button>
 </div>
@@ -91,10 +91,17 @@
 {% block extra_js %}
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    const basePrice = parseFloat("{{ base_price_str|default:'229.00' }}".replace(',', '.'));
+    const basePrice = parseFloat("{{ base_price|floatformat:0 }}".replace(',', '.')) || 289;
     const totalPriceEl = document.getElementById('total-price-value');
     const checkboxes = document.querySelectorAll('.additional-service-checkbox');
     const hiddenInput = document.getElementById('additional_services_ids');
+
+    // Единый формат цены: целые злотые без копеек («289 zł»), дробные —
+    // с запятой («204,80 zł»), никогда с точкой, как давал toFixed(2).
+    function fmtPLN(value) {
+        const n = Math.round(Number(value) * 100) / 100;
+        return Number.isInteger(n) ? `${n} zł` : `${n.toFixed(2).replace('.', ',')} zł`;
+    }
     
     function calculateTotal() {
         let currentTotal = basePrice;
@@ -107,7 +114,7 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         }
         
-        totalPriceEl.textContent = currentTotal.toFixed(2);
+        totalPriceEl.textContent = fmtPLN(currentTotal);
         hiddenInput.value = selectedIds.join(',');
     }
 

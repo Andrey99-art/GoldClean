@@ -715,7 +715,7 @@ body.emblem-page .emblem-footer::before {
         padding: 0 1rem;
         background: none;
     }
-    .emblem-copy-1 .emblem-hero-actions { margin: 0 auto; align-items: center; }
+    .emblem-copy-1 .emblem-hero-actions { margin: 0 auto; }
     .emblem-hint { display: none; }
     .emblem-nav { padding: .8rem 1rem; }
     .emblem-nav nav { gap: .8rem; }
