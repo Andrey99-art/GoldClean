@@ -203,6 +203,53 @@ class OrderFlowIntegrationTest(TestCase):
         self.assertRedirects(ok_slot, reverse('orders:order_success'))
         self.assertEqual(Order.objects.filter(service=chem).count(), 2)
 
+    def test_window_service_order_flow_from_calculator(self):
+        """Мытьё окон из калькулятора: створки → сессия → заказ с window_count."""
+        window_service = Service.objects.create(
+            name='Mycie okien', slug='windows-order-test', base_price=Decimal('45.00'),
+            price_per_room=Decimal('0.00'), price_per_bathroom=Decimal('0.00'),
+            price_per_sqm=Decimal('38.00'), is_window_service=True,
+            base_duration_minutes=180, is_active=True,
+        )
+        resp = self.client.post(
+            reverse('calculate_window_price'),
+            data={'service_id': window_service.id, 'window_count': 7},
+            content_type='application/json',
+        )
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(Decimal(str(resp.json()['total_price'])), Decimal('266.00'))
+        self.assertTrue(resp.json()['details']['is_window'])
+        order_resp = self.client.post(reverse('orders:order_create'), data={
+            'customer_name': 'Test User', 'customer_phone': '123456789',
+            'customer_email': 'test@example.com', 'city': self.city.id,
+            'street': 'Test St', 'postal_code': '00-001', 'building_number': '1',
+            'cleaning_date': (date.today() + timedelta(days=7)).isoformat(),
+            'cleaning_time': '10:00', 'payment_method': 'cash',
+        })
+        self.assertRedirects(order_resp, reverse('orders:order_success'))
+        order = Order.objects.get(service=window_service)
+        self.assertEqual(order.window_count, 7)
+        self.assertEqual(order.total_price, Decimal('266.00') + self.city.delivery_charge)
+
+    def test_animals_flag_reaches_order(self):
+        """Модификатор «животные» доходит из калькулятора в заказ."""
+        resp = self.client.post(
+            reverse('calculate_price'),
+            data={'service_id': self.service.id, 'rooms': 1, 'bathrooms': 1, 'has_animals': True},
+            content_type='application/json',
+        )
+        self.assertEqual(resp.status_code, 200)
+        order_resp = self.client.post(reverse('orders:order_create'), data={
+            'customer_name': 'Test User', 'customer_phone': '123456789',
+            'customer_email': 'test@example.com', 'city': self.city.id,
+            'street': 'Test St', 'postal_code': '00-001', 'building_number': '1',
+            'cleaning_date': (date.today() + timedelta(days=7)).isoformat(),
+            'cleaning_time': '10:00', 'payment_method': 'cash',
+        })
+        self.assertRedirects(order_resp, reverse('orders:order_success'))
+        order = Order.objects.get(service=self.service)
+        self.assertTrue(order.has_animals)
+
     def test_order_creation_captures_ad_attribution(self) -> None:
         self.client.get('/pl/?utm_source=google&utm_medium=cpc&utm_campaign=warsaw&gclid=gcl-123')
         calc_payload = {

@@ -129,6 +129,8 @@ def _send_order_confirmation_email(order):
             message_body_admin += f"   🏠 Частный дом: Да\n"
         if order.bring_vacuum_cleaner:
             message_body_admin += f"   🔌 Привезти пылесос: Да\n"
+        if order.has_animals:
+            message_body_admin += f"   🐾 Животные в доме: Да\n"
         
         # Дополнительные услуги
         if order.additional_services_details:
@@ -188,6 +190,7 @@ def _process_order_details_from_summary(order, summary):
         order.frequency = summary.get('frequency', 'one_time')
         order.bring_vacuum_cleaner = summary.get('bring_vacuum', False)
         order.is_private_house = summary.get('is_private_house', False)
+        order.has_animals = summary.get('has_animals', False)
         order.estimated_duration_minutes = summary.get('estimated_duration_minutes', 0)
 
 

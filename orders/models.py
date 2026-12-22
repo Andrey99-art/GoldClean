@@ -73,6 +73,7 @@ class Order(models.Model):
         verbose_name=_('Assigned Cleaner')
     )
     is_private_house = models.BooleanField(_("Private house"), default=False)
+    has_animals = models.BooleanField(_("Animals at home"), default=False)
     estimated_duration_minutes = models.PositiveIntegerField(_("Estimated duration (minutes)"), null=True, blank=True)
     customer_name = models.CharField(max_length=100, verbose_name=_("Full name"))
     customer_phone = models.CharField(max_length=20, verbose_name=_("Phone number"))

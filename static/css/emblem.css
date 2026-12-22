@@ -352,6 +352,27 @@ body.hero-anim .hero-section.is-entered .hero-background {
 .emblem-calc-town select option { background: #14120e; color: #f4efe4; }
 .emblem-calc-town-msg { min-height: 1rem; margin: 0; color: #D4BC5E; font-size: .8rem; }
 
+/* Модификаторы цены в ящике: дом/пылесос/животные — как в классическом
+   калькуляторе, чтобы клиент видел их до заказа. */
+.emblem-calc-modifiers { display: grid; gap: 8px; margin-bottom: 12px; }
+.emblem-modifier { cursor: pointer; }
+
+/* Мытьё окон в ящике: счётчик створок + схема подсчёта с той же страницы. */
+.emblem-calc-windows { display: grid; gap: 10px; }
+.emblem-window-guide { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.emblem-window-guide figure { margin: 0; }
+.emblem-window-guide img {
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    background: #f4efe4;
+    border: 1px solid rgba(212, 188, 94, .3);
+}
+.emblem-window-guide figcaption { margin-top: 4px; color: #cfc6b2; font-size: .72rem; line-height: 1.35; }
+@media (max-width: 640px) {
+    .emblem-window-guide { grid-template-columns: repeat(2, 1fr); }
+}
+
 .emblem-calc { font-family: Georgia, 'Times New Roman', serif; }
 .emblem-calc.is-open { display: flex; flex-direction: column; max-height: calc(100vh - 2rem); }
 .emblem-calc h2, .emblem-calc .emblem-calc-sum { text-shadow: 0 0 22px rgba(212, 188, 94, .4); }
@@ -905,6 +926,8 @@ body.emblem-page .emblem-footer::before {
     background: rgba(255, 255, 255, .02);
 }
 .emblem-extra img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; flex: none; }
+/* Медальоны химчистки крупнее обычных доп. услуг — на них схема предмета. */
+.emblem-variant img { width: 44px; height: 44px; }
 .emblem-extra-name { flex: 1 1 80px; min-width: 0; font-size: .82rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .emblem-extra-price { flex: 0 1 auto; min-width: 0; color: #D4BC5E; font-size: .8rem; white-space: nowrap; }
 .emblem-extra .emblem-stepper { flex: 0 0 auto; margin-left: auto; }

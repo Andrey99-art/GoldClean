@@ -139,6 +139,7 @@ class OrderAdmin(admin.ModelAdmin):
         'cleaning_date',
         'frequency',
         'is_private_house',
+        'has_animals',
         'cleaner',
     )
     search_fields = (
@@ -184,7 +185,8 @@ class OrderAdmin(admin.ModelAdmin):
                 'window_count',
                 'get_additional_services_display',
                 'is_private_house',
-                'bring_vacuum_cleaner'
+                'bring_vacuum_cleaner',
+                'has_animals'
             )
         }),
         ('\U0001f464 Клиент', {

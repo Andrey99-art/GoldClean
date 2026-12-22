@@ -126,7 +126,7 @@ class CleaningAreaAdmin(TabbedTranslationAdmin):
 class SiteConfigurationAdmin(SingletonModelAdmin):
     fieldsets = (
         ('🏢 Основные настройки', {
-            'fields': ('cancellation_fee', 'services_page_enabled', 'is_new_year_theme')
+            'fields': ('cancellation_fee', 'animals_surcharge', 'services_page_enabled', 'is_new_year_theme')
         }),
         ('💰 Скидки', {
             'fields': (

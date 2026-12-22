@@ -97,7 +97,7 @@
             <div class="col-lg-8">
                 <h2 class="calculator-title mb-4">{% trans "Calculate cleaning cost" %}</h2>
                 
-                <div id="calculator-form" data-calculate-url="{% url 'calculate_price' %}" data-select-service="{% trans 'Select cleaning type' %}">
+                <div id="calculator-form" data-calculate-url="{% url 'calculate_price' %}" data-window-url="{% url 'calculate_window_price' %}" data-select-service="{% trans 'Select cleaning type' %}">
                     {% csrf_token %}
 
                     <!-- ЧАСТОТА УБОРКИ -->
@@ -155,6 +155,19 @@
                             <span class="badge bg-warning text-dark fs-6 ms-auto">×1.2</span>
                         </label>
                     </div>
+                    <div class="option-card mb-4">
+                        <label class="d-flex align-items-center w-100 cursor-pointer" for="has-animals">
+                            <input class="form-check-input me-3" type="checkbox" id="has-animals" name="has_animals" style="width: 1.5em; height: 1.5em;">
+                            <div class="d-flex align-items-center flex-grow-1">
+                                {% if animals_icon %}<img src="{{ animals_icon }}" alt="{% trans 'Animals icon' %}" width="70" height="70" class="me-3" decoding="async">{% endif %}
+                                <div>
+                                    <strong class="d-block mb-1">{% trans "Animals at home" %}</strong>
+                                    <small>{% trans "Pet hair needs extra work" %}</small>
+                                </div>
+                            </div>
+                            <span class="badge bg-warning text-dark fs-6 ms-auto">+{{ animals_surcharge|floatformat:0 }} zł</span>
+                        </label>
+                    </div>
 
                     <!-- ТИП УБОРКИ: большие карточки вместо мелкого списка —
                          тот же визуальный язык, что в 3D-ящике; первая предвыбрана -->
@@ -162,10 +175,10 @@
                     <div class="service-cards-grid mb-4" id="service-cards" role="radiogroup" aria-label="{% trans 'Cleaning type' %}">
                         {% for service in services %}
                         <label class="service-choice-card">
-                            <input type="radio" name="service" value="{{ service.id }}" data-is-sqm-based="{{ service.is_sqm_based|yesno:'true,false' }}" data-is-variant-based="{{ service.is_variant_based|yesno:'true,false' }}"{% if forloop.first %} checked{% endif %} required>
+                            <input type="radio" name="service" value="{{ service.id }}" data-is-sqm-based="{{ service.is_sqm_based|yesno:'true,false' }}" data-is-variant-based="{{ service.is_variant_based|yesno:'true,false' }}" data-is-window="{{ service.is_window_service|yesno:'true,false' }}"{% if forloop.first %} checked{% endif %} required>
                             <span class="service-choice-name">{{ service.name }}</span>
                             <span class="service-choice-price">
-                                {% if service.is_sqm_based and service.price_per_sqm %}{{ service.price_per_sqm|floatformat:0 }} zł/m²{% elif service.is_variant_based %}{% trans "from" %} {{ service.from_price|floatformat:0 }} zł{% else %}{% trans "from" %} {{ service.base_price|floatformat:0 }} zł{% endif %}
+                                {% if service.is_window_service %}{{ service.price_per_sqm|floatformat:0 }} zł/{% trans "window" %}{% elif service.is_sqm_based and service.price_per_sqm %}{{ service.price_per_sqm|floatformat:0 }} zł/m²{% elif service.is_variant_based %}{% trans "from" %} {{ service.from_price|floatformat:0 }} zł{% else %}{% trans "from" %} {{ service.base_price|floatformat:0 }} zł{% endif %}
                             </span>
                         </label>
                         {% empty %}
@@ -201,7 +214,7 @@
                                     <div class="service-item-row">
                                         <div class="service-item-left">
                                             {% if v.icon %}
-                                                <img src="{{ v.icon.url }}" alt="{{ v.name }}" class="service-icon" width="48" height="48">
+                                                <img src="{{ v.icon.url }}" alt="{{ v.name }}" class="service-icon" width="56" height="56">
                                             {% endif %}
                                             <span class="service-name">{{ v.name }}</span>
                                         </div>
@@ -232,6 +245,43 @@
                             </div>
                         </div>
                         {% endif %}{% endfor %}
+                        <div id="window-container" style="display: none;">
+                            <h5 class="form-section-title" aria-level="4">{% trans "Choose the number of windows" %}</h5>
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <button type="button" class="btn btn-outline-primary" data-window-step="-1" aria-label="{% trans 'Less' %}">−</button>
+                                <input type="number" class="form-control text-center" id="window-count" value="5" min="5" max="500" step="1" inputmode="numeric" aria-label="{% trans 'Choose the number of windows' %}" style="max-width: 6rem;">
+                                <button type="button" class="btn btn-outline-primary" data-window-step="1" aria-label="{% trans 'More' %}">+</button>
+                            </div>
+                            <p class="text-muted mb-3">{% trans "Cost of washing one window (on both sides)" %}: <strong>{{ window_price_per_window|floatformat:0 }} zł</strong></p>
+                            <h5 class="form-section-title" aria-level="4">{% trans "How do we count the number of windows?" %}</h5>
+                            <div class="row g-3 window-guide">
+                                <div class="col-6 col-md-4 text-center">
+                                    <img src="{% static 'images/info/window1.png' %}" class="img-fluid mb-2" alt="{% trans 'Double-leaf window' %}" loading="lazy">
+                                    <p class="small"><strong>{% trans "This is a double-leaf window - it counts as one window." %}</strong></p>
+                                </div>
+                                <div class="col-6 col-md-4 text-center">
+                                    <img src="{% static 'images/info/window2.png' %}" class="img-fluid mb-2" alt="{% trans 'Single-leaf window' %}" loading="lazy">
+                                    <p class="small"><strong>{% trans "Single-leaf narrow window is half window." %}</strong></p>
+                                </div>
+                                <div class="col-6 col-md-4 text-center">
+                                    <img src="{% static 'images/info/window3.png' %}" class="img-fluid mb-2" alt="{% trans 'Triple-leaf window' %}" loading="lazy">
+                                    <p class="small"><strong>{% trans "If you have three leaves, it's 1.5 windows." %}</strong></p>
+                                </div>
+                                <div class="col-6 col-md-4 text-center">
+                                    <img src="{% static 'images/info/window4.png' %}" class="img-fluid mb-2" alt="{% trans 'Balcony door and window' %}" loading="lazy">
+                                    <p class="small"><strong>{% trans "Balcony door and window - it's 2 windows." %}</strong></p>
+                                </div>
+                                <div class="col-6 col-md-4 text-center">
+                                    <img src="{% static 'images/info/window5.png' %}" class="img-fluid mb-2" alt="{% trans 'Floor to ceiling window' %}" loading="lazy">
+                                    <p class="small"><strong>{% trans "One section to the floor counts as one window. There are 5 windows in the picture." %}</strong></p>
+                                </div>
+                                <div class="col-6 col-md-4 text-center">
+                                    <img src="{% static 'images/info/window6.png' %}" class="img-fluid mb-2" alt="{% trans 'Windows counted by leafs' %}" loading="lazy">
+                                    <p class="small"><strong>{% trans "If the windows are not to the floor, they are counted by leafs. In the picture there are 2 windows (4 leafs)." %}</strong></p>
+                                </div>
+                            </div>
+                            <p class="text-muted mt-2">{% trans "If you get 9.5 windows in your order, round down to 9." %}</p>
+                        </div>
                     </div>
                     
                     <!-- ОБОРУДОВАНИЕ -->
@@ -366,6 +416,15 @@
                                 <small>{% trans "Private House" %}</small>
                            </div>
                            <span class="text-muted" id="house-multiplier-summary">×1.2</span>
+                        </li>
+
+                        <!-- Animals (Hidden by default) -->
+                        <li class="list-group-item d-flex justify-content-between lh-sm summary-item" id="animals-summary" style="display: none;">
+                           <div>
+                                <h6 class="my-0" aria-level="4"><i class="bi bi-heart me-1"></i>{% trans "Animals" %}</h6>
+                                <small>{% trans "Animals at home" %}</small>
+                           </div>
+                           <span class="text-muted" id="animals-price">0 zł</span>
                         </li>
                         
                         <!-- Additional Services (Hidden by default) -->
@@ -711,6 +770,8 @@ document.addEventListener('DOMContentLoaded', function() {
         const baseTotalPriceEl = document.getElementById('base-total-price');
         const vacuumSummaryEl = document.getElementById('vacuum-summary');
         const vacuumPriceEl = document.getElementById('vacuum-price');
+        const animalsSummaryEl = document.getElementById('animals-summary');
+        const animalsPriceEl = document.getElementById('animals-price');
         const durationBlock = document.getElementById('duration-summary-block');
         const durationEl = document.getElementById('duration-summary');
         const houseSummaryEl = document.getElementById('house-summary');
@@ -777,6 +838,12 @@ document.addEventListener('DOMContentLoaded', function() {
 
         function animateSummaryItem(element, show) {
             if (!element) return;
+            // Отменяем прошлый таймер скрытия: иначе он погасит строку,
+            // которую только что снова показали (быстрый пересчёт).
+            if (element._hideTimer) {
+                clearTimeout(element._hideTimer);
+                element._hideTimer = null;
+            }
             if (show) {
                 element.style.display = 'flex';
                 element.classList.remove('summary-item-exit');
@@ -784,8 +851,9 @@ document.addEventListener('DOMContentLoaded', function() {
             } else {
                 element.classList.remove('summary-item-enter');
                 element.classList.add('summary-item-exit');
-                setTimeout(() => {
+                element._hideTimer = setTimeout(() => {
                     element.style.display = 'none';
+                    element._hideTimer = null;
                 }, 300);
             }
         }
@@ -831,6 +899,22 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         }
 
+        function handleWindowButtons() {
+            calculatorForm.addEventListener('click', function(event) {
+                const btn = event.target.closest('[data-window-step]');
+                if (!btn) return;
+                const input = document.getElementById('window-count');
+                const v = parseInt(input.value, 10) || 5;
+                input.value = String(Math.min(500, Math.max(5, v + Number(btn.dataset.windowStep))));
+                calculatorForm.dispatchEvent(new Event('change', { bubbles: true }));
+            });
+            const wc = document.getElementById('window-count');
+            if (wc) wc.addEventListener('change', () => {
+                const v = parseInt(wc.value, 10);
+                wc.value = String(Math.min(500, Math.max(5, Number.isFinite(v) ? v : 5)));
+            });
+        }
+
         // Быстрый ввод шлёт несколько запросов подряд: ответ старого запроса
         // не должен перетирать более свежую цену.
         let calcRequestSeq = 0;
@@ -849,6 +933,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 animateSummaryItem(additionalServicesSummaryEl, false);
                 animateSummaryItem(discountSummaryEl, false);
                 animateSummaryItem(vacuumSummaryEl, false);
+                animateSummaryItem(animalsSummaryEl, false);
                 animateSummaryItem(durationBlock, false);
                 animateSummaryItem(houseSummaryEl, false);
                 const mobileContent = document.getElementById('mobile-summary-content');
@@ -889,7 +974,13 @@ document.addEventListener('DOMContentLoaded', function() {
                     return;
                 }
             }
-            const data = {
+            // Окна считает свой эндпоинт: только счётчик створок, без комнат,
+            // доп. услуг и частоты — как на странице window-cleaning.
+            const isWindow = svc.dataset.isWindow === 'true';
+            const data = isWindow ? {
+                service_id: serviceId,
+                window_count: parseInt(document.getElementById('window-count').value, 10) || 5,
+            } : {
                 service_id: serviceId,
                 rooms: parseInt(document.getElementById('rooms').value, 10),
                 bathrooms: parseInt(document.getElementById('bathrooms').value, 10),
@@ -898,12 +989,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 frequency: document.querySelector('input[name="frequency"]:checked').value,
                 bring_vacuum: document.getElementById('bring-vacuum').checked,
                 is_private_house: document.getElementById('is-private-house').checked,
+                has_animals: document.getElementById('has-animals').checked,
             };
             // До первого успешного ответа кнопки серые — объясняем, что идёт расчёт.
             // На пересчётах не трогаем: там кнопки остаются активными, как раньше.
             if (lastCalcResult == null) updateOrderButtons(true, orderHintTexts.fetching);
             try {
-                const response = await fetch(calculateUrl, {
+                const response = await fetch(isWindow ? calculatorForm.dataset.windowUrl : calculateUrl, {
                     method: 'POST',
                     headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrftoken},
                     body: JSON.stringify(data),
@@ -930,7 +1022,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
 
                 const roomsBathroomsItemEl = document.getElementById('rooms-bathrooms-item');
-                if (result.details.is_variant_based) {
+                if (result.details.is_window) {
+                    // У окон нет комнат: базовая строка = створки и вся сумма.
+                    baseServiceNameEl.textContent = result.details.base_service_name
+                        + ' — ' + result.details.window_count + ' {% trans "windows" %}';
+                    basePriceEl.textContent = fmtPLN(result.details.base_price);
+                    if (roomsBathroomsItemEl) roomsBathroomsItemEl.style.display = 'none';
+                } else if (result.details.is_variant_based) {
                     // У химчистки нет комнат: базовая строка = выбранные варианты.
                     baseServiceNameEl.textContent = result.details.base_service_name
                         + (result.details.variant_names.length ? ' — ' + result.details.variant_names.join(', ') : '');
@@ -959,6 +1057,13 @@ document.addEventListener('DOMContentLoaded', function() {
                     vacuumPriceEl.textContent = `+ ${fmtPLN(result.details.vacuum_price)}`;
                 } else {
                     animateSummaryItem(vacuumSummaryEl, false);
+                }
+
+                if (result.details.animals_price > 0) {
+                    animateSummaryItem(animalsSummaryEl, true);
+                    animalsPriceEl.textContent = `+ ${fmtPLN(result.details.animals_price)}`;
+                } else {
+                    animateSummaryItem(animalsSummaryEl, false);
                 }
                 
                 if (result.details.additional_services_price > 0) {
@@ -1032,6 +1137,13 @@ document.addEventListener('DOMContentLoaded', function() {
             html += '<span style="font-weight:600;">' + basePriceText + '</span>';
             html += '</div>';
 
+            // Створки окон — отдельной строкой под услугой.
+            if (result.details.is_window) {
+                html += '<div style="margin-bottom:6px;font-size:13px;color:#888;">';
+                html += '<span>' + result.details.window_count + ' {% trans "windows" %}</span>';
+                html += '</div>';
+            }
+
             // Выбранные варианты химчистки — отдельной строкой под услугой.
             if (result.details.is_variant_based && result.details.variant_names.length) {
                 html += '<div style="margin-bottom:6px;font-size:13px;color:#888;">';
@@ -1064,6 +1176,14 @@ document.addEventListener('DOMContentLoaded', function() {
                 html += '<div style="display:flex;justify-content:space-between;margin-bottom:8px;">';
                 html += '<span>{% trans 'Vacuum cleaner' %}</span>';
                 html += '<span>+ ' + fmtPLN(result.details.vacuum_price) + '</span>';
+                html += '</div>';
+            }
+
+            // Животные
+            if (result.details.animals_price > 0) {
+                html += '<div style="display:flex;justify-content:space-between;margin-bottom:8px;">';
+                html += '<span>{% trans 'Animals' %}</span>';
+                html += '<span>+ ' + fmtPLN(result.details.animals_price) + '</span>';
                 html += '</div>';
             }
             
@@ -1132,16 +1252,20 @@ document.addEventListener('DOMContentLoaded', function() {
             if (!svc || !svc.dataset.isSqmBased) return;
             const isSqmBased = svc.dataset.isSqmBased === 'true';
             const isVariantBased = svc.dataset.isVariantBased === 'true';
-            roomsBathroomsContainer.style.display = (isSqmBased || isVariantBased) ? 'none' : 'flex';
-            sqmContainer.style.display = (isSqmBased && !isVariantBased) ? 'flex' : 'none';
+            const isWindow = svc.dataset.isWindow === 'true';
+            roomsBathroomsContainer.style.display = (isSqmBased || isVariantBased || isWindow) ? 'none' : 'flex';
+            sqmContainer.style.display = (isSqmBased && !isVariantBased && !isWindow) ? 'flex' : 'none';
             calculatorForm.querySelectorAll('.variants-container').forEach((block) => {
                 block.style.display = (isVariantBased && block.dataset.serviceId === svc.value) ? 'block' : 'none';
             });
+            const windowContainer = document.getElementById('window-container');
+            if (windowContainer) windowContainer.style.display = isWindow ? 'block' : 'none';
         }
 
         calculatorForm.addEventListener('change', calculatePrice);
         calculatorForm.addEventListener('input', calculatePrice);
         handleQuantityButtons();
+        handleWindowButtons();
         if (serviceCards) {
             serviceCards.addEventListener('change', function() {
                 toggleInputFields();

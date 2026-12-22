@@ -13,6 +13,7 @@ on-page calculator).
          data-order-url="{% url 'orders:order_create' %}"
          data-submit-url="{% url 'submit_lead_form' %}"
          data-calc-url="{% url 'calculate_price' %}"
+         data-window-url="{% url 'calculate_window_price' %}"
          data-cities="{{ cities_json }}">
     <canvas id="emblem-canvas" aria-hidden="true"></canvas>
     {% comment %}Branded boot veil: covers the pre-3D flash (classic chrome + pixelated
@@ -166,10 +167,11 @@ on-page calculator).
                         <label class="emblem-calc-service">
                             <input type="radio" name="calc_service" value="{{ s.id }}"
                                    data-sqm="{% if s.is_sqm_based %}1{% else %}0{% endif %}"
-                                   data-variants="{% if s.is_variant_based %}1{% else %}0{% endif %}" {% if forloop.first %}checked{% endif %}>
+                                   data-variants="{% if s.is_variant_based %}1{% else %}0{% endif %}"
+                                   data-window="{% if s.is_window %}1{% else %}0{% endif %}" {% if forloop.first %}checked{% endif %}>
                             <span class="emblem-calc-service-name">{{ s.name }}</span>
                             <span class="emblem-calc-service-price">
-                                {% if s.is_sqm_based and s.price_per_sqm %}{{ s.price_per_sqm|floatformat:0 }} zł/m²{% elif s.is_variant_based %}{% trans "from" %} {{ s.from_price|floatformat:0 }} zł{% else %}{% trans "from" %} {{ s.base_price|floatformat:0 }} zł{% endif %}
+                                {% if s.is_window %}{{ s.price_per_sqm|floatformat:0 }} zł/{% trans "window" %}{% elif s.is_sqm_based and s.price_per_sqm %}{{ s.price_per_sqm|floatformat:0 }} zł/m²{% elif s.is_variant_based %}{% trans "from" %} {{ s.from_price|floatformat:0 }} zł{% else %}{% trans "from" %} {{ s.base_price|floatformat:0 }} zł{% endif %}
                             </span>
                         </label>
                     {% empty %}
@@ -216,7 +218,7 @@ on-page calculator).
                     <span class="emblem-counter-label">{% trans "What should we clean?" %}</span>
                     {% for v in s.variants %}
                     <div class="emblem-extra emblem-variant" data-id="{{ v.id }}">
-                        {% if v.icon %}<img src="{{ v.icon }}" alt="" width="32" height="32" loading="lazy">{% endif %}
+                        {% if v.icon %}<img src="{{ v.icon }}" alt="" width="44" height="44" loading="lazy">{% endif %}
                         <span class="emblem-extra-name">{{ v.name }}</span>
                         <span class="emblem-extra-price">{{ v.price|floatformat:0 }} zł{% if v.price_description %} <small>{{ v.price_description }}</small>{% endif %}</span>
                         {% if v.is_sqm_based %}
@@ -236,9 +238,56 @@ on-page calculator).
                     {% endfor %}
                 </div>
                 {% endif %}{% endfor %}
+
+                {% if calc_window %}
+                <div class="emblem-calc-windows" id="emblem-calc-windows-wrap" hidden>
+                    <span class="emblem-counter-label">{% trans "Choose the number of windows" %}</span>
+                    <div class="emblem-counter" data-min="5" data-max="500">
+                        <div class="emblem-stepper">
+                            <button type="button" data-step="-1" aria-label="{% trans 'Less' %}">&minus;</button>
+                            <input type="number" id="emblem-calc-windows" value="5" min="5" max="500" step="1" inputmode="numeric" aria-label="{% trans 'Choose the number of windows' %}">
+                            <button type="button" data-step="1" aria-label="{% trans 'More' %}">+</button>
+                        </div>
+                    </div>
+                    <p class="emblem-calc-town-msg">{% trans "Cost of washing one window (on both sides)" %}: <strong>{{ calc_window.price_per_window|floatformat:0 }} zł</strong></p>
+                    <span class="emblem-counter-label">{% trans "How do we count the number of windows?" %}</span>
+                    <div class="emblem-window-guide">
+                        <figure><img src="{% static 'images/info/window1.png' %}" alt="{% trans 'Double-leaf window' %}" loading="lazy"><figcaption>{% trans "This is a double-leaf window - it counts as one window." %}</figcaption></figure>
+                        <figure><img src="{% static 'images/info/window2.png' %}" alt="{% trans 'Single-leaf window' %}" loading="lazy"><figcaption>{% trans "Single-leaf narrow window is half window." %}</figcaption></figure>
+                        <figure><img src="{% static 'images/info/window3.png' %}" alt="{% trans 'Triple-leaf window' %}" loading="lazy"><figcaption>{% trans "If you have three leaves, it's 1.5 windows." %}</figcaption></figure>
+                        <figure><img src="{% static 'images/info/window4.png' %}" alt="{% trans 'Balcony door and window' %}" loading="lazy"><figcaption>{% trans "Balcony door and window - it's 2 windows." %}</figcaption></figure>
+                        <figure><img src="{% static 'images/info/window5.png' %}" alt="{% trans 'Floor to ceiling window' %}" loading="lazy"><figcaption>{% trans "One section to the floor counts as one window. There are 5 windows in the picture." %}</figcaption></figure>
+                        <figure><img src="{% static 'images/info/window6.png' %}" alt="{% trans 'Windows counted by leafs' %}" loading="lazy"><figcaption>{% trans "If the windows are not to the floor, they are counted by leafs. In the picture there are 2 windows (4 leafs)." %}</figcaption></figure>
+                    </div>
+                    <p class="emblem-calc-town-msg">{% trans "If you get 9.5 windows in your order, round down to 9." %}</p>
+                </div>
+                {% endif %}
             </div>
 
             <div class="emblem-calc-step" data-step="2" hidden>
+                {% if calc_modifiers %}
+                <div class="emblem-calc-modifiers">
+                    <span class="emblem-counter-label">{% trans "Price modifiers" %}</span>
+                    <label class="emblem-extra emblem-modifier">
+                        <input type="checkbox" class="emblem-extra-check" id="emblem-mod-house">
+                        <img src="{% static 'images/house_icon.webp' %}" alt="" width="32" height="32" loading="lazy">
+                        <span class="emblem-extra-name">{% trans "Private house" %}</span>
+                        <span class="emblem-extra-price">×{{ calc_modifiers.house_multiplier|floatformat:1 }}</span>
+                    </label>
+                    <label class="emblem-extra emblem-modifier">
+                        <input type="checkbox" class="emblem-extra-check" id="emblem-mod-vacuum">
+                        <img src="{% static 'images/vacuum_cleaner.webp' %}" alt="" width="32" height="32" loading="lazy">
+                        <span class="emblem-extra-name">{% trans "Bring a vacuum cleaner" %}</span>
+                        <span class="emblem-extra-price">+{{ calc_modifiers.vacuum_price|floatformat:0 }} zł</span>
+                    </label>
+                    <label class="emblem-extra emblem-modifier">
+                        <input type="checkbox" class="emblem-extra-check" id="emblem-mod-animals">
+                        {% if animals_icon %}<img src="{{ animals_icon }}" alt="" width="32" height="32" loading="lazy">{% endif %}
+                        <span class="emblem-extra-name">{% trans "Animals at home" %}</span>
+                        <span class="emblem-extra-price">+{{ calc_modifiers.animals_surcharge|floatformat:0 }} zł</span>
+                    </label>
+                </div>
+                {% endif %}
                 {% if calc_additional %}
                     <details class="emblem-calc-disclosure">
                         <summary>{% trans "Add extras" %}</summary>
@@ -282,6 +331,10 @@ on-page calculator).
                      data-l-area="{% trans 'Area, m²' %}"
                      data-l-extras="{% trans 'Extras' %}"
                      data-l-variants="{% trans 'Selected variants' %}"
+                     data-l-windows="{% trans 'Windows' %}"
+                     data-l-house="{% trans 'Private house' %}"
+                     data-l-vacuum="{% trans 'Vacuum cleaner' %}"
+                     data-l-animals="{% trans 'Animals' %}"
                      data-l-freq="{% trans 'Frequency' %}"
                      data-l-town="{% trans 'Town' %}"
                      data-l-none="{% trans 'None' %}"></div>

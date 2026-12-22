@@ -5,6 +5,7 @@ import json
 import logging
 import re
 from collections.abc import Iterable
+from pathlib import Path
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from datetime import datetime, timedelta
 from typing import Any
@@ -395,6 +396,7 @@ def _create_or_update_order_summary(request, **kwargs):
         'estimated_duration_minutes': kwargs.get('estimated_duration_minutes', 0),
         'bring_vacuum': kwargs.get('bring_vacuum', False),
         'is_private_house': kwargs.get('is_private_house', False),
+        'has_animals': kwargs.get('has_animals', False),
         'frequency': kwargs.get('frequency', 'one_time'),
         'total_price': float(kwargs.get('total_price', 0.0)),
     }
@@ -418,6 +420,7 @@ def _add_emblem_context(request: HttpRequest, context: dict) -> dict:
         {
             'id': s.id, 'name': s.name, 'is_sqm_based': s.is_sqm_based,
             'is_variant_based': s.is_variant_based,
+            'is_window': s.is_window_service,
             'base_price': float(s.base_price), 'price_per_sqm': float(s.price_per_sqm),
             'from_price': float(s.from_price),
             'variants': [
@@ -430,7 +433,7 @@ def _add_emblem_context(request: HttpRequest, context: dict) -> dict:
                 for v in s.variants.all() if v.is_active
             ] if s.is_variant_based else [],
         }
-        for s in Service.objects.filter(is_active=True, is_window_service=False).prefetch_related('variants')
+        for s in Service.objects.filter(is_active=True).prefetch_related('variants')
     ]
     # Доп. услуги с иконками для 3D-калькулятора (цены считает /calculate/).
     # Варианты услуг (parent_service) сюда не попадают — они живут в карточке
@@ -444,6 +447,26 @@ def _add_emblem_context(request: HttpRequest, context: dict) -> dict:
         }
         for a in AdditionalService.objects.filter(is_active=True, parent_service__isnull=True).order_by('order', 'id')
     ]
+    # Мытьё окон: свой счётчик створок и ставка за створку в ящике калькулятора.
+    window_service = Service.objects.filter(is_active=True, is_window_service=True).first()
+    context['calc_window'] = {
+        'id': window_service.id,
+        'price_per_window': float(window_service.price_per_sqm),
+    } if window_service else None
+    # Модификаторы цены: значения для бейджей в обоих калькуляторах.
+    # Надбавка за животных редактируется в админке (Site configuration).
+    from core.models import SiteConfiguration
+    cfg = SiteConfiguration.objects.first()
+    animals_surcharge = float(cfg.animals_surcharge) if cfg else 30.0
+    context['animals_surcharge'] = animals_surcharge
+    context['calc_modifiers'] = {
+        'house_multiplier': float(PRIVATE_HOUSE_MULTIPLIER),
+        'vacuum_price': float(settings.VACUUM_CLEANER_PRICE),
+        'animals_surcharge': animals_surcharge,
+    }
+    # Иконка животных появляется, когда файл сгенерирован и положен в static.
+    animals_icon_path = Path(settings.BASE_DIR) / 'static' / 'images' / 'animals_icon.webp'
+    context['animals_icon'] = static('images/animals_icon.webp') if animals_icon_path.exists() else ''
     # Скидки за регулярность — только для авторизованных клиентов
     context['calc_authenticated'] = request.user.is_authenticated
     return context
@@ -464,15 +487,19 @@ def index(request: HttpRequest) -> HttpResponse:
 
     main_services = Service.objects.filter(is_window_service=False, is_active=True).prefetch_related('variants')
 
-    services = main_services
+    # Карточки калькулятора включают мытьё окон: у него свой счётчик створок
+    # и свой эндпоинт /calculate-windows/, а не комнаты/площадь/варианты.
+    services = Service.objects.filter(is_active=True).prefetch_related('variants')
     additional_services = AdditionalService.objects.filter(is_active=True, parent_service__isnull=True)
     gallery_images = GalleryImage.objects.all()
     reviews = Review.objects.filter(is_active=True)
     cleaning_areas = CleaningArea.objects.all()
     
+    window_service = services.filter(is_window_service=True).first()
     context = {
-        'main_services': main_services, 
+        'main_services': main_services,
         'services': services,
+        'window_price_per_window': float(window_service.price_per_sqm) if window_service else 0,
         'additional_services': additional_services,
         'gallery_images': gallery_images,
         'reviews': reviews,
@@ -574,6 +601,7 @@ def calculate_price(request: HttpRequest) -> HttpResponse:
             additional_services_data = normalized_extras
             bring_vacuum = data.get('bring_vacuum', False)
             is_private_house = data.get('is_private_house', False)
+            has_animals = data.get('has_animals', False)
             
             total_price = base_service.base_price
             total_duration = base_service.base_duration_minutes
@@ -698,9 +726,20 @@ def calculate_price(request: HttpRequest) -> HttpResponse:
                 'formatted_duration': format_duration(total_duration),
             })
 
+            from core.models import SiteConfiguration
+            site_config = SiteConfiguration.objects.first()
+
             vacuum_price = Decimal(str(settings.VACUUM_CLEANER_PRICE)) if bring_vacuum else Decimal('0.00')
             total_price += vacuum_price
             details['vacuum_price'] = float(vacuum_price)
+
+            # Надбавка за животных — редактируется в админке (Site configuration).
+            animals_price = (
+                Decimal(str(site_config.animals_surcharge))
+                if has_animals and site_config else Decimal('0.00')
+            )
+            total_price += animals_price
+            details['animals_price'] = float(animals_price)
 
             house_multiplier = PRIVATE_HOUSE_MULTIPLIER if is_private_house else Decimal('1.0')
             total_price *= house_multiplier
@@ -724,9 +763,7 @@ def calculate_price(request: HttpRequest) -> HttpResponse:
             new_client_discount = Decimal('0.00')
             is_new_client = False
             
-            # Проверяем включена ли скидка в настройках
-            from core.models import SiteConfiguration
-            site_config = SiteConfiguration.objects.first()
+            # Проверяем включена ли скидка в настройках (site_config уже получен выше)
             discount_enabled = site_config.new_client_discount_enabled if site_config else True
 
             if discount_enabled and request.user.is_authenticated:
@@ -753,7 +790,8 @@ def calculate_price(request: HttpRequest) -> HttpResponse:
                 sqm=float(sqm), rooms_count=rooms_count, bathrooms_count=bathrooms_count,
                 additional_services_details=additional_services_details_for_session,
                 estimated_duration_minutes=total_duration, bring_vacuum=bring_vacuum,
-                is_private_house=is_private_house, frequency=frequency, total_price=final_price
+                is_private_house=is_private_house, has_animals=has_animals,
+                frequency=frequency, total_price=final_price
             )
 
             return JsonResponse({
@@ -814,7 +852,25 @@ def calculate_window_price(request):
                 window_count=window_count, total_price=total_price
             )
             
-            return JsonResponse({'total_price': float(total_price), 'price_per_window': float(service.price_per_sqm)})
+            # details — для общего рендера итога в классическом калькуляторе:
+            # у окон нет комнат/доп. услуг, базовая строка = вся сумма заказа.
+            return JsonResponse({
+                'total_price': float(total_price),
+                'price_per_window': float(service.price_per_sqm),
+                'details': {
+                    'base_service_name': str(service.name),
+                    'base_price': float(total_price),
+                    'is_window': True,
+                    'window_count': window_count,
+                    'rooms_count': 0,
+                    'bathrooms_count': 0,
+                    'additional_services_names': [],
+                    'additional_services_price': 0.0,
+                    'variant_names': [],
+                    'variant_price': 0.0,
+                    'formatted_duration': format_duration(service.base_duration_minutes),
+                },
+            })
         except Service.DoesNotExist:
             return JsonResponse({'error': 'Услуга по мытью окон не найдена'}, status=404)
         except (json.JSONDecodeError, ValueError):

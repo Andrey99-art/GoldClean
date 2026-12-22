@@ -1433,3 +1433,29 @@ body {
     font-size: 0.8rem;
     text-align: center;
 }
+
+/*
+==========================================================================
+   22. Иконки химчистки крупнее остальных доп. услуг
+   Медальоны-схемы предметов: на телефоне чуть меньше, чтобы строка
+   не ломалась (имя + цена + степпер остаются в одну линию).
+==========================================================================
+*/
+
+/* !important — базовые правила .service-icon тоже с !important (72/56px);
+   specificity выше на один класс, поэтому вариант-иконки выигрывают. */
+.calculator-section .additional-services-list .service-item.variant-item .service-icon {
+    width: 56px !important;
+    height: 56px !important;
+    min-width: 56px !important;
+    min-height: 56px !important;
+}
+
+@media (max-width: 576px) {
+    .calculator-section .additional-services-list .service-item.variant-item .service-icon {
+        width: 48px !important;
+        height: 48px !important;
+        min-width: 48px !important;
+        min-height: 48px !important;
+    }
+}

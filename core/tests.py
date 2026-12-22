@@ -1100,6 +1100,51 @@ class TrackingMarkupTest(TestCase):
         self.assertIn("'generate_lead'", html)
 
 
+class AnimalsModifierTest(TestCase):
+    """Надбавка за животных: +сумма из Site configuration, стек с пылесосом/домом."""
+
+    def setUp(self):
+        caches['ratelimit'].clear()
+        from core.models import SiteConfiguration
+        self.cfg = SiteConfiguration.objects.first() or SiteConfiguration.objects.create()
+        self.cfg.animals_surcharge = Decimal('30.00')
+        self.cfg.save()
+        self.service = Service.objects.create(
+            name='Standard', slug='std-animals', base_price=Decimal('220.00'),
+            price_per_room=Decimal('0.00'), price_per_bathroom=Decimal('0.00'),
+            base_duration_minutes=60, is_active=True,
+        )
+
+    def _calc(self, **extra):
+        payload = {'service_id': self.service.id, 'rooms': 1, 'bathrooms': 1}
+        payload.update(extra)
+        return self.client.post('/pl/calculate/', json.dumps(payload), content_type='application/json')
+
+    def test_animals_surcharge_added_and_session_flag(self):
+        response = self._calc(has_animals=True)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(Decimal(str(response.json()['total_price'])), Decimal('250.00'))
+        self.assertEqual(response.json()['details']['animals_price'], 30.0)
+        self.assertTrue(self.client.session['order_summary']['has_animals'])
+
+    def test_animals_off_no_surcharge(self):
+        response = self._calc()
+        self.assertEqual(Decimal(str(response.json()['total_price'])), Decimal('220.00'))
+        self.assertEqual(response.json()['details']['animals_price'], 0.0)
+        self.assertFalse(self.client.session['order_summary']['has_animals'])
+
+    def test_surcharge_admin_editable(self):
+        self.cfg.animals_surcharge = Decimal('45.00')
+        self.cfg.save()
+        response = self._calc(has_animals=True)
+        self.assertEqual(Decimal(str(response.json()['total_price'])), Decimal('265.00'))
+
+    def test_stacks_with_vacuum_and_house(self):
+        response = self._calc(has_animals=True, bring_vacuum=True, is_private_house=True)
+        # (220 + 28 пылесос + 30 животные) × 1.2 дом = 333.60
+        self.assertEqual(Decimal(str(response.json()['total_price'])), Decimal('333.60'))
+
+
 class VariantServicePricingTest(TestCase):
     """Химчистка: услуга-родитель с вариантами (за штуку и за м²).
     Цена целиком из выбранных позиций; комнаты/площадь не участвуют."""

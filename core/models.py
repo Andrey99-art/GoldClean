@@ -66,6 +66,13 @@ class SiteConfiguration(SingletonModel):
         default=50.00,
         help_text=_("The fee charged for cancellations made less than 24 hours in advance.")
     )
+    animals_surcharge = models.DecimalField(
+        _("Animals surcharge (zł)"),
+        max_digits=10,
+        decimal_places=2,
+        default=30.00,
+        help_text=_("Added once per order when the client marks that there are animals at home.")
+    )
     services_page_enabled = models.BooleanField(
         _("Показывать страницу 'Услуги'"),
         default=True,

@@ -92,6 +92,7 @@ const calcClose = document.getElementById('emblem-calc-close');
 const calcRooms = document.getElementById('emblem-calc-rooms');
 const calcBath = document.getElementById('emblem-calc-bath');
 const calcSqm = document.getElementById('emblem-calc-sqm');
+const calcWindows = document.getElementById('emblem-calc-windows');
 const calcRoomsWrap = document.getElementById('emblem-calc-rooms-wrap');
 const calcBathWrap = document.getElementById('emblem-calc-bath-wrap');
 const calcSqmWrap = document.getElementById('emblem-calc-sqm-wrap');
@@ -765,6 +766,9 @@ function collectExtras() {
     const extras = [];
     if (!calcDrawer) return extras;
     calcDrawer.querySelectorAll('.emblem-extra').forEach((row) => {
+        // Модификаторы (дом/пылесос/животные) — не доп. услуги: у них нет id
+        // в каталоге, в payload они идут отдельными булевыми полями.
+        if (row.classList.contains('emblem-modifier')) return;
         const block = row.closest('.emblem-calc-variants');
         if (block && block.hidden) return;
         const id = Number(row.dataset.id);
@@ -788,9 +792,12 @@ function syncCalcFields() {
     const svc = checkedService();
     const isSqm = !!(svc && svc.dataset.sqm === '1');
     const isVariants = !!(svc && svc.dataset.variants === '1');
-    if (calcRoomsWrap) calcRoomsWrap.hidden = isSqm || isVariants;
-    if (calcBathWrap) calcBathWrap.hidden = isSqm || isVariants;
-    if (calcSqmWrap) calcSqmWrap.hidden = !isSqm || isVariants;
+    const isWindow = !!(svc && svc.dataset.window === '1');
+    if (calcRoomsWrap) calcRoomsWrap.hidden = isSqm || isVariants || isWindow;
+    if (calcBathWrap) calcBathWrap.hidden = isSqm || isVariants || isWindow;
+    if (calcSqmWrap) calcSqmWrap.hidden = !isSqm || isVariants || isWindow;
+    const windowsWrap = document.getElementById('emblem-calc-windows-wrap');
+    if (windowsWrap) windowsWrap.hidden = !isWindow;
     if (calcDrawer) {
         calcDrawer.querySelectorAll('.emblem-calc-variants').forEach((block) => {
             block.hidden = !isVariants || block.dataset.service !== svc.value;
@@ -803,7 +810,9 @@ function openCalc(fromHero = false) {
     calcFromHero = fromHero;
     // Если калькулятор свернули прокруткой — возвращаем клиента на тот же
     // шаг с теми же цифрами, а не заставляем проходить визард заново.
-    const restore = calcAutoClosed ? calcClosedStep : 1;
+    let restore = calcAutoClosed ? calcClosedStep : 1;
+    const svcNow = checkedService();
+    if (svcNow && svcNow.dataset.window === '1' && restore === 2) restore = 1;
     calcAutoClosed = false;
     calcDrawer.classList.add('is-open');
     closeTownCard();
@@ -883,7 +892,10 @@ function updateCalcSummary() {
     const svcName = calcDrawer.querySelector('.emblem-calc-service:has(input:checked) .emblem-calc-service-name');
     if (svcName) rows.push(row(L.lService, svcName.textContent));
     const isVariants = svc && svc.dataset.variants === '1';
-    if (isVariants) {
+    const isWindow = svc && svc.dataset.window === '1';
+    if (isWindow) {
+        rows.push(row(L.lWindows, String(parseInt(calcWindows.value, 10) || 5)));
+    } else if (isVariants) {
         const picked = [];
         calcDrawer.querySelectorAll('.emblem-calc-variants:not([hidden]) .emblem-variant').forEach((r) => {
             const name = r.querySelector('.emblem-extra-name').textContent;
@@ -904,7 +916,8 @@ function updateCalcSummary() {
         rows.push(row(L.lRooms, calcRooms.textContent));
         rows.push(row(L.lBathrooms, calcBath.textContent));
     }
-    const extras = collectExtras();
+    // В оконном заказе доп. услуг нет — эндпоинт их не принимает.
+    const extras = isWindow ? [] : collectExtras();
     const globalExtras = extras.filter((x) => {
         const r = calcDrawer.querySelector(`.emblem-extra[data-id="${x.id}"]`);
         return r && !r.closest('.emblem-calc-variants');
@@ -920,6 +933,15 @@ function updateCalcSummary() {
     } else {
         rows.push(row(L.lExtras, L.lNone));
     }
+    // Отмеченные модификаторы — отдельными строками с их бейджами.
+    const modLabels = { 'emblem-mod-house': L.lHouse, 'emblem-mod-vacuum': L.lVacuum, 'emblem-mod-animals': L.lAnimals };
+    Object.keys(modLabels).forEach((id) => {
+        const el = document.getElementById(id);
+        if (el && el.checked) {
+            const badge = el.closest('.emblem-modifier').querySelector('.emblem-extra-price');
+            rows.push(row(modLabels[id], badge ? badge.textContent : ''));
+        }
+    });
     const freqEl = calcDrawer.querySelector('input[name="calc_freq"]:checked');
     if (freqEl) rows.push(row(L.lFreq, freqEl.parentElement.querySelector('span').textContent));
     if (pickedCity) rows.push(row(L.lTown, pickedCity.name));
@@ -939,16 +961,31 @@ async function fetchPrice() {
     if (!svc || !svc.value) return;
     const isSqm = svc.dataset.sqm === '1';
     const isVariants = svc.dataset.variants === '1';
-    const payload = { service_id: Number(svc.value), frequency: checkedFreq(), additional_services: collectExtras() };
-    if (isSqm) {
-        payload.sqm = parseFloat(String(calcSqm.value).replace(',', '.')) || 40;
-    } else if (!isVariants) {
-        payload.rooms = parseInt(calcRooms.textContent, 10) || 1;
-        payload.bathrooms = parseInt(calcBath.textContent, 10) || 1;
+    const isWindow = svc.dataset.window === '1';
+    // Окна считает свой эндпоинт: створки, без комнат/доп. услуг/частоты.
+    const modChecked = (id) => {
+        const el = document.getElementById(id);
+        return !!(el && el.checked);
+    };
+    const payload = isWindow
+        ? { service_id: Number(svc.value), window_count: parseInt(calcWindows.value, 10) || 5 }
+        : {
+            service_id: Number(svc.value), frequency: checkedFreq(), additional_services: collectExtras(),
+            is_private_house: modChecked('emblem-mod-house'),
+            bring_vacuum: modChecked('emblem-mod-vacuum'),
+            has_animals: modChecked('emblem-mod-animals'),
+        };
+    if (!isWindow) {
+        if (isSqm) {
+            payload.sqm = parseFloat(String(calcSqm.value).replace(',', '.')) || 40;
+        } else if (!isVariants) {
+            payload.rooms = parseInt(calcRooms.textContent, 10) || 1;
+            payload.bathrooms = parseInt(calcBath.textContent, 10) || 1;
+        }
     }
     if (calcMsg) calcMsg.textContent = '…';
     try {
-        const resp = await fetch(stage.dataset.calcUrl, {
+        const resp = await fetch(isWindow ? stage.dataset.windowUrl : stage.dataset.calcUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken() },
             body: JSON.stringify(payload),
@@ -1650,8 +1687,15 @@ function init() {
         if (calcBook) calcBook.addEventListener('click', bookFromCalc);
         const calcBack = calcDrawer && calcDrawer.querySelector('#emblem-calc-back');
         const calcNext = calcDrawer && calcDrawer.querySelector('#emblem-calc-next');
-        if (calcBack) calcBack.addEventListener('click', () => setCalcStep(currentCalcStep() - 1));
-        if (calcNext) calcNext.addEventListener('click', () => setCalcStep(currentCalcStep() + 1));
+        const calcStepJump = (dir) => {
+            const svc = checkedService();
+            let n = currentCalcStep() + dir;
+            // У окон нет шага 2: доп. услуги и частота к ним не применяются.
+            if (svc && svc.dataset.window === '1' && n === 2) n += dir;
+            return n;
+        };
+        if (calcBack) calcBack.addEventListener('click', () => setCalcStep(calcStepJump(-1)));
+        if (calcNext) calcNext.addEventListener('click', () => setCalcStep(calcStepJump(1)));
         if (calcDrawer) {
             calcDrawer.querySelectorAll('.emblem-extra').forEach((row) => {
                 row.querySelectorAll('button[data-extra-step]').forEach((btn) => {
@@ -1671,6 +1715,14 @@ function init() {
         document.querySelectorAll('input[name="calc_freq"]').forEach((el) => {
             el.addEventListener('change', requestPrice);
         });
+        if (calcWindows) {
+            calcWindows.addEventListener('input', requestPrice);
+            calcWindows.addEventListener('change', () => {
+                const v = parseInt(calcWindows.value, 10);
+                calcWindows.value = String(Math.min(500, Math.max(5, Number.isFinite(v) ? v : 5)));
+                requestPrice();
+            });
+        }
         if (calcDrawer) {
             calcDrawer.querySelectorAll('.emblem-variant-sqm').forEach((input) => {
                 input.addEventListener('input', requestPrice);

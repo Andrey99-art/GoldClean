@@ -170,6 +170,8 @@ def notify_new_order(order):
         msg += '\U0001f9f9 Пылесос: нужен\n'
     if order.is_private_house:
         msg += '\U0001f3e1 Тип: Частный дом\n'
+    if order.has_animals:
+        msg += '\U0001f43e Животные: есть\n'
     msg += '\U0001f504 <b>Частота:</b> ' + frequency + '\n\n'
     
     if order.cleaning_date:
