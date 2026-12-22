@@ -9,7 +9,9 @@
 # с order >= 6 на +1 — без привязки к pk, переживает лишние строки на проде.
 # Все правки matched-pair: откат удаляет услугу с вариантами и возвращает сдвиг.
 
+import shutil
 from decimal import Decimal
+from pathlib import Path
 
 from django.db import migrations
 from django.db.models import F
@@ -89,6 +91,28 @@ VARIANTS = [
 ]
 
 
+# Иконки-медальоны (Qwen Image, стиль сайта) лежат в static — они в git.
+# В media их копирует эта миграция: media не коммитится, но на проде после
+# pull+migrate иконки оказываются на месте без ручной загрузки в админке.
+ICON_SLUGS = [
+    'sofa', 'sofa', 'corner-sofa', 'corner-sofa', 'corner-sofa',
+    'mattress', 'mattress', 'mattress', 'carpet', 'chair', 'office-chair', 'armchair',
+]
+
+
+def _install_icon(slug):
+    from django.conf import settings
+    src = Path(settings.BASE_DIR) / 'static' / 'images' / 'chemical_icons' / f'{slug}.webp'
+    if not src.exists():
+        return None
+    dst_dir = Path(settings.MEDIA_ROOT) / 'service_icons'
+    dst_dir.mkdir(parents=True, exist_ok=True)
+    dst = dst_dir / f'{slug}.webp'
+    if not dst.exists():
+        shutil.copyfile(src, dst)
+    return f'service_icons/{slug}.webp'
+
+
 def forwards(apps, schema_editor):
     Service = apps.get_model('products', 'Service')
     AdditionalService = apps.get_model('products', 'AdditionalService')
@@ -114,7 +138,7 @@ def forwards(apps, schema_editor):
     )
     for position, (names, price, kind, is_sqm, minutes) in enumerate(VARIANTS, start=1):
         descriptions = PRICE_DESCRIPTIONS[kind]
-        AdditionalService.objects.create(
+        variant = AdditionalService.objects.create(
             parent_service=service,
             name=names['pl'],
             price=price,
@@ -128,11 +152,16 @@ def forwards(apps, schema_editor):
             **{f'name_{lang}': text for lang, text in names.items()},
             **{f'price_description_{lang}': text for lang, text in descriptions.items()},
         )
+        icon_name = _install_icon(ICON_SLUGS[position - 1])
+        if icon_name:
+            variant.icon.name = icon_name
+            variant.save(update_fields=['icon'])
 
 
 def backwards(apps, schema_editor):
     Service = apps.get_model('products', 'Service')
-    # Варианты удаляются каскадом вместе с родителем.
+    # Варианты удаляются каскадом вместе с родителем. Скопированные в media
+    # иконки не трогаем: это зона загрузок, файл мог быть заменён Анной.
     Service.objects.filter(slug=SLUG).delete()
     Service.objects.filter(order__gt=INSERT_ORDER).update(order=F('order') - 1)
 
