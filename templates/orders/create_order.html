@@ -42,7 +42,10 @@
                     <strong>{{ summary.service_name }}</strong>
                 </li>
                 <li class="list-group-item d-flex justify-content-between">
-                    {% if summary.is_sqm_based %}
+                    {% if summary.is_variant_based %}
+                        <span>{% trans "Selected variants" %}</span>
+                        <strong class="text-end">{% for d in summary.additional_services_details %}{{ d.name }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</strong>
+                    {% elif summary.is_sqm_based %}
                         <span>{% trans "Area, m²" %}</span>
                         <strong>{{ summary.sqm }} m²</strong>
                     {% else %}

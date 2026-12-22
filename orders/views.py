@@ -496,6 +496,9 @@ def initialize_order(request):
         
         try:
             service = get_object_or_404(Service, id=service_id, is_active=True)
+            if service.is_sqm_based or service.is_variant_based:
+                # Без площади/вариантов цена не считается — ведём в калькулятор.
+                return redirect(reverse('index') + f'?service={service.id}#calculator-section')
             summary = {
                 'service_id': service.id,
                 'service_name': str(service.name),
@@ -528,8 +531,9 @@ def initialize_order_from_list(request):
 
         try:
             main_service = get_object_or_404(Service, id=main_service_id, is_active=True)
-            if main_service.is_sqm_based:
-                # Площадная услуга не считается в списке без площади — ведём в калькулятор.
+            if main_service.is_sqm_based or main_service.is_variant_based:
+                # Площадная услуга не считается без площади, вариант-услуга —
+                # без выбранных позиций: обе требуют калькулятор.
                 return redirect(reverse('index') + f'?service={main_service.id}#calculator-section')
             total_price = main_service.base_price
 

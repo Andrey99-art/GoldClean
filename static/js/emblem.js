@@ -759,14 +759,22 @@ function checkedFreq() {
 }
 
 // Extras for /calculate/: quantity steppers count when >0, checkboxes when ticked.
+// Варианты услуги (химчистка) живут в своих блоках: скрытый блок другой
+// услуги не должен попадать в payload, а ковёр отдаёт дробную площадь.
 function collectExtras() {
     const extras = [];
     if (!calcDrawer) return extras;
     calcDrawer.querySelectorAll('.emblem-extra').forEach((row) => {
+        const block = row.closest('.emblem-calc-variants');
+        if (block && block.hidden) return;
         const id = Number(row.dataset.id);
+        const sqmInput = row.querySelector('.emblem-variant-sqm');
         const out = row.querySelector('output');
         const check = row.querySelector('.emblem-extra-check');
-        if (out) {
+        if (sqmInput) {
+            const area = parseFloat(String(sqmInput.value).replace(',', '.')) || 0;
+            if (area > 0) extras.push({ id, quantity: 1, sqm: area });
+        } else if (out) {
             const qty = parseInt(out.textContent, 10) || 0;
             if (qty > 0) extras.push({ id, quantity: qty });
         } else if (check && check.checked) {
@@ -779,9 +787,15 @@ function collectExtras() {
 function syncCalcFields() {
     const svc = checkedService();
     const isSqm = !!(svc && svc.dataset.sqm === '1');
-    if (calcRoomsWrap) calcRoomsWrap.hidden = isSqm;
-    if (calcBathWrap) calcBathWrap.hidden = isSqm;
-    if (calcSqmWrap) calcSqmWrap.hidden = !isSqm;
+    const isVariants = !!(svc && svc.dataset.variants === '1');
+    if (calcRoomsWrap) calcRoomsWrap.hidden = isSqm || isVariants;
+    if (calcBathWrap) calcBathWrap.hidden = isSqm || isVariants;
+    if (calcSqmWrap) calcSqmWrap.hidden = !isSqm || isVariants;
+    if (calcDrawer) {
+        calcDrawer.querySelectorAll('.emblem-calc-variants').forEach((block) => {
+            block.hidden = !isVariants || block.dataset.service !== svc.value;
+        });
+    }
 }
 
 function openCalc(fromHero = false) {
@@ -868,7 +882,22 @@ function updateCalcSummary() {
     };
     const svcName = calcDrawer.querySelector('.emblem-calc-service:has(input:checked) .emblem-calc-service-name');
     if (svcName) rows.push(row(L.lService, svcName.textContent));
-    if (isSqm) {
+    const isVariants = svc && svc.dataset.variants === '1';
+    if (isVariants) {
+        const picked = [];
+        calcDrawer.querySelectorAll('.emblem-calc-variants:not([hidden]) .emblem-variant').forEach((r) => {
+            const name = r.querySelector('.emblem-extra-name').textContent;
+            const sqmInput = r.querySelector('.emblem-variant-sqm');
+            if (sqmInput) {
+                const area = parseFloat(String(sqmInput.value).replace(',', '.')) || 0;
+                if (area > 0) picked.push(`${name} — ${Number(area.toFixed(2))} m²`);
+            } else {
+                const qty = parseInt(r.querySelector('output').textContent, 10) || 0;
+                if (qty > 0) picked.push(`${name} ×${qty}`);
+            }
+        });
+        rows.push(row(L.lVariants, picked.length ? picked.join(', ') : L.lNone));
+    } else if (isSqm) {
         const areaVal = parseFloat(String(calcSqm.value).replace(',', '.'));
         rows.push(row(L.lArea, Number.isFinite(areaVal) ? `${Number(areaVal.toFixed(2))} m²` : calcSqm.value));
     } else {
@@ -876,10 +905,15 @@ function updateCalcSummary() {
         rows.push(row(L.lBathrooms, calcBath.textContent));
     }
     const extras = collectExtras();
-    if (extras.length) {
+    const globalExtras = extras.filter((x) => {
+        const r = calcDrawer.querySelector(`.emblem-extra[data-id="${x.id}"]`);
+        return r && !r.closest('.emblem-calc-variants');
+    });
+    if (globalExtras.length) {
         const names = [];
         calcDrawer.querySelectorAll('.emblem-extra').forEach((r) => {
-            const hit = extras.find((x) => x.id === Number(r.dataset.id));
+            if (r.closest('.emblem-calc-variants')) return;
+            const hit = globalExtras.find((x) => x.id === Number(r.dataset.id));
             if (hit) names.push(`${r.querySelector('.emblem-extra-name').textContent} ×${hit.quantity}`);
         });
         rows.push(row(L.lExtras, names.join(', ')));
@@ -904,10 +938,11 @@ async function fetchPrice() {
     const svc = checkedService();
     if (!svc || !svc.value) return;
     const isSqm = svc.dataset.sqm === '1';
+    const isVariants = svc.dataset.variants === '1';
     const payload = { service_id: Number(svc.value), frequency: checkedFreq(), additional_services: collectExtras() };
     if (isSqm) {
         payload.sqm = parseFloat(String(calcSqm.value).replace(',', '.')) || 40;
-    } else {
+    } else if (!isVariants) {
         payload.rooms = parseInt(calcRooms.textContent, 10) || 1;
         payload.bathrooms = parseInt(calcBath.textContent, 10) || 1;
     }
@@ -923,6 +958,9 @@ async function fetchPrice() {
             calcMsg.textContent = json.error;
             calcPrice = null;
             if (calcBook) calcBook.disabled = true;
+            // Не показываем цену прошлой услуги: расчёт не прошёл — итога нет.
+            if (calcSum) calcSum.textContent = fmtPLN(0);
+            if (calcBreakdown) calcBreakdown.textContent = '';
         } else {
             calcMsg.textContent = '';
             renderPrice(json.total_price);
@@ -931,6 +969,8 @@ async function fetchPrice() {
         calcMsg.textContent = '⚠️';
         calcPrice = null;
         if (calcBook) calcBook.disabled = true;
+        if (calcSum) calcSum.textContent = fmtPLN(0);
+        if (calcBreakdown) calcBreakdown.textContent = '';
     }
 }
 
@@ -1631,6 +1671,19 @@ function init() {
         document.querySelectorAll('input[name="calc_freq"]').forEach((el) => {
             el.addEventListener('change', requestPrice);
         });
+        if (calcDrawer) {
+            calcDrawer.querySelectorAll('.emblem-variant-sqm').forEach((input) => {
+                input.addEventListener('input', requestPrice);
+                input.addEventListener('change', () => {
+                    const v = parseFloat(String(input.value).replace(',', '.'));
+                    if (Number.isFinite(v)) {
+                        const clamped = Math.min(500, Math.max(0, Number(v.toFixed(2))));
+                        if (clamped !== v) input.value = String(clamped);
+                    }
+                    requestPrice();
+                });
+            });
+        }
         if (calcSqm) {
             calcSqm.addEventListener('input', requestPrice);
             calcSqm.addEventListener('change', () => {

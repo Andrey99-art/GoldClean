@@ -44,6 +44,9 @@ def _offer_for(service: Any) -> dict[str, Any]:
             'unitCode': 'MTK',
             'unitText': 'm²',
         }
+    elif getattr(service, 'is_variant_based', False):
+        # У вариант-услуги base_price нулевой: «от» — минимальный вариант.
+        offer['price'] = float(service.from_price)
     else:
         offer['price'] = float(service.base_price)
     return offer

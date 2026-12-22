@@ -61,6 +61,9 @@ PRIVATE_HOUSE_MULTIPLIER = Decimal('1.2')
 # SQM совпадает со степпером на сайте: 10..500 м².
 MIN_SQM = 10
 MAX_SQM = 500
+# Ковёр бывает и маленьким (прикроватный коврик), поэтому у варианта за м²
+# нижняя граница 1, а не 10 как у площадных уборок.
+MIN_VARIANT_SQM = 1
 MAX_ROOMS = 50
 MAX_BATHROOMS = 50
 MAX_WINDOWS = 500
@@ -368,8 +371,8 @@ def _jsonld_context(request: HttpRequest, services: Iterable[Any]) -> str:
 def _get_base_context_data(request: HttpRequest | None = None) -> dict[str, Any]:
     """Возвращает базовый контекст для страниц с выбором услуг."""
     data: dict[str, Any] = {
-        'main_services': Service.objects.all(),
-        'additional_services': AdditionalService.objects.filter(is_active=True),
+        'main_services': Service.objects.all().prefetch_related('variants'),
+        'additional_services': AdditionalService.objects.filter(is_active=True, parent_service__isnull=True),
     }
     if request is not None:
         data['jsonld'] = _jsonld_context(request, Service.objects.filter(is_active=True))
@@ -382,6 +385,7 @@ def _create_or_update_order_summary(request, **kwargs):
         'service_id': kwargs.get('service_id'),
         'service_name': kwargs.get('service_name'),
         'is_sqm_based': kwargs.get('is_sqm_based'),
+        'is_variant_based': kwargs.get('is_variant_based', False),
         'is_window_service': kwargs.get('is_window_service'),
         'sqm': kwargs.get('sqm', 0),
         'rooms_count': kwargs.get('rooms_count', 0),
@@ -413,11 +417,24 @@ def _add_emblem_context(request: HttpRequest, context: dict) -> dict:
     context['calc_services'] = [
         {
             'id': s.id, 'name': s.name, 'is_sqm_based': s.is_sqm_based,
+            'is_variant_based': s.is_variant_based,
             'base_price': float(s.base_price), 'price_per_sqm': float(s.price_per_sqm),
+            'from_price': float(s.from_price),
+            'variants': [
+                {
+                    'id': v.id, 'name': v.name, 'price': float(v.price),
+                    'price_description': v.price_description,
+                    'is_sqm_based': v.is_sqm_based,
+                    'icon': v.icon.url if v.icon else '',
+                }
+                for v in s.variants.all() if v.is_active
+            ] if s.is_variant_based else [],
         }
-        for s in Service.objects.filter(is_active=True, is_window_service=False)
+        for s in Service.objects.filter(is_active=True, is_window_service=False).prefetch_related('variants')
     ]
     # Доп. услуги с иконками для 3D-калькулятора (цены считает /calculate/).
+    # Варианты услуг (parent_service) сюда не попадают — они живут в карточке
+    # своей услуги и показываются только при её выборе.
     context['calc_additional'] = [
         {
             'id': a.id, 'name': a.name, 'price': float(a.price),
@@ -425,7 +442,7 @@ def _add_emblem_context(request: HttpRequest, context: dict) -> dict:
             'is_quantity_based': a.is_quantity_based,
             'icon': a.icon.url if a.icon else '',
         }
-        for a in AdditionalService.objects.filter(is_active=True).order_by('order', 'id')
+        for a in AdditionalService.objects.filter(is_active=True, parent_service__isnull=True).order_by('order', 'id')
     ]
     # Скидки за регулярность — только для авторизованных клиентов
     context['calc_authenticated'] = request.user.is_authenticated
@@ -445,10 +462,10 @@ def index(request: HttpRequest) -> HttpResponse:
         if lead:
             request.session['lead_id'] = lead.pk
 
-    main_services = Service.objects.filter(is_window_service=False, is_active=True)
+    main_services = Service.objects.filter(is_window_service=False, is_active=True).prefetch_related('variants')
 
-    services = Service.objects.filter(is_window_service=False, is_active=True)
-    additional_services = AdditionalService.objects.filter(is_active=True)
+    services = main_services
+    additional_services = AdditionalService.objects.filter(is_active=True, parent_service__isnull=True)
     gallery_images = GalleryImage.objects.all()
     reviews = Review.objects.filter(is_active=True)
     cleaning_areas = CleaningArea.objects.all()
@@ -548,7 +565,12 @@ def calculate_price(request: HttpRequest) -> HttpResponse:
                     or not 1 <= quantity <= MAX_ADDITIONAL_QUANTITY
                 ):
                     return JsonResponse({'error': 'Некорректные данные'}, status=400)
-                normalized_extras.append({'id': item_id, 'quantity': quantity})
+                normalized = {'id': item_id, 'quantity': quantity}
+                # Площадь варианта за м² (ковёр): проверяется ниже в ветке
+                # вариантов, здесь только сохраняем сырое значение.
+                if 'sqm' in item:
+                    normalized['sqm'] = item['sqm']
+                normalized_extras.append(normalized)
             additional_services_data = normalized_extras
             bring_vacuum = data.get('bring_vacuum', False)
             is_private_house = data.get('is_private_house', False)
@@ -564,7 +586,14 @@ def calculate_price(request: HttpRequest) -> HttpResponse:
             }
             sqm, rooms_count, bathrooms_count, window_count = 0, 0, 0, 0
 
-            if base_service.is_sqm_based:
+            # Варианты (химчистка) считаем ниже в цикле доп. услуг: цена целиком
+            # из выбранных позиций, счётчики комнат/площади не используются.
+            variant_map = {}
+            if base_service.is_variant_based:
+                variant_map = {v.id: v for v in base_service.variants.filter(is_active=True)}
+                details['is_variant_based'] = True
+
+            if base_service.is_sqm_based and not base_service.is_variant_based:
                 sqm_value = _json_decimal(data.get('sqm'))
                 if sqm_value is None or not MIN_SQM <= sqm_value <= MAX_SQM:
                     return JsonResponse({'error': 'Некорректные данные'}, status=400)
@@ -574,7 +603,7 @@ def calculate_price(request: HttpRequest) -> HttpResponse:
                 details.update({'sqm': float(sqm), 'sqm_price': float(sqm_price)})
                 if base_service.duration_per_sqm > 0:
                     total_duration += int(sqm * base_service.duration_per_sqm)
-            else:
+            elif not base_service.is_variant_based:
                 rooms_value = _json_int(data.get('rooms', 1))
                 bathrooms_value = _json_int(data.get('bathrooms', 1))
                 if (
@@ -594,35 +623,80 @@ def calculate_price(request: HttpRequest) -> HttpResponse:
 
             additional_services_price = Decimal('0.00')
             additional_services_names = []
+            variant_price = Decimal('0.00')
+            variant_names = []
             additional_services_details_for_session = []
+            has_variant = False
             if additional_services_data:
                 service_ids = [item['id'] for item in additional_services_data]
-                add_services = AdditionalService.objects.filter(id__in=service_ids, is_active=True)
-                services_map = {str(s.id): s for s in add_services}
+                # Варианты чужих услуг не должны становиться обычными доп.
+                # услугами: в общий список берём только строки без родителя.
+                add_services = AdditionalService.objects.filter(
+                    id__in=service_ids, is_active=True, parent_service__isnull=True)
+                services_map = {s.id: s for s in add_services}
 
                 for item in additional_services_data:
-                    service_obj = services_map.get(str(item['id']))
-                    if service_obj:
-                        quantity = item['quantity']
+                    quantity = item['quantity']
+                    variant_obj = variant_map.get(item['id'])
+                    if variant_obj is not None:
+                        has_variant = True
+                        service_obj = variant_obj
+                        if variant_obj.is_sqm_based:
+                            sqm_value = _json_decimal(item.get('sqm'))
+                            if sqm_value is None or not MIN_VARIANT_SQM <= sqm_value <= MAX_SQM:
+                                return JsonResponse({'error': 'Некорректные данные'}, status=400)
+                            item_price = (variant_obj.price * sqm_value).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
+                            item_duration = variant_obj.duration_minutes
+                            # Дробные м² — через запятую, как весь сайт; без хвостовых нулей.
+                            sqm_text = format(sqm_value.normalize(), 'f').replace('.', ',')
+                            name = f"{variant_obj.name} ({sqm_text} m²)"
+                            detail_quantity = 1
+                        else:
+                            item_price = variant_obj.price * quantity
+                            item_duration = variant_obj.duration_minutes * quantity
+                            name = str(variant_obj.name)
+                            if quantity > 1:
+                                name += f" (x{quantity})"
+                            detail_quantity = quantity
+                    else:
+                        service_obj = services_map.get(item['id'])
+                        if service_obj is None:
+                            continue
                         item_price = service_obj.price * quantity
-                        additional_services_price += item_price
-                        
+                        item_duration = service_obj.duration_minutes * quantity
                         name = str(service_obj.name)
                         if quantity > 1:
                             name += f" (x{quantity})"
-                        additional_services_names.append(name)
-                        
-                        total_duration += service_obj.duration_minutes * quantity
-                        
-                        additional_services_details_for_session.append({
-                            'id': service_obj.id,
-                            'name': str(service_obj.name),
-                            'price': float(service_obj.price),
-                            'quantity': quantity
-                        })
+                        detail_quantity = quantity
 
-            total_price += additional_services_price
-            details.update({'additional_services_names': additional_services_names, 'additional_services_price': float(additional_services_price), 'formatted_duration': format_duration(total_duration)})
+                    # Варианты и обычные доп. услуги показываем в калькуляторе
+                    # раздельно; в сессию заказа обе группы идут одним списком.
+                    if variant_obj is not None:
+                        variant_price += item_price
+                        variant_names.append(name)
+                    else:
+                        additional_services_price += item_price
+                        additional_services_names.append(name)
+                    total_duration += item_duration
+
+                    additional_services_details_for_session.append({
+                        'id': service_obj.id,
+                        'name': name,
+                        'price': float(service_obj.price),
+                        'quantity': detail_quantity
+                    })
+
+            if base_service.is_variant_based and not has_variant:
+                return JsonResponse({'error': _('Please choose at least one variant.')}, status=400)
+
+            total_price += additional_services_price + variant_price
+            details.update({
+                'additional_services_names': additional_services_names,
+                'additional_services_price': float(additional_services_price),
+                'variant_names': variant_names,
+                'variant_price': float(variant_price),
+                'formatted_duration': format_duration(total_duration),
+            })
 
             vacuum_price = Decimal(str(settings.VACUUM_CLEANER_PRICE)) if bring_vacuum else Decimal('0.00')
             total_price += vacuum_price
@@ -674,7 +748,8 @@ def calculate_price(request: HttpRequest) -> HttpResponse:
             
             _create_or_update_order_summary(
                 request, service_id=base_service.id, service_name=str(base_service.name),
-                is_sqm_based=base_service.is_sqm_based, is_window_service=base_service.is_window_service,
+                is_sqm_based=base_service.is_sqm_based, is_variant_based=base_service.is_variant_based,
+                is_window_service=base_service.is_window_service,
                 sqm=float(sqm), rooms_count=rooms_count, bathrooms_count=bathrooms_count,
                 additional_services_details=additional_services_details_for_session,
                 estimated_duration_minutes=total_duration, bring_vacuum=bring_vacuum,

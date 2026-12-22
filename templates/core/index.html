@@ -162,10 +162,10 @@
                     <div class="service-cards-grid mb-4" id="service-cards" role="radiogroup" aria-label="{% trans 'Cleaning type' %}">
                         {% for service in services %}
                         <label class="service-choice-card">
-                            <input type="radio" name="service" value="{{ service.id }}" data-is-sqm-based="{{ service.is_sqm_based|yesno:'true,false' }}"{% if forloop.first %} checked{% endif %} required>
+                            <input type="radio" name="service" value="{{ service.id }}" data-is-sqm-based="{{ service.is_sqm_based|yesno:'true,false' }}" data-is-variant-based="{{ service.is_variant_based|yesno:'true,false' }}"{% if forloop.first %} checked{% endif %} required>
                             <span class="service-choice-name">{{ service.name }}</span>
                             <span class="service-choice-price">
-                                {% if service.is_sqm_based and service.price_per_sqm %}{{ service.price_per_sqm|floatformat:0 }} zł/m²{% else %}{% trans "from" %} {{ service.base_price|floatformat:0 }} zł{% endif %}
+                                {% if service.is_sqm_based and service.price_per_sqm %}{{ service.price_per_sqm|floatformat:0 }} zł/m²{% elif service.is_variant_based %}{% trans "from" %} {{ service.from_price|floatformat:0 }} zł{% else %}{% trans "from" %} {{ service.base_price|floatformat:0 }} zł{% endif %}
                             </span>
                         </label>
                         {% empty %}
@@ -192,6 +192,46 @@
                                 <input type="number" class="form-control" id="sqm" name="sqm" value="40" min="10" max="500" step="0.1" inputmode="decimal">
                             </div>
                         </div>
+                        {% for service in services %}{% if service.is_variant_based %}
+                        <div class="variants-container" data-service-id="{{ service.id }}" style="display: none;">
+                            <h5 class="form-section-title" aria-level="4">{% trans "What should we clean?" %}</h5>
+                            <div class="additional-services-list">
+                                {% for v in service.variants.all %}{% if v.is_active %}
+                                <div class="service-item variant-item">
+                                    <div class="service-item-row">
+                                        <div class="service-item-left">
+                                            {% if v.icon %}
+                                                <img src="{{ v.icon.url }}" alt="{{ v.name }}" class="service-icon" width="48" height="48">
+                                            {% endif %}
+                                            <span class="service-name">{{ v.name }}</span>
+                                        </div>
+                                        <div class="service-item-right">
+                                            {% if v.is_sqm_based %}
+                                            <div class="quantity-widget">
+                                                <button type="button" class="btn btn-sm quantity-btn" data-service-id="{{ v.id }}" data-action="decrease">−</button>
+                                                <input type="number" class="form-control form-control-sm text-center variant-sqm-input" value="0" min="0" max="500" step="0.1" inputmode="decimal" data-service-id="{{ v.id }}" aria-label="{{ v.name }}">
+                                                <button type="button" class="btn btn-sm quantity-btn" data-service-id="{{ v.id }}" data-action="increase">+</button>
+                                            </div>
+                                            {% else %}
+                                            <div class="quantity-widget">
+                                                <button type="button" class="btn btn-sm quantity-btn" data-service-id="{{ v.id }}" data-action="decrease">−</button>
+                                                <input type="number" class="form-control form-control-sm text-center quantity-input" value="0" min="0" max="20" data-service-id="{{ v.id }}" aria-label="{{ v.name }}">
+                                                <button type="button" class="btn btn-sm quantity-btn" data-service-id="{{ v.id }}" data-action="increase">+</button>
+                                            </div>
+                                            {% endif %}
+                                            <div class="service-price">
+                                                <span class="fw-bold">{{ v.price|floatformat:0 }} zł</span>
+                                                {% if v.price_description %}
+                                                    <small class="text-muted">{{ v.price_description }}</small>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endif %}{% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}{% endfor %}
                     </div>
                     
                     <!-- ОБОРУДОВАНИЕ -->
@@ -294,7 +334,7 @@
                         </li>
                         
                         <!-- Rooms & Bathrooms -->
-                        <li class="list-group-item d-flex justify-content-between lh-sm">
+                        <li class="list-group-item d-flex justify-content-between lh-sm" id="rooms-bathrooms-item">
                             <div>
                                 <h6 class="my-0" aria-level="4" id="rooms-bathrooms-heading">{% trans "Rooms and bathrooms" %}</h6>
                                 <small id="rooms-bathrooms-summary">{% blocktrans %}1 room, 1 bathroom{% endblocktrans %}</small>
@@ -686,6 +726,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const orderHintTexts = {
             fetching: "{% trans 'Calculating your price…' %}",
             noService: "{% trans 'Choose a cleaning type first' %}",
+            noVariant: "{% trans 'Choose at least one variant to clean' %}",
             error: "{% trans "Couldn't calculate the price. Please try again." %}"
         };
 
@@ -774,21 +815,28 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (!event.target.classList.contains('quantity-btn')) return;
                 const action = event.target.dataset.action;
                 const serviceId = event.target.dataset.serviceId;
-                const input = calculatorForm.querySelector(`.quantity-input[data-service-id="${serviceId}"]`);
+                const input = calculatorForm.querySelector(`.quantity-input[data-service-id="${serviceId}"], .variant-sqm-input[data-service-id="${serviceId}"]`);
                 if (!input) return;
-                let currentValue = parseInt(input.value);
-                const max = parseInt(input.max);
-                const min = parseInt(input.min);
-                if (action === 'increase' && currentValue < max) {
-                    input.value = currentValue + 1;
-                } else if (action === 'decrease' && currentValue > min) {
-                    input.value = currentValue - 1;
-                }
+                // Площадь ковра дробная (шаг 0,1), количества — целые.
+                const isArea = input.classList.contains('variant-sqm-input');
+                let currentValue = parseFloat(input.value) || 0;
+                const max = parseFloat(input.max);
+                const min = parseFloat(input.min);
+                let next = currentValue;
+                if (action === 'increase' && currentValue < max) next = currentValue + 1;
+                else if (action === 'decrease' && currentValue > min) next = currentValue - 1;
+                next = Math.min(max, Math.max(min, next));
+                input.value = isArea ? String(Math.round(next * 10) / 10) : String(Math.round(next));
                 calculatorForm.dispatchEvent(new Event('change', { bubbles: true }));
             });
         }
 
+        // Быстрый ввод шлёт несколько запросов подряд: ответ старого запроса
+        // не должен перетирать более свежую цену.
+        let calcRequestSeq = 0;
+
         async function calculatePrice() {
+            const seq = ++calcRequestSeq;
             const svc = checkedServiceCard();
             const serviceId = svc ? Number(svc.value) : 0;
             if (!serviceId) {
@@ -811,9 +859,17 @@ document.addEventListener('DOMContentLoaded', function() {
             const additionalServicesData = [];
             const serviceElements = calculatorForm.querySelectorAll('[data-service-id]');
             serviceElements.forEach(el => {
+                // Скрытый блок вариантов другой услуги не должен попадать в расчёт.
+                const block = el.closest('.variants-container');
+                if (block && block.style.display === 'none') return;
                 const extraId = Number(el.dataset.serviceId);
                 if (el.type === 'checkbox' && el.checked) {
                     additionalServicesData.push({ id: extraId, quantity: 1 });
+                } else if (el.classList.contains('variant-sqm-input')) {
+                    const area = parseFloat(String(el.value).replace(',', '.')) || 0;
+                    if (area > 0) {
+                        additionalServicesData.push({ id: extraId, quantity: 1, sqm: area });
+                    }
                 } else if (el.classList.contains('quantity-input')) {
                     const quantity = parseInt(el.value, 10);
                     if (quantity > 0) {
@@ -821,6 +877,18 @@ document.addEventListener('DOMContentLoaded', function() {
                     }
                 }
             });
+            // Химчистка без выбранных позиций не считается: кнопка серая с причиной.
+            if (svc.dataset.isVariantBased === 'true') {
+                const activeBlock = calculatorForm.querySelector(`.variants-container[data-service-id="${serviceId}"]`);
+                const anySelected = activeBlock && [...activeBlock.querySelectorAll('.quantity-input, .variant-sqm-input')]
+                    .some((i) => (parseFloat(i.value) || 0) > 0);
+                if (!anySelected) {
+                    updateOrderButtons(true, orderHintTexts.noVariant);
+                    totalPriceEl.textContent = '0 zł';
+                    if (stickyTotalPrice) stickyTotalPrice.textContent = '0 zł';
+                    return;
+                }
+            }
             const data = {
                 service_id: serviceId,
                 rooms: parseInt(document.getElementById('rooms').value, 10),
@@ -840,27 +908,50 @@ document.addEventListener('DOMContentLoaded', function() {
                     headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrftoken},
                     body: JSON.stringify(data),
                 });
-                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                if (seq !== calcRequestSeq) return;
+                if (!response.ok) {
+                    // Сервер объясняет отказ (например, не выбран вариант) — показываем это.
+                    let reason = orderHintTexts.error;
+                    try {
+                        const errorJson = await response.json();
+                        if (errorJson && errorJson.error) reason = errorJson.error;
+                    } catch (parseError) { /* ответ не JSON — остаётся общая причина */ }
+                    updateOrderButtons(true, reason);
+                    totalPriceEl.textContent = '0 zł';
+                    if (stickyTotalPrice) stickyTotalPrice.textContent = '0 zł';
+                    return;
+                }
                 const result = await response.json();
+                if (seq !== calcRequestSeq) return;
 
                 animatePrice(totalPriceEl, result.total_price);
                 if (stickyTotalPrice) {
                     stickyTotalPrice.textContent = fmtPLN(result.total_price);
                 }
 
-                baseServiceNameEl.textContent = result.details.base_service_name;
-                basePriceEl.textContent = result.details.is_sqm_based
-                    ? fmtPLN(Number(result.details.price_per_sqm || 0)) + '/m²'
-                    : fmtPLN(result.details.base_price);
-                
-                if (result.details.is_sqm_based) {
-                    roomsBathroomsHeadingEl.textContent = `{% trans "Area" %}`;
-                    roomsBathroomsSummaryEl.textContent = `${result.details.sqm} m²`;
-                    roomsBathroomsPriceEl.textContent = fmtPLN(result.details.sqm_price);
+                const roomsBathroomsItemEl = document.getElementById('rooms-bathrooms-item');
+                if (result.details.is_variant_based) {
+                    // У химчистки нет комнат: базовая строка = выбранные варианты.
+                    baseServiceNameEl.textContent = result.details.base_service_name
+                        + (result.details.variant_names.length ? ' — ' + result.details.variant_names.join(', ') : '');
+                    basePriceEl.textContent = fmtPLN(result.details.variant_price);
+                    if (roomsBathroomsItemEl) roomsBathroomsItemEl.style.display = 'none';
                 } else {
-                    roomsBathroomsHeadingEl.textContent = `{% trans "Rooms and bathrooms" %}`;
-                    roomsBathroomsSummaryEl.textContent = `${result.details.rooms_count} {% trans "room(s)" %}, ${result.details.bathrooms_count} {% trans "bathroom(s)" %}`;
-                    roomsBathroomsPriceEl.textContent = fmtPLN(result.details.rooms_bathrooms_price);
+                    if (roomsBathroomsItemEl) roomsBathroomsItemEl.style.display = '';
+                    baseServiceNameEl.textContent = result.details.base_service_name;
+                    basePriceEl.textContent = result.details.is_sqm_based
+                        ? fmtPLN(Number(result.details.price_per_sqm || 0)) + '/m²'
+                        : fmtPLN(result.details.base_price);
+
+                    if (result.details.is_sqm_based) {
+                        roomsBathroomsHeadingEl.textContent = `{% trans "Area" %}`;
+                        roomsBathroomsSummaryEl.textContent = `${result.details.sqm} m²`;
+                        roomsBathroomsPriceEl.textContent = fmtPLN(result.details.sqm_price);
+                    } else {
+                        roomsBathroomsHeadingEl.textContent = `{% trans "Rooms and bathrooms" %}`;
+                        roomsBathroomsSummaryEl.textContent = `${result.details.rooms_count} {% trans "room(s)" %}, ${result.details.bathrooms_count} {% trans "bathroom(s)" %}`;
+                        roomsBathroomsPriceEl.textContent = fmtPLN(result.details.rooms_bathrooms_price);
+                    }
                 }
                 
                 if (result.details.vacuum_price > 0) {
@@ -913,6 +1004,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 updateOrderButtons(false);
 
             } catch (error) {
+                if (seq !== calcRequestSeq) return;
                 console.error('Calculation error:', error);
                 updateOrderButtons(true, orderHintTexts.error);
             }
@@ -935,10 +1027,17 @@ document.addEventListener('DOMContentLoaded', function() {
             html += '<div style="display:flex;justify-content:space-between;margin-bottom:8px;">';
             const basePriceText = result.details.is_sqm_based
                 ? fmtPLN(Number(result.details.price_per_sqm || 0)) + '/m\u00b2'
-                : fmtPLN(result.details.base_price);
+                : (result.details.is_variant_based ? fmtPLN(result.details.variant_price) : fmtPLN(result.details.base_price));
             html += '<span style="font-weight:600;">' + result.details.base_service_name + '</span>';
             html += '<span style="font-weight:600;">' + basePriceText + '</span>';
             html += '</div>';
+
+            // Выбранные варианты химчистки — отдельной строкой под услугой.
+            if (result.details.is_variant_based && result.details.variant_names.length) {
+                html += '<div style="margin-bottom:6px;font-size:13px;color:#888;">';
+                html += '<span>' + result.details.variant_names.join(', ') + '</span>';
+                html += '</div>';
+            }
             
             // Комнаты и санузлы
             if (result.details.rooms_count && !result.details.is_sqm_based) {
@@ -1032,13 +1131,12 @@ document.addEventListener('DOMContentLoaded', function() {
             const svc = checkedServiceCard();
             if (!svc || !svc.dataset.isSqmBased) return;
             const isSqmBased = svc.dataset.isSqmBased === 'true';
-            if (isSqmBased) {
-                roomsBathroomsContainer.style.display = 'none';
-                sqmContainer.style.display = 'flex';
-            } else {
-                roomsBathroomsContainer.style.display = 'flex';
-                sqmContainer.style.display = 'none';
-            }
+            const isVariantBased = svc.dataset.isVariantBased === 'true';
+            roomsBathroomsContainer.style.display = (isSqmBased || isVariantBased) ? 'none' : 'flex';
+            sqmContainer.style.display = (isSqmBased && !isVariantBased) ? 'flex' : 'none';
+            calculatorForm.querySelectorAll('.variants-container').forEach((block) => {
+                block.style.display = (isVariantBased && block.dataset.serviceId === svc.value) ? 'block' : 'none';
+            });
         }
 
         calculatorForm.addEventListener('change', calculatePrice);

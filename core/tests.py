@@ -1098,3 +1098,134 @@ class TrackingMarkupTest(TestCase):
         self.assertIn('id="popupForm"', html)
         self.assertNotIn('lead-popup-form', html)
         self.assertIn("'generate_lead'", html)
+
+
+class VariantServicePricingTest(TestCase):
+    """Химчистка: услуга-родитель с вариантами (за штуку и за м²).
+    Цена целиком из выбранных позиций; комнаты/площадь не участвуют."""
+
+    def setUp(self):
+        caches['ratelimit'].clear()
+        self.service = Service.objects.create(
+            name='Pranie chemiczne', slug='chem-test', base_price=Decimal('0.00'),
+            price_per_room=Decimal('0.00'), price_per_bathroom=Decimal('0.00'),
+            base_duration_minutes=30, is_variant_based=True, is_active=True,
+        )
+        self.sofa = AdditionalService.objects.create(
+            name='Sofa 2-seater', parent_service=self.service, price=Decimal('220.00'),
+            is_quantity_based=True, duration_minutes=90, is_active=True,
+        )
+        self.carpet = AdditionalService.objects.create(
+            name='Carpet', parent_service=self.service, price=Decimal('16.00'),
+            is_sqm_based=True, duration_minutes=60, is_active=True,
+        )
+        self.chair = AdditionalService.objects.create(
+            name='Chair', parent_service=self.service, price=Decimal('30.00'),
+            is_quantity_based=True, duration_minutes=15, is_active=True,
+        )
+        self.global_extra = AdditionalService.objects.create(
+            name='Fridge', price=Decimal('50.00'), duration_minutes=30, is_active=True,
+        )
+        self.standard = Service.objects.create(
+            name='Standard', slug='std-variant-test', base_price=Decimal('220.00'),
+            price_per_room=Decimal('0.00'), price_per_bathroom=Decimal('0.00'),
+            base_duration_minutes=60, is_active=True,
+        )
+
+    def _calc(self, payload):
+        return self.client.post('/pl/calculate/', json.dumps(payload), content_type='application/json')
+
+    def test_quantity_variants_sum_price_and_duration(self):
+        response = self._calc({
+            'service_id': self.service.id,
+            'additional_services': [
+                {'id': self.sofa.id, 'quantity': 2},
+                {'id': self.chair.id, 'quantity': 4},
+            ],
+        })
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(Decimal(str(data['total_price'])), Decimal('560.00'))
+        # 30 база + 90×2 + 15×4 = 270 минут
+        self.assertEqual(self.client.session['order_summary']['estimated_duration_minutes'], 270)
+        self.assertIn('Sofa 2-seater (x2)', data['details']['variant_names'])
+        self.assertEqual(data['details']['additional_services_names'], [])
+
+    def test_sqm_variant_decimal_area_and_comma_name(self):
+        response = self._calc({
+            'service_id': self.service.id,
+            'additional_services': [{'id': self.carpet.id, 'quantity': 1, 'sqm': 12.5}],
+        })
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(Decimal(str(data['total_price'])), Decimal('200.00'))
+        self.assertIn('Carpet (12,5 m²)', data['details']['variant_names'])
+
+    def test_global_extra_adds_to_variants(self):
+        response = self._calc({
+            'service_id': self.service.id,
+            'additional_services': [
+                {'id': self.sofa.id, 'quantity': 1},
+                {'id': self.global_extra.id, 'quantity': 1},
+            ],
+        })
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(Decimal(str(data['total_price'])), Decimal('270.00'))
+        self.assertEqual(data['details']['variant_price'], 220.0)
+        self.assertEqual(data['details']['additional_services_price'], 50.0)
+
+    def test_no_variant_rejected(self):
+        response = self._calc({'service_id': self.service.id, 'additional_services': []})
+        self.assertEqual(response.status_code, 400)
+        self.assertNotIn('order_summary', self.client.session)
+
+    def test_only_global_extra_rejected(self):
+        response = self._calc({
+            'service_id': self.service.id,
+            'additional_services': [{'id': self.global_extra.id, 'quantity': 1}],
+        })
+        self.assertEqual(response.status_code, 400)
+
+    def test_sqm_below_minimum_rejected(self):
+        response = self._calc({
+            'service_id': self.service.id,
+            'additional_services': [{'id': self.carpet.id, 'quantity': 1, 'sqm': 0.5}],
+        })
+        self.assertEqual(response.status_code, 400)
+
+    def test_inactive_variant_rejected(self):
+        self.sofa.is_active = False
+        self.sofa.save()
+        response = self._calc({
+            'service_id': self.service.id,
+            'additional_services': [{'id': self.sofa.id, 'quantity': 1}],
+        })
+        self.assertEqual(response.status_code, 400)
+
+    def test_rooms_payload_ignored_for_variant_service(self):
+        response = self._calc({
+            'service_id': self.service.id, 'rooms': 10, 'bathrooms': 5,
+            'additional_services': [{'id': self.sofa.id, 'quantity': 1}],
+        })
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(Decimal(str(response.json()['total_price'])), Decimal('220.00'))
+        self.assertEqual(self.client.session['order_summary']['rooms_count'], 0)
+
+    def test_foreign_variant_not_accepted_as_regular_extra(self):
+        response = self._calc({
+            'service_id': self.standard.id, 'rooms': 1, 'bathrooms': 1,
+            'additional_services': [{'id': self.sofa.id, 'quantity': 1}],
+        })
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(Decimal(str(response.json()['total_price'])), Decimal('220.00'))
+        self.assertEqual(response.json()['details']['additional_services_names'], [])
+
+    def test_session_summary_flags_variant_service(self):
+        self._calc({
+            'service_id': self.service.id,
+            'additional_services': [{'id': self.sofa.id, 'quantity': 1}],
+        })
+        summary = self.client.session['order_summary']
+        self.assertTrue(summary['is_variant_based'])
+        self.assertEqual(summary['additional_services_details'][0]['name'], 'Sofa 2-seater')

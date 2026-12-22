@@ -17,6 +17,9 @@ from orders.models import Order, City, ProcessedStripeEvent
 from orders.scheduling import DEFAULT_BOOKING_MINUTES, resolve_duration, slot_is_booked
 from core.models import Lead
 
+# Лимиты запросов проверяются отдельно (core.RateLimitTest, accounts):
+# здесь важен сквозной флоу, а не 403 от накопленных POST соседних тестов.
+@override_settings(RATELIMIT_ENABLE=False)
 class OrderFlowIntegrationTest(TestCase):
     """
     Интеграционный тест проверяет полный цикл заказа:
@@ -28,7 +31,7 @@ class OrderFlowIntegrationTest(TestCase):
     def setUp(self):
         # 1. Настройка инфраструктуры данных
         self.client = Client()
-        
+
         # Создаем город
         self.city = City.objects.create(name="Warsaw", delivery_charge=Decimal('10.00'))
         
@@ -121,6 +124,84 @@ class OrderFlowIntegrationTest(TestCase):
         self.assertNotIn('order_summary', self.client.session)
 
         print(f"\n✅ TEST PASSED: Order created for {created_order.customer_name} with total {created_order.total_price} PLN")
+
+    def test_variant_service_order_flow(self):
+        """Химчистка: калькулятор вариантов → сессия → заказ со снапшотом позиций."""
+        chem = Service.objects.create(
+            name='Pranie chemiczne', slug='chem-order-test', base_price=Decimal('0.00'),
+            price_per_room=Decimal('0.00'), price_per_bathroom=Decimal('0.00'),
+            base_duration_minutes=30, is_variant_based=True, is_active=True,
+        )
+        sofa = AdditionalService.objects.create(
+            name='Sofa 2-seater', parent_service=chem, price=Decimal('220.00'),
+            is_quantity_based=True, duration_minutes=90, is_active=True,
+        )
+        carpet = AdditionalService.objects.create(
+            name='Carpet', parent_service=chem, price=Decimal('16.00'),
+            is_sqm_based=True, duration_minutes=60, is_active=True,
+        )
+        response_calc = self.client.post(
+            reverse('calculate_price'),
+            data={
+                'service_id': chem.id,
+                'additional_services': [
+                    {'id': sofa.id, 'quantity': 2},
+                    {'id': carpet.id, 'quantity': 1, 'sqm': 10},
+                ],
+            },
+            content_type='application/json',
+        )
+        self.assertEqual(response_calc.status_code, 200)
+        # 220×2 + 16×10 = 600
+        self.assertEqual(Decimal(str(response_calc.json()['total_price'])), Decimal('600.00'))
+
+        response_order = self.client.post(reverse('orders:order_create'), data={
+            'customer_name': 'Test User',
+            'customer_phone': '123456789',
+            'customer_email': 'test@example.com',
+            'city': self.city.id,
+            'street': 'Test St',
+            'postal_code': '00-001',
+            'building_number': '1',
+            'cleaning_date': (date.today() + timedelta(days=7)).isoformat(),
+            'cleaning_time': '10:00',
+            'payment_method': 'cash',
+        })
+        self.assertRedirects(response_order, reverse('orders:order_success'))
+        order = Order.objects.get(service=chem)
+        self.assertEqual(order.total_price, Decimal('600.00') + self.city.delivery_charge)
+        names = [d['name'] for d in order.additional_services_details]
+        self.assertIn('Sofa 2-seater (x2)', names)
+        self.assertIn('Carpet (10 m²)', names)
+        # Длительность: 30 + 90×2 + 60 = 270 — блокировка слотов считает её же.
+        self.assertEqual(order.estimated_duration_minutes, 270)
+
+        # 10:00 + 270 мин занято до 14:30: бронь на 12:00 отклоняется формой.
+        self.client.post(
+            reverse('calculate_price'),
+            data={'service_id': chem.id, 'additional_services': [{'id': sofa.id, 'quantity': 2}, {'id': carpet.id, 'quantity': 1, 'sqm': 10}]},
+            content_type='application/json',
+        )
+        conflict = self.client.post(reverse('orders:order_create'), data={
+            'customer_name': 'Test User', 'customer_phone': '123456789',
+            'customer_email': 'test@example.com', 'city': self.city.id,
+            'street': 'Test St', 'postal_code': '00-001', 'building_number': '1',
+            'cleaning_date': (date.today() + timedelta(days=7)).isoformat(),
+            'cleaning_time': '12:00', 'payment_method': 'cash',
+        })
+        self.assertEqual(conflict.status_code, 200)
+        self.assertEqual(Order.objects.filter(service=chem).count(), 1)
+
+        # А 15:00 уже свободно — проходит.
+        ok_slot = self.client.post(reverse('orders:order_create'), data={
+            'customer_name': 'Test User', 'customer_phone': '123456789',
+            'customer_email': 'test@example.com', 'city': self.city.id,
+            'street': 'Test St', 'postal_code': '00-001', 'building_number': '1',
+            'cleaning_date': (date.today() + timedelta(days=7)).isoformat(),
+            'cleaning_time': '15:00', 'payment_method': 'cash',
+        })
+        self.assertRedirects(ok_slot, reverse('orders:order_success'))
+        self.assertEqual(Order.objects.filter(service=chem).count(), 2)
 
     def test_order_creation_captures_ad_attribution(self) -> None:
         self.client.get('/pl/?utm_source=google&utm_medium=cpc&utm_campaign=warsaw&gclid=gcl-123')

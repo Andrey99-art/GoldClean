@@ -11,7 +11,6 @@ import re
 import requests
 from django.conf import settings
 from django.core.cache import caches
-from django.db.models import Min
 from django.utils import timezone, translation
 
 from core.ai_reply import ai_reply
@@ -541,8 +540,7 @@ def handle_callback(lead: Lead, data: str, message_id: int) -> None:
 
     elif data == 'ask:price':
         # быстрый выбор темы с кнопки-подсказки: минимум цены из БД
-        base_min = Service.objects.filter(is_active=True).aggregate(
-            min_price=Min('base_price'))['min_price']
+        base_min = _min_service_price()
         note = (copy['price_from'].format(price=int(base_min))
                 if base_min is not None else '')
         _send_or_mark(lead, note + copy['price_reply'],
@@ -616,8 +614,7 @@ def handle_text(lead: Lead, text: str) -> None:
             if service_line:
                 _reply_to_lead(lead, service_line, reply_markup=calculator_keyboard(lead))
             else:
-                base_min = Service.objects.filter(is_active=True).aggregate(
-                    min_price=Min('base_price'))['min_price']
+                base_min = _min_service_price()
                 note = (copy['price_from'].format(price=int(base_min))
                         if base_min is not None else '')
                 _reply_to_lead(lead, note + copy['price_reply'],
@@ -654,16 +651,26 @@ def _match_faq(lead: Lead, lowered: str) -> str:
     return ''
 
 
+def _min_service_price():
+    """Минимальная цена «от» по активным услугам. У вариант-услуг (химчистка)
+    base_price нулевой — считаем их минимальный активный вариант."""
+    prices = [
+        s.from_price
+        for s in Service.objects.filter(is_active=True).prefetch_related('variants')
+    ]
+    return min(prices) if prices else None
+
+
 def _service_price_line(lead: Lead, lowered: str) -> str:
     """Ищет в тексте название активной услуги (на языке лида) и отвечает её
     базовой ценой. Пустая строка = услуга не названа."""
     copy = _copy(lead)
     with translation.override(lead.language):
-        for service in Service.objects.filter(is_active=True).order_by('order'):
+        for service in Service.objects.filter(is_active=True).order_by('order').prefetch_related('variants'):
             name = str(service).strip().lower()
             if name and name in lowered:
                 return copy['price_service'].format(
-                    service=_esc(str(service)), price=int(service.base_price))
+                    service=_esc(str(service)), price=int(service.from_price))
     return ''
 
 

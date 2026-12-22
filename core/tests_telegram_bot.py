@@ -56,6 +56,9 @@ class BotTestCase(TestCase):
 
     def setUp(self) -> None:
         caches['ratelimit'].clear()
+        # Тесты минимальной цены строят свой каталог из фикстур: вариант-услуга
+        # из контент-миграции (химчистка, 16 zł/m²) не должна менять их ожидания.
+        Service.objects.filter(is_variant_based=True).update(is_active=False)
         patcher = mock.patch.object(telegram_bot.requests, 'post')
         self.bot_post = patcher.start()
         self.bot_post.return_value = ok_response()

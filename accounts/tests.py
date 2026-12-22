@@ -3,6 +3,8 @@
 # в username, уникальный email, вход по имени или email, безопасный next,
 # редиректы для залогиненных и лимиты запросов.
 
+from unittest.mock import patch
+
 from django.contrib.auth.models import User
 from django.core.cache import caches
 from django.core.exceptions import ValidationError
@@ -221,10 +223,13 @@ class LoginFlowTest(TestCase):
         self.assertIn('content="noindex, nofollow"', body)
 
     def test_login_rate_limit(self) -> None:
-        codes = [
-            self._login('Jan Kowalski', password='Wrong-Password-9!').status_code
-            for _ in range(6)
-        ]
+        # Окно лимита привязано к реальной минуте: без заморозки часов серия
+        # из шести POST может попасть на границу минуты и счётчик обнулится.
+        with patch('time.time', return_value=1_800_000_000.0):
+            codes = [
+                self._login('Jan Kowalski', password='Wrong-Password-9!').status_code
+                for _ in range(6)
+            ]
         self.assertEqual(codes, [200, 200, 200, 200, 200, 403])
 
     def test_logout_clears_session(self) -> None:

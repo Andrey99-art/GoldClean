@@ -21,8 +21,26 @@ class Service(models.Model):
     is_sqm_based = models.BooleanField(default=False, verbose_name=_("Is Sqm Based?"))
     price_per_sqm = models.DecimalField(max_digits=10, decimal_places=2, default=0, verbose_name=_("Price Per Sqm / Per Window"))
     is_window_service = models.BooleanField(default=False, verbose_name=_("Is Window Cleaning Service?"))
+    is_variant_based = models.BooleanField(
+        default=False,
+        verbose_name=_("Is Variant Based?"),
+        help_text=_("If checked, the calculator shows this service's variants (additional services linked via 'Parent service') instead of rooms/bathrooms; at least one variant must be chosen."),
+    )
     order = models.PositiveIntegerField(_("Display Order"), default=0)
     is_active = models.BooleanField(default=True, verbose_name=_("Is Active"))
+
+    @property
+    def from_price(self):
+        """Цена «от» для карточек: у вариант-услуги — минимальный активный
+        вариант за штуку (base_price у неё нулевой). Ставка за м² не «от»:
+        16 zł/m² не означает заказ за 16 zł. С prefetch_related('variants')
+        работает из кэша, без запроса на каждую услугу."""
+        if self.is_variant_based:
+            active = [v for v in self.variants.all() if v.is_active]
+            prices = [v.price for v in active if not v.is_sqm_based] or [v.price for v in active]
+            if prices:
+                return min(prices)
+        return self.base_price
 
     def __str__(self): return self.name
     class Meta:
@@ -44,9 +62,26 @@ class AdditionalService(models.Model):
     )
     
     is_quantity_based = models.BooleanField(
-        default=False, 
+        default=False,
         verbose_name=_("Is quantity-based?"),
         help_text=_("If checked, a quantity selector will be shown instead of a checkbox.")
+    )
+
+    # CASCADE, не SET_NULL: осиротевшие варианты не должны попадать в общий
+    # список доп. услуг всех уборки — удаляем родителя вместе с его вариантами.
+    parent_service = models.ForeignKey(
+        Service,
+        on_delete=models.CASCADE,
+        related_name='variants',
+        null=True,
+        blank=True,
+        verbose_name=_("Parent service"),
+        help_text=_("Leave empty for a global extra. Set to make this row a variant of that service: it is offered only when that service is selected."),
+    )
+    is_sqm_based = models.BooleanField(
+        default=False,
+        verbose_name=_("Is sqm-based?"),
+        help_text=_("If checked, price is per m² and the picker shows a decimal area input instead of a quantity stepper."),
     )
 
     is_for_kitchen = models.BooleanField(_("For Kitchen Cleaning Page"), default=False, help_text=_("Check this if the service should be displayed on the Kitchen Cleaning page."))
